@@ -78,9 +78,10 @@ export function subscribeNotifications(
     return mockNotifs.subscribeToMockNotifications(onNew);
   }
 
+  // Trình duyệt không đặt được header Authorization cho WebSocket: server đọc JWT từ ?access_token=.
   const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${
     window.location.host
-  }/ws/notifications`;
+  }/ws/notifications?access_token=${encodeURIComponent(localStorage.getItem('access_token') ?? '')}`;
 
   let ws: WebSocket | null = null;
   try {

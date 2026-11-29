@@ -10,7 +10,7 @@ export const QuickActionsCard: React.FC = () => {
           <Zap size={18} color="var(--brand-jade)" aria-hidden="true" />
           <h3 className="ledger-panel__title">Thao tác nhanh</h3>
         </div>
-        <span className="chip grey" style={{ fontSize: 12, padding: '2px 8px', borderRadius: 999 }}>
+        <span className="chip grey" style={{ fontSize: 'var(--text-caption)', padding: '2px 8px', borderRadius: 999 }}>
           1 chạm
         </span>
       </div>
@@ -28,7 +28,7 @@ export const QuickActionsCard: React.FC = () => {
 
         <Link to="/credentials" className="quick-action-btn">
           <Award size={22} aria-hidden="true" />
-          <span>Văn bằng</span>
+          <span>Giấy tờ</span>
         </Link>
 
         <a href="tel:19006868" className="quick-action-btn" style={{ color: 'var(--alert-crimson)' }}>
@@ -43,7 +43,7 @@ export const QuickActionsCard: React.FC = () => {
           padding: '10px 12px',
           background: 'var(--surface-canvas)',
           borderRadius: 8,
-          fontSize: 12.5,
+          fontSize: 'var(--text-caption)',
           color: 'var(--ink-secondary)',
           lineHeight: 1.4,
           border: '1px solid var(--border-hairline)',

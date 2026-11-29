@@ -243,7 +243,7 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
             {/* Trạng thái thành công */}
             {status === TxStatus.COMPLETED ? (
               <View style={styles.successBox}>
-                <CheckCircle2 size={48} color="#16A34A" />
+                <CheckCircle2 size={48} color={tokens.colors.success} />
                 <Text style={styles.successTitle}>Nạp ký quỹ thành công!</Text>
                 <Text style={styles.successDesc}>
                   Hệ thống đã nhận {data.amount.toLocaleString('vi-VN')}đ và cập nhật số dư ký quỹ của bạn.
@@ -325,7 +325,7 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
                       accessibilityLabel="Sao chép nội dung chuyển khoản"
                     >
                       {copiedField === 'content' ? (
-                        <Check size={17} color="#16A34A" />
+                        <Check size={17} color={tokens.colors.success} />
                       ) : (
                         <Copy size={17} color={tokens.colors.brandJade} />
                       )}
@@ -356,7 +356,7 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
                         accessibilityLabel="Sao chép số tài khoản"
                       >
                         {copiedField === 'account' ? (
-                          <Check size={16} color="#16A34A" />
+                          <Check size={16} color={tokens.colors.success} />
                         ) : (
                           <Copy size={16} color={tokens.colors.brandJade} />
                         )}
@@ -377,7 +377,7 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
                         accessibilityLabel="Sao chép số tiền"
                       >
                         {copiedField === 'amount' ? (
-                          <Check size={16} color="#16A34A" />
+                          <Check size={16} color={tokens.colors.success} />
                         ) : (
                           <Copy size={16} color={tokens.colors.brandJade} />
                         )}
@@ -398,7 +398,7 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
                         accessibilityLabel="Sao chép nội dung"
                       >
                         {copiedField === 'content_table' ? (
-                          <Check size={16} color="#16A34A" />
+                          <Check size={16} color={tokens.colors.success} />
                         ) : (
                           <Copy size={16} color={tokens.colors.brandJade} />
                         )}
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sheetTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -485,11 +485,11 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   countdownText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
   },
   textActive: {
-    color: '#92400E',
+    color: tokens.colors.accentOchreDark,
   },
   textExpired: {
     color: tokens.colors.alertCrimson,
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   qrSub: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 8,
   },
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   },
   btnPrimaryText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
   },
   btnRowDouble: {
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
   },
   btnSecondaryText: {
     color: tokens.colors.brandJadeDark,
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   infoTable: {
@@ -581,11 +581,11 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   infoLabel: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
   infoValue: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     fontWeight: '600',
     maxWidth: '55%',
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   amountHighlight: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '900',
     color: tokens.colors.brandJadeDark,
   },
@@ -614,29 +614,29 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   noteText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },
   successBox: {
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: tokens.colors.successSoft,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: tokens.colors.successBorder,
     marginVertical: 12,
   },
   successTitle: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '900',
-    color: '#166534',
+    color: tokens.colors.success,
     marginTop: 12,
     marginBottom: 6,
   },
   successDesc: {
-    fontSize: 14.5,
-    color: '#15803D',
+    fontSize: tokens.type.body,
+    color: tokens.colors.success,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -650,15 +650,15 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   expiredTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
     marginTop: 10,
     marginBottom: 6,
   },
   expiredDesc: {
-    fontSize: 14,
-    color: '#7F1D1D',
+    fontSize: tokens.type.body,
+    color: tokens.colors.alertCrimsonDark,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 16,
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   },
   btnRecreateText: {
     color: '#FFFFFF',
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
 });

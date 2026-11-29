@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     marginRight: 1,
   },
   badgeText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   badgeJade: {

@@ -162,9 +162,9 @@ export const CommissionPaymentPage: React.FC = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
-            fontSize: '14.5px',
+            fontSize: 'var(--text-body)',
             fontWeight: 700,
-            color: 'var(--brand-jade, #166B58)',
+            color: 'var(--brand-jade, var(--brand-jade))',
             textDecoration: 'none',
           }}
         >
@@ -189,9 +189,9 @@ export const CommissionPaymentPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span
                 style={{
-                  fontSize: '12.5px',
+                  fontSize: 'var(--text-caption)',
                   fontWeight: 900,
-                  color: '#166B58',
+                  color: 'var(--brand-jade)',
                   background: '#E6F4F0',
                   padding: '3px 8px',
                   borderRadius: 6,
@@ -199,16 +199,16 @@ export const CommissionPaymentPage: React.FC = () => {
               >
                 MÀN HÌNH N11
               </span>
-              <span style={{ fontSize: '14px', color: 'var(--text-secondary, #64748B)' }}>
+              <span style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
                 Quy chuẩn FR-PAY-01 &amp; FR-PAY-02
               </span>
             </div>
           )}
           <h1
             style={{
-              fontSize: '28px',
+              fontSize: 'var(--text-display)',
               fontWeight: 900,
-              color: 'var(--navy, #0F172A)',
+              color: 'var(--navy, var(--ink-primary))',
               margin: '6px 0 0',
             }}
           >
@@ -216,8 +216,8 @@ export const CommissionPaymentPage: React.FC = () => {
           </h1>
           <p
             style={{
-              fontSize: '15.5px',
-              color: 'var(--text-secondary, #64748B)',
+              fontSize: 'var(--text-body)',
+              color: 'var(--text-secondary, var(--ink-secondary))',
               margin: '6px 0 0',
             }}
           >
@@ -235,7 +235,7 @@ export const CommissionPaymentPage: React.FC = () => {
             alignItems: 'center',
             gap: 8,
             padding: '10px 18px',
-            fontSize: '15px',
+            fontSize: 'var(--text-body)',
             fontWeight: 700,
             borderRadius: 12,
           }}
@@ -250,8 +250,8 @@ export const CommissionPaymentPage: React.FC = () => {
         <div
           style={{
             padding: '12px 18px',
-            background: '#F0FDF4',
-            border: '1px solid #BBF7D0',
+            background: 'var(--success-soft)',
+            border: '1px solid var(--success-border)',
             borderRadius: 14,
             marginBottom: 20,
             display: 'flex',
@@ -259,10 +259,10 @@ export const CommissionPaymentPage: React.FC = () => {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: 10,
-            fontSize: '14px',
+            fontSize: 'var(--text-body)',
           }}
         >
-          <div style={{ color: '#166534', fontWeight: 800 }}>
+          <div style={{ color: 'var(--success)', fontWeight: 800 }}>
             🧪 <b>Thử nghiệm kịch bản nộp hoa hồng (W03):</b>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -270,7 +270,7 @@ export const CommissionPaymentPage: React.FC = () => {
               type="button"
               className="btn btn-secondary"
               onClick={handleResetDefault}
-              style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 8 }}
+              style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 8 }}
             >
               1. 3 khoản mẫu (1 quá hạn)
             </button>
@@ -281,10 +281,10 @@ export const CommissionPaymentPage: React.FC = () => {
               disabled={overdueDebts.length === 0}
               style={{
                 padding: '4px 10px',
-                fontSize: '13px',
+                fontSize: 'var(--text-caption)',
                 borderRadius: 8,
-                borderColor: '#DC2626',
-                color: '#DC2626',
+                borderColor: 'var(--alert-crimson)',
+                color: 'var(--alert-crimson)',
               }}
             >
               2. Nộp nhanh ca quá hạn (Gỡ khóa)
@@ -293,7 +293,7 @@ export const CommissionPaymentPage: React.FC = () => {
               type="button"
               className="btn btn-secondary"
               onClick={handleAddCashShift}
-              style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 8 }}
+              style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 8 }}
             >
               3. Thêm ca tiền mặt 500k
             </button>
@@ -301,7 +301,7 @@ export const CommissionPaymentPage: React.FC = () => {
               type="button"
               className="btn btn-secondary"
               onClick={handleClearAll}
-              style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 8 }}
+              style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 8 }}
             >
               4. Xóa hết nợ (Trạng thái trống)
             </button>
@@ -315,18 +315,18 @@ export const CommissionPaymentPage: React.FC = () => {
           className="card"
           style={{
             padding: '14px 18px',
-            background: '#F0FDF4',
-            borderColor: '#BBF7D0',
-            color: '#166534',
+            background: 'var(--success-soft)',
+            borderColor: 'var(--success-border)',
+            color: 'var(--success)',
             marginBottom: 20,
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            fontSize: '15px',
+            fontSize: 'var(--text-body)',
             fontWeight: 700,
           }}
         >
-          <CheckCircle2 size={20} color="#16A34A" />
+          <CheckCircle2 size={20} color="var(--success)" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -337,9 +337,9 @@ export const CommissionPaymentPage: React.FC = () => {
           className="card"
           style={{
             padding: '16px 20px',
-            background: '#FEF2F2',
-            borderColor: '#FECACA',
-            color: '#DC2626',
+            background: 'var(--alert-crimson-soft)',
+            borderColor: 'var(--alert-crimson-border)',
+            color: 'var(--alert-crimson)',
             marginBottom: 20,
             display: 'flex',
             alignItems: 'center',
@@ -354,7 +354,7 @@ export const CommissionPaymentPage: React.FC = () => {
             type="button"
             className="btn btn-primary"
             onClick={loadDebts}
-            style={{ padding: '6px 14px', fontSize: '13.5px' }}
+            style={{ padding: '6px 14px', fontSize: 'var(--text-caption)' }}
           >
             Thử lại
           </button>
@@ -367,8 +367,8 @@ export const CommissionPaymentPage: React.FC = () => {
           role="alert"
           style={{
             padding: '16px 20px',
-            background: '#FEF2F2',
-            border: '2px solid #DC2626',
+            background: 'var(--alert-crimson-soft)',
+            border: '2px solid var(--alert-crimson)',
             borderRadius: 14,
             marginBottom: 22,
             display: 'flex',
@@ -377,19 +377,19 @@ export const CommissionPaymentPage: React.FC = () => {
             boxShadow: '0 4px 14px rgba(220, 38, 38, 0.12)',
           }}
         >
-          <ShieldAlert size={28} color="#DC2626" style={{ flexShrink: 0 }} />
+          <ShieldAlert size={28} color="var(--alert-crimson)" style={{ flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
             <h4
               style={{
-                fontSize: '16.5px',
+                fontSize: 'var(--text-body-lg)',
                 fontWeight: 900,
-                color: '#991B1B',
+                color: 'var(--alert-crimson-dark)',
                 margin: '0 0 3px',
               }}
             >
               Tài khoản đang bị tạm khóa nhận ca mới!
             </h4>
-            <p style={{ fontSize: '14.5px', color: '#B91C1C', margin: 0 }}>
+            <p style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', margin: 0 }}>
               Bạn có <b>{overdueDebts.length} khoản hoa hồng</b> đã quá hạn 24 giờ kể từ thời điểm kết thúc ca.
               Vui lòng chuyển khoản hoa hồng qua VietQR bên dưới để hệ thống tự động gỡ khóa.
             </p>
@@ -402,19 +402,19 @@ export const CommissionPaymentPage: React.FC = () => {
         className="card"
         style={{
           padding: '18px 22px',
-          background: '#F8FAFC',
-          border: '1px solid #E2E8F0',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-hairline)',
           borderRadius: 14,
           marginBottom: 24,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <Info size={19} color="var(--brand-jade, #166B58)" />
+          <Info size={19} color="var(--brand-jade, var(--brand-jade))" />
           <h3
             style={{
-              fontSize: '16px',
+              fontSize: 'var(--text-body-lg)',
               fontWeight: 800,
-              color: 'var(--navy, #0F172A)',
+              color: 'var(--navy, var(--ink-primary))',
               margin: 0,
             }}
           >
@@ -425,8 +425,8 @@ export const CommissionPaymentPage: React.FC = () => {
           style={{
             margin: 0,
             paddingLeft: 22,
-            fontSize: '14.5px',
-            color: 'var(--text-secondary, #475569)',
+            fontSize: 'var(--text-body)',
+            color: 'var(--text-secondary, var(--ink-secondary))',
             lineHeight: 1.6,
           }}
         >
@@ -457,25 +457,25 @@ export const CommissionPaymentPage: React.FC = () => {
           style={{
             padding: '16px 20px',
             borderRadius: 14,
-            background: totalOwed > 0 ? '#FFFBEB' : '#F8FAFC',
-            border: totalOwed > 0 ? '1px solid #FDE68A' : '1px solid #E2E8F0',
+            background: totalOwed > 0 ? 'var(--accent-ochre-soft)' : 'var(--surface-subtle)',
+            border: totalOwed > 0 ? '1px solid var(--accent-ochre-border)' : '1px solid var(--border-hairline)',
           }}
         >
-          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#92400E' }}>
+          <div style={{ fontSize: 'var(--text-caption)', fontWeight: 600, color: 'var(--accent-ochre-dark)' }}>
             Tổng hoa hồng cần nộp
           </div>
           <div
             style={{
-              fontSize: '24px',
+              fontSize: 'var(--text-headline)',
               fontWeight: 900,
-              color: totalOwed > 0 ? '#B45309' : 'var(--navy, #0F172A)',
+              color: totalOwed > 0 ? 'var(--accent-ochre)' : 'var(--navy, var(--ink-primary))',
               marginTop: 4,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
             {formatVND(totalOwed)}
           </div>
-          <div style={{ fontSize: '12.5px', color: '#B45309', marginTop: 4 }}>
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--accent-ochre)', marginTop: 4 }}>
             {overdueDebts.length + unpaidDebts.length} ca chờ thanh toán
           </div>
         </div>
@@ -486,24 +486,24 @@ export const CommissionPaymentPage: React.FC = () => {
           style={{
             padding: '16px 20px',
             borderRadius: 14,
-            background: overdueDebts.length > 0 ? '#FEF2F2' : '#F8FAFC',
-            border: overdueDebts.length > 0 ? '1px solid #FECACA' : '1px solid #E2E8F0',
+            background: overdueDebts.length > 0 ? 'var(--alert-crimson-soft)' : 'var(--surface-subtle)',
+            border: overdueDebts.length > 0 ? '1px solid var(--alert-crimson-border)' : '1px solid var(--border-hairline)',
           }}
         >
           <div
             style={{
-              fontSize: '13.5px',
+              fontSize: 'var(--text-caption)',
               fontWeight: 600,
-              color: overdueDebts.length > 0 ? '#991B1B' : 'var(--text-secondary, #64748B)',
+              color: overdueDebts.length > 0 ? 'var(--alert-crimson-dark)' : 'var(--text-secondary, var(--ink-secondary))',
             }}
           >
             Khoản quá hạn (&gt; 24h)
           </div>
           <div
             style={{
-              fontSize: '24px',
+              fontSize: 'var(--text-headline)',
               fontWeight: 900,
-              color: overdueDebts.length > 0 ? '#DC2626' : 'var(--navy, #0F172A)',
+              color: overdueDebts.length > 0 ? 'var(--alert-crimson)' : 'var(--navy, var(--ink-primary))',
               marginTop: 4,
               fontVariantNumeric: 'tabular-nums',
             }}
@@ -512,8 +512,8 @@ export const CommissionPaymentPage: React.FC = () => {
           </div>
           <div
             style={{
-              fontSize: '12.5px',
-              color: overdueDebts.length > 0 ? '#DC2626' : 'var(--text-secondary, #64748B)',
+              fontSize: 'var(--text-caption)',
+              color: overdueDebts.length > 0 ? 'var(--alert-crimson)' : 'var(--text-secondary, var(--ink-secondary))',
               marginTop: 4,
             }}
           >
@@ -527,26 +527,26 @@ export const CommissionPaymentPage: React.FC = () => {
           style={{
             padding: '16px 20px',
             borderRadius: 14,
-            background: '#F0FDF4',
-            border: '1px solid #BBF7D0',
+            background: 'var(--success-soft)',
+            border: '1px solid var(--success-border)',
           }}
         >
-          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#166534' }}>
+          <div style={{ fontSize: 'var(--text-caption)', fontWeight: 600, color: 'var(--success)' }}>
             Đã nộp thành công
           </div>
           <div
             style={{
-              fontSize: '24px',
+              fontSize: 'var(--text-headline)',
               fontWeight: 900,
-              color: '#15803D',
+              color: 'var(--success)',
               marginTop: 4,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
             {paidDebts.length} ca
           </div>
-          <div style={{ fontSize: '12.5px', color: '#166534', marginTop: 4 }}>
-            Đã quyết toán &amp; tích lũy TrustScore
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--success)', marginTop: 4 }}>
+            Đã quyết toán &amp; tích lũy điểm uy tín
           </div>
         </div>
       </div>
@@ -592,15 +592,15 @@ export const CommissionPaymentPage: React.FC = () => {
         >
           <h2
             style={{
-              fontSize: '19px',
+              fontSize: 'var(--text-title)',
               fontWeight: 900,
-              color: 'var(--navy, #0F172A)',
+              color: 'var(--navy, var(--ink-primary))',
               margin: 0,
             }}
           >
             Danh sách khoản nộp ({debts.length})
           </h2>
-          <span style={{ fontSize: '13.5px', color: 'var(--text-secondary, #64748B)' }}>
+          <span style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
             Sắp xếp: Quá hạn → Sắp hết hạn → Đã hoàn tất
           </span>
         </div>
@@ -614,7 +614,7 @@ export const CommissionPaymentPage: React.FC = () => {
               textAlign: 'center',
               borderRadius: 16,
               background: '#ffffff',
-              color: 'var(--ink-secondary, #64748B)',
+              color: 'var(--ink-secondary, var(--ink-secondary))',
             }}
           >
             Đang tải danh sách khoản nộp hoa hồng...
@@ -628,15 +628,15 @@ export const CommissionPaymentPage: React.FC = () => {
               textAlign: 'center',
               borderRadius: 16,
               background: '#ffffff',
-              border: '1px dashed #CBD5E1',
+              border: '1px dashed var(--border-strong)',
             }}
           >
             <CheckCircle2 size={54} color="#16A34A" style={{ margin: '0 auto 16px' }} />
             <h3
               style={{
-                fontSize: '20px',
+                fontSize: 'var(--text-title)',
                 fontWeight: 900,
-                color: 'var(--navy, #0F172A)',
+                color: 'var(--navy, var(--ink-primary))',
                 margin: '0 0 8px',
               }}
             >
@@ -644,8 +644,8 @@ export const CommissionPaymentPage: React.FC = () => {
             </h3>
             <p
               style={{
-                fontSize: '15.5px',
-                color: 'var(--text-secondary, #64748B)',
+                fontSize: 'var(--text-body)',
+                color: 'var(--text-secondary, var(--ink-secondary))',
                 maxWidth: 520,
                 margin: '0 auto 20px',
                 lineHeight: 1.5,

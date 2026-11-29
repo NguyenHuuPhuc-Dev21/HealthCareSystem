@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatIsoDate } from '../../../lib/formatters';
 import {
   Clock,
   MapPin,
@@ -24,6 +25,17 @@ interface JobDetailModalProps {
   onClose: () => void;
   onAccept?: (jobId: string) => Promise<boolean | void> | void;
   isAccepting?: boolean;
+}
+
+const MOBILITY_LABELS: Record<string, string> = {
+  NORMAL: 'Tự đi lại',
+  PARTIAL: 'Cần hỗ trợ một phần',
+  BEDRIDDEN: 'Nằm tại giường',
+};
+
+function mobilityLabel(value?: string | null): string {
+  if (!value) return 'Chưa cập nhật';
+  return MOBILITY_LABELS[value] ?? value;
 }
 
 export const JobDetailModal: React.FC<JobDetailModalProps> = ({
@@ -88,7 +100,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-              <span className="chip" style={{ background: '#E2E8F0', color: 'var(--navy)', fontWeight: 700 }}>
+              <span className="chip" style={{ background: 'var(--border-hairline)', color: 'var(--navy)', fontWeight: 700 }}>
                 Đơn {job.code}
               </span>
               {job.isInvasive ? (
@@ -100,24 +112,24 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
               {job.status === 'CONFIRMED' ? (
                 <span className="chip teal">Đã xác nhận</span>
               ) : (
-                <span className="chip" style={{ background: '#FEF3C7', color: '#92400E' }}>
+                <span className="chip" style={{ background: 'var(--accent-ochre-soft)', color: 'var(--accent-ochre-dark)' }}>
                   Đang mở nhận việc
                 </span>
               )}
             </div>
 
-            <h2 id="job-detail-dialog-title" style={{ color: 'var(--navy)', fontSize: 24, margin: '4px 0 6px 0', fontWeight: 800 }}>
+            <h2 id="job-detail-dialog-title" style={{ color: 'var(--navy)', fontSize: 'var(--text-headline)', margin: '4px 0 6px 0', fontWeight: 800 }}>
               {job.serviceName}
             </h2>
 
-            <p style={{ color: 'var(--slate)', margin: 0, fontSize: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <p style={{ color: 'var(--slate)', margin: 0, fontSize: 'var(--text-body-lg)', display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <Clock size={16} color="var(--teal)" />
-                {job.date} · {job.startTime} – {job.endTime}
+                {formatIsoDate(job.date)} · {job.startTime} – {job.endTime}
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <MapPin size={16} color="var(--blue)" />
-                {job.district} · cách {job.distanceKm} km
+                {job.district ? `${job.district} · ` : ''}cách {job.distanceKm} km
               </span>
             </p>
           </div>
@@ -136,48 +148,64 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                   {getInitials(job.patientName)}
                 </span>
                 <div>
-                  <h3 style={{ color: 'var(--navy)', fontSize: 19, margin: 0, fontWeight: 800 }}>
+                  <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', margin: 0, fontWeight: 800 }}>
                     {job.patientName} · {job.patientAge} tuổi
                   </h3>
-                  <p style={{ color: 'var(--slate)', margin: '3px 0 0 0', fontSize: 15 }}>
-                    Vận động: <strong style={{ color: 'var(--navy)' }}>{job.mobilityStatus || 'Hỗ trợ di chuyển'}</strong>
+                  <p style={{ color: 'var(--slate)', margin: '3px 0 0 0', fontSize: 'var(--text-body)' }}>
+                    Vận động: <strong style={{ color: 'var(--navy)' }}>{mobilityLabel(job.mobilityStatus)}</strong>
                     {job.patientWeight ? ` · Cân nặng ${job.patientWeight} kg` : ''}
                   </p>
                 </div>
               </div>
 
-              <div className="kv">
-                <span>Tình trạng</span>
-                <b>{job.medicalCondition || job.note || 'Cần chăm sóc y tế tại nhà'}</b>
-              </div>
-              <div className="kv">
-                <span>Tiền sử</span>
-                <b>{job.medicalHistory || 'Chưa ghi nhận bệnh nền phức tạp'}</b>
-              </div>
-              <div className="kv">
-                <span>Dị ứng</span>
-                <b style={{ color: 'var(--red)' }}>{job.allergies || 'Chưa có báo cáo dị ứng'}</b>
-              </div>
-              <div className="kv">
-                <span>Nguy cơ truyền nhiễm</span>
-                <b>{job.contagionRisk || 'Không có'}</b>
-              </div>
+              {/* Không điền chữ mẫu cho dữ liệu y tế: API chỉ trả tiền sử / dị ứng / tình trạng sau khi nhận ca
+                  (need-to-know). Một dòng "Chưa có báo cáo dị ứng" bịa ra có thể khiến điều dưỡng chủ quan. */}
+              {job.medicalCondition || job.note ? (
+                <div className="kv">
+                  <span>Tình trạng</span>
+                  <b>{job.medicalCondition || job.note}</b>
+                </div>
+              ) : null}
+              {job.medicalHistory ? (
+                <div className="kv">
+                  <span>Tiền sử</span>
+                  <b>{job.medicalHistory}</b>
+                </div>
+              ) : null}
+              {job.allergies ? (
+                <div className="kv">
+                  <span>Dị ứng</span>
+                  <b style={{ color: 'var(--red)' }}>{job.allergies}</b>
+                </div>
+              ) : null}
+              {job.contagionRisk ? (
+                <div className="kv">
+                  <span>Nguy cơ truyền nhiễm</span>
+                  <b>{job.contagionRisk}</b>
+                </div>
+              ) : null}
+              {!job.medicalCondition && !job.note && !job.medicalHistory && !job.allergies && !job.contagionRisk ? (
+                <p style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
+                  Tiền sử bệnh, dị ứng và tình trạng chi tiết sẽ hiển thị sau khi bạn nhận ca.
+                </p>
+              ) : null}
 
               <div style={{ marginTop: 14 }}>
-                <span className="chip amber" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span className="chip amber" style={{ fontSize: 'var(--text-caption)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                   <Lock size={13} />
                   Bảo mật y tế: Chỉ xem được tới {DEFAULT_RECORD_ACCESS_EXPIRY_HOURS} giờ sau khi kết thúc ca
                 </span>
               </div>
             </div>
 
-            {/* Doctor Prescription & Verification Check-list */}
+            {/* Doctor Prescription & Verification Check-list — chỉ khi ca thật sự có y lệnh */}
+            {job.hasPrescription ? (
             <div className="card" style={{ padding: '20px 22px' }}>
-              <h3 style={{ color: 'var(--navy)', fontSize: 18, margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <FileText size={18} color="var(--blue)" />
                 Y lệnh bác sĩ đính kèm
               </h3>
-              <p style={{ color: 'var(--slate)', fontSize: 15, margin: '0 0 14px 0' }}>
+              <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', margin: '0 0 14px 0' }}>
                 Ảnh y lệnh do người nhà tải lên khi đặt ca. Điều dưỡng cần đối chiếu kỹ tại chỗ trước khi thực hiện.
               </p>
 
@@ -186,18 +214,21 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                   <FileText size={24} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <h4 style={{ margin: 0, fontSize: 15, color: 'var(--navy)' }}>
-                    {job.prescriptionFileName || `ylenh_${job.code.toLowerCase()}.jpg`}
+                  <h4 style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--navy)' }}>
+                    {job.prescriptionFileName || 'Ảnh y lệnh người nhà tải lên'}
                   </h4>
-                  <p style={{ margin: '2px 0 0 0', fontSize: 13.5, color: 'var(--slate)' }}>
-                    Ngày kê đơn: {job.prescriptionPrescribedDate || '26/10/2026'} · Còn trong hạn {job.prescriptionExpiryDays || 7} ngày
+                  <p style={{ margin: '2px 0 0 0', fontSize: 'var(--text-caption)', color: 'var(--slate)' }}>
+                    {job.prescriptionPrescribedDate
+                      ? `Ngày kê đơn: ${formatIsoDate(job.prescriptionPrescribedDate)}`
+                      : 'Chưa có ngày kê đơn'}
+                    {job.prescriptionExpiryDays ? ` · Còn trong hạn ${job.prescriptionExpiryDays} ngày` : ''}
                   </p>
                 </div>
-                <span className="chip teal" style={{ fontSize: 13 }}>Đã duyệt sơ bộ ✓</span>
+                <span className="chip amber" style={{ fontSize: 'var(--text-caption)' }}>Đối chiếu tại chỗ</span>
               </div>
 
               <div style={{ marginTop: 16 }}>
-                <b style={{ color: 'var(--navy)', fontSize: 15 }}>Đối chiếu khi tới nơi (bắt buộc trước khi làm thủ thuật):</b>
+                <b style={{ color: 'var(--navy)', fontSize: 'var(--text-body)' }}>Đối chiếu khi tới nơi (bắt buộc trước khi làm thủ thuật):</b>
                 <label className="check-item" style={{ marginTop: 8 }}>
                   <input
                     type="checkbox"
@@ -217,14 +248,14 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
               </div>
 
               {reportedMismatch ? (
-                <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 10, background: '#FEF2F2', color: 'var(--red)', fontSize: 14 }}>
+                <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 10, background: 'var(--alert-crimson-soft)', color: 'var(--red)', fontSize: 'var(--text-body)' }}>
                   ✓ Đã ghi nhận báo cáo không khớp y lệnh. Hệ thống sẽ hỗ trợ bạn hủy ca miễn phí và hoàn phí đi lại nếu cần.
                 </div>
               ) : (
                 <button
                   className="btn btn-secondary btn-block"
                   type="button"
-                  style={{ height: 46, color: 'var(--red)', borderColor: '#F3C2C2', marginTop: 12, fontSize: 14.5 }}
+                  style={{ height: 46, color: 'var(--red)', borderColor: '#F3C2C2', marginTop: 12, fontSize: 'var(--text-body)' }}
                   onClick={() => setShowInvalidRxModal(true)}
                 >
                   <AlertTriangle size={16} style={{ marginRight: 6 }} />
@@ -232,19 +263,26 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                 </button>
               )}
             </div>
+            ) : null}
           </div>
 
           {/* Column 2: Address, Map, Pricing breakdown, Cancellation Policy */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             {/* Address & Map */}
             <div className="card" style={{ padding: '20px 22px' }}>
-              <h3 style={{ color: 'var(--navy)', fontSize: 18, margin: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', margin: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <MapPin size={18} color="var(--teal)" />
                 Địa chỉ làm ca
               </h3>
-              <p style={{ fontSize: 16, color: 'var(--navy)', fontWeight: 700, margin: '0 0 12px 0' }}>
-                {job.fullAddress || `Số 25 Quang Trung, Phường Hải Châu 1, Quận Hải Châu, TP. Đà Nẵng`}
-              </p>
+              {job.fullAddress ? (
+                <p style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', fontWeight: 700, margin: '0 0 12px 0' }}>
+                  {job.fullAddress}
+                </p>
+              ) : (
+                <p style={{ fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', margin: '0 0 12px 0' }}>
+                  Địa chỉ đầy đủ được bảo mật và hiển thị sau khi bạn nhận ca.
+                </p>
+              )}
 
               <div className="map-ph">
                 <span className="gps-chip">
@@ -259,14 +297,14 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
 
               <div className="contact-person-card">
                 <div className="contact-person-card__info">
-                  <div className="avatar" style={{ background: '#E2E8F0', color: 'var(--navy)' }}>
+                  <div className="avatar" style={{ background: 'var(--border-hairline)', color: 'var(--navy)' }}>
                     {job.customerName ? getInitials(job.customerName) : 'KH'}
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <b style={{ color: 'var(--navy)', fontSize: 15.5, display: 'block' }}>
+                    <b style={{ color: 'var(--navy)', fontSize: 'var(--text-body)', display: 'block' }}>
                       {job.customerName || 'Người nhà bệnh nhân'}
                     </b>
-                    <div style={{ color: 'var(--slate)', fontSize: 13.5, marginTop: 2 }}>
+                    <div style={{ color: 'var(--slate)', fontSize: 'var(--text-caption)', marginTop: 2 }}>
                       Người đặt ca · SĐT được bảo mật cho tới khi nhận ca
                     </div>
                   </div>
@@ -274,7 +312,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                 <div
                   style={{
                     marginTop: 10,
-                    fontSize: 12.5,
+                    fontSize: 'var(--text-caption)',
                     color: 'var(--muted)',
                     display: 'flex',
                     alignItems: 'center',
@@ -289,7 +327,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
 
             {/* Price breakdown */}
             <div className="card" style={{ padding: '20px 22px' }}>
-              <h3 style={{ color: 'var(--navy)', fontSize: 18, margin: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', margin: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <CreditCard size={18} color="var(--teal)" />
                 Chi tiết thu nhập ca
               </h3>
@@ -317,21 +355,21 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
               </div>
               <div className="pay-line total">
                 <span>Bạn thực nhận sau quyết toán</span>
-                <span style={{ color: 'var(--teal)', fontSize: 20 }}>{netEarnings.toLocaleString('vi-VN')}đ</span>
+                <span style={{ color: 'var(--teal)', fontSize: 'var(--text-title)' }}>{netEarnings.toLocaleString('vi-VN')}đ</span>
               </div>
-              <p style={{ fontSize: 13.5, color: 'var(--muted)', margin: '8px 0 0 0' }}>
+              <p style={{ fontSize: 'var(--text-caption)', color: 'var(--muted)', margin: '8px 0 0 0' }}>
                 Tiền tự động quyết toán vào Ví điều dưỡng sau {DEFAULT_SETTLEMENT_COOLING_HOURS} giờ kể từ khi hoàn tất ca, hoặc ngay khi khách hàng bấm xác nhận.
               </p>
             </div>
 
             {/* Cancellation Policy summary (Screen N5 / BR rules) */}
             <div className="card" style={{ padding: '18px 20px', borderColor: '#F3C2C2', background: '#FFFAFA' }}>
-              <h4 style={{ color: 'var(--red)', fontSize: 16, margin: '0 0 4px 0', fontWeight: 700 }}>
+              <h4 style={{ color: 'var(--red)', fontSize: 'var(--text-body-lg)', margin: '0 0 4px 0', fontWeight: 700 }}>
                 Chính sách cam kết & Hủy ca
               </h4>
-              <p style={{ color: 'var(--slate)', fontSize: 14, margin: 0, lineHeight: 1.45 }}>
-                • Hủy trước ca &gt; 12 giờ: <strong>−5 điểm TrustScore</strong>, không phạt tiền.<br />
-                • Hủy gấp trong vòng 12 giờ: <strong>−20 điểm TrustScore</strong> và <strong>phạt {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> trích từ ví ký quỹ để bù thưởng nóng cho điều dưỡng thay thế.
+              <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', margin: 0, lineHeight: 1.45 }}>
+                • Hủy trước ca &gt; 12 giờ: <strong>−5 điểm uy tín</strong>, không phạt tiền.<br />
+                • Hủy gấp trong vòng 12 giờ: <strong>−20 điểm uy tín</strong> và <strong>phạt {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> trích từ ví ký quỹ để bù thưởng nóng cho điều dưỡng thay thế.
               </p>
             </div>
           </div>

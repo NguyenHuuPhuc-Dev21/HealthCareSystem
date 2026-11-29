@@ -75,13 +75,13 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8 }}>
         <h3
           id="appeal-modal-title"
-          style={{ fontSize: '20px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: 0 }}
+          style={{ fontSize: 'var(--text-title)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}
         >
           Khiếu nại khoản trừ ký quỹ
         </h3>
         <ModalCloseButton onClick={() => !submitting && onClose()} label="Đóng modal" />
       </div>
-      <p style={{ fontSize: '14.5px', color: 'var(--text-secondary, #64748B)', margin: '0 0 16px' }}>
+      <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '0 0 16px' }}>
           Yêu cầu sẽ được chuyển đến Admin thẩm tra. Nếu khiếu nại được chấp thuận, số tiền phạt sẽ được hoàn trả đầy đủ
           vào ký quỹ.
         </p>
@@ -90,25 +90,25 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
         <div
           style={{
             padding: '12px 14px',
-            background: 'var(--surface-subtle, #F8FAFC)',
+            background: 'var(--surface-subtle, var(--surface-subtle))',
             borderRadius: 12,
-            border: '1px solid var(--border-hairline, #E2E8F0)',
+            border: '1px solid var(--border-hairline, var(--border-hairline))',
             marginBottom: 18,
-            fontSize: '14px',
-            color: 'var(--navy, #0F172A)',
+            fontSize: 'var(--text-body)',
+            color: 'var(--navy, var(--ink-primary))',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ color: 'var(--text-secondary, #64748B)' }}>Lý do phạt:</span>
+            <span style={{ color: 'var(--text-secondary, var(--ink-secondary))' }}>Lý do phạt:</span>
             <b>{PENALTY_REASON_LABELS[penalty.reason] || penalty.reason}</b>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ color: 'var(--text-secondary, #64748B)' }}>Mã đơn liên quan:</span>
+            <span style={{ color: 'var(--text-secondary, var(--ink-secondary))' }}>Mã đơn liên quan:</span>
             <b>{penalty.bookingCode || 'Không có'}</b>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--text-secondary, #64748B)' }}>Số tiền trừ:</span>
-            <b style={{ color: '#DC2626' }}>-{formatVND(penalty.amount)}</b>
+            <span style={{ color: 'var(--text-secondary, var(--ink-secondary))' }}>Số tiền trừ:</span>
+            <b style={{ color: 'var(--alert-crimson)' }}>-{formatVND(penalty.amount)}</b>
           </div>
         </div>
 
@@ -116,10 +116,10 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
           <div
             style={{
               padding: '10px 14px',
-              background: '#FEF2F2',
-              color: '#DC2626',
+              background: 'var(--alert-crimson-soft)',
+              color: 'var(--alert-crimson)',
               borderRadius: 8,
-              fontSize: '14px',
+              fontSize: 'var(--text-body)',
               fontWeight: 600,
               marginBottom: 14,
               display: 'flex',
@@ -135,9 +135,9 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
         <form onSubmit={handleSubmit}>
           {/* Ô nhập lý do */}
           <div className="field" style={{ marginBottom: 16 }}>
-            <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', fontWeight: 700 }}>
+            <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-body)', fontWeight: 700 }}>
               <span>Lý do khiếu nại (bắt buộc tối thiểu 20 ký tự)</span>
-              <span style={{ color: isReasonValid ? '#16A34A' : '#DC2626', fontWeight: 600 }}>
+              <span style={{ color: isReasonValid ? 'var(--success)' : 'var(--alert-crimson)', fontWeight: 600 }}>
                 {reason.trim().length} / 20
               </span>
             </label>
@@ -150,7 +150,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
               style={{
                 width: '100%',
                 padding: '10px 12px',
-                fontSize: '15px',
+                fontSize: 'var(--text-body)',
                 borderRadius: 10,
                 marginTop: 6,
               }}
@@ -159,7 +159,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
 
           {/* Đính kèm bằng chứng */}
           <div style={{ marginBottom: 20 }}>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 'var(--text-body)', fontWeight: 700, marginBottom: 6 }}>
               Ảnh minh chứng (tối đa 3 ảnh)
             </label>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -171,9 +171,9 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
                     alignItems: 'center',
                     gap: 6,
                     padding: '6px 10px',
-                    background: '#F1F5F9',
+                    background: 'var(--surface-subtle)',
                     borderRadius: 8,
-                    fontSize: '13px',
+                    fontSize: 'var(--text-caption)',
                     maxWidth: 160,
                   }}
                 >
@@ -198,11 +198,11 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
                     gap: 6,
                     padding: '6px 12px',
                     background: '#ffffff',
-                    border: '1px dashed var(--border-hairline, #CBD5E1)',
+                    border: '1px dashed var(--border-hairline, var(--border-strong))',
                     borderRadius: 8,
-                    fontSize: '13px',
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 700,
-                    color: 'var(--brand-jade, #166B58)',
+                    color: 'var(--brand-jade, var(--brand-jade))',
                     cursor: 'pointer',
                   }}
                 >
@@ -221,7 +221,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
               className="btn btn-secondary"
               onClick={onClose}
               disabled={submitting}
-              style={{ padding: '8px 18px', fontSize: '14.5px', borderRadius: 10 }}
+              style={{ padding: '8px 18px', fontSize: 'var(--text-body)', borderRadius: 10 }}
             >
               Hủy bỏ
             </button>
@@ -231,7 +231,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
               disabled={!isReasonValid || submitting}
               style={{
                 padding: '8px 22px',
-                fontSize: '14.5px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 800,
                 borderRadius: 10,
               }}

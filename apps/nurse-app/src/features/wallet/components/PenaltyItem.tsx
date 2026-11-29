@@ -71,7 +71,7 @@ export const PenaltyItem: React.FC<PenaltyItemProps> = ({ penalty, onPress }) =>
         <View style={styles.leftCol}>
           <View style={styles.iconBox}>
             {isReversed ? (
-              <ShieldCheck size={18} color="#16A34A" />
+              <ShieldCheck size={18} color={tokens.colors.success} />
             ) : (
               <ShieldAlert size={18} color={tokens.colors.alertCrimson} />
             )}
@@ -133,13 +133,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   reasonTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
   },
   subMeta: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 3,
   },
@@ -147,12 +147,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   amountText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '900',
     color: tokens.colors.alertCrimson,
   },
   amountReversed: {
-    color: '#16A34A',
+    color: tokens.colors.success,
   },
   bottomRow: {
     flexDirection: 'row',
@@ -169,38 +169,38 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   badgeText: {
-    fontSize: 11.5,
+    fontSize: tokens.type.micro,
     fontWeight: '800',
   },
   badgeSuccess: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: tokens.colors.successSoft,
   },
   badgeTextSuccess: {
-    fontSize: 11.5,
+    fontSize: tokens.type.micro,
     fontWeight: '800',
-    color: '#15803D',
+    color: tokens.colors.success,
   },
   badgeWarning: {
     backgroundColor: tokens.colors.accentOchreSoft,
   },
   badgeTextWarning: {
-    fontSize: 11.5,
+    fontSize: tokens.type.micro,
     fontWeight: '800',
-    color: '#92400E',
+    color: tokens.colors.accentOchreDark,
   },
   badgeInfo: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: tokens.colors.infoSoft,
   },
   badgeTextInfo: {
-    fontSize: 11.5,
+    fontSize: tokens.type.micro,
     fontWeight: '800',
-    color: '#0369A1',
+    color: tokens.colors.info,
   },
   badgeMuted: {
     backgroundColor: tokens.colors.subtle,
   },
   badgeTextMuted: {
-    fontSize: 11.5,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   seeDetailText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },

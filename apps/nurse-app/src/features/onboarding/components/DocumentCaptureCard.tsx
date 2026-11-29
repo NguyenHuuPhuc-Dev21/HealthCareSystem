@@ -150,10 +150,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   description: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginTop: 3,
-    lineHeight: 19,
+    lineHeight: 20,
   },
   emptyContainer: {
     borderWidth: 1.5,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hintText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
   },
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   capturedText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   actionsRow: {
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   },
   retakeBtnText: {
     color: tokens.colors.brandJade,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   removeBtn: {
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   },
   removeBtnText: {
     color: tokens.colors.alertCrimson,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
   },
   uploadingBox: {
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.sm,
   },
   uploadingText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
   },
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: tokens.colors.alertCrimson,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     lineHeight: 18,
   },
 });

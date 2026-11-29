@@ -66,8 +66,14 @@ export const DirectInviteCard: React.FC<DirectInviteCardProps> = ({
     );
   }
 
-  const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+  // Có giờ thì "1 giờ 05 phút", dưới 1 giờ "mm:ss" (cửa sổ chuẩn 15 phút — DIRECT_REQUEST_WINDOW_MINUTES).
+  const hoursLeft = Math.floor(remainingSeconds / 3600);
+  const minutes = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
   const seconds = String(remainingSeconds % 60).padStart(2, '0');
+  const timerText = hoursLeft > 0 ? `${hoursLeft} giờ ${minutes} phút` : `${minutes}:${seconds}`;
+  // "2026-12-03" → "03/12/2026"
+  const dateParts = invite.date?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dateText = dateParts ? `${dateParts[3]}/${dateParts[2]}/${dateParts[1]}` : invite.date;
   const netAmount = calculateJobNetAmount(invite.totalAmount);
 
   return (
@@ -81,13 +87,13 @@ export const DirectInviteCard: React.FC<DirectInviteCardProps> = ({
       {/* Top Banner Tag */}
       <View style={styles.badgeRow}>
         <View style={styles.starBadge}>
-          <Star size={14} color="#D97706" fill="#D97706" />
+          <Star size={14} color={tokens.colors.accentOchre} fill={tokens.colors.accentOchre} />
           <Text style={styles.starBadgeText}>Khách chọn trực tiếp bạn</Text>
         </View>
         <View style={styles.countdownBadge}>
-          <Clock size={14} color="#DC2626" />
+          <Clock size={14} color={tokens.colors.alertCrimson} />
           <Text style={styles.countdownText}>
-            ⏱ Còn {minutes}:{seconds}
+            ⏱ Còn {timerText}
           </Text>
         </View>
       </View>
@@ -98,7 +104,8 @@ export const DirectInviteCard: React.FC<DirectInviteCardProps> = ({
       </Text>
 
       <Text style={styles.metaText}>
-        {invite.startTime} {invite.date} · Quận {invite.district} · Thu về{' '}
+        {invite.startTime} {dateText}
+        {invite.district ? ` · Quận ${invite.district}` : ''} · Thu về{' '}
         <Text style={styles.netHighlight}>{netAmount.toLocaleString('vi-VN')}đ</Text>
       </Text>
 
@@ -141,21 +148,21 @@ export const DirectInviteCard: React.FC<DirectInviteCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: tokens.colors.accentOchreSoft,
     borderColor: '#F0C36D',
     borderWidth: 2,
     borderRadius: 16,
     padding: 18,
     marginBottom: 16,
-    shadowColor: '#D97706',
+    shadowColor: tokens.colors.accentOchre,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
     shadowRadius: 8,
     elevation: 3,
   },
   expiredCard: {
-    backgroundColor: '#F3F4F6',
-    borderColor: '#E5E7EB',
+    backgroundColor: tokens.colors.subtle,
+    borderColor: tokens.colors.borderHairline,
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
@@ -163,7 +170,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   expiredText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -179,41 +186,41 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: tokens.colors.accentOchreSoft,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: tokens.colors.accentOchreBorder,
   },
   starBadgeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#92400E',
+    color: tokens.colors.accentOchreDark,
   },
   countdownBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
   },
   countdownText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
   },
   serviceTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
-    lineHeight: 24,
+    lineHeight: 26,
     marginBottom: 6,
   },
   metaText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginBottom: 10,
   },
@@ -230,10 +237,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: tokens.colors.accentOchreBorder,
   },
   patientText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     flex: 1,
   },
@@ -256,7 +263,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   declineButtonText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -276,7 +283,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   viewDetailButtonText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: '#FFFFFF',
   },

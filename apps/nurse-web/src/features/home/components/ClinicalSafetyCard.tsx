@@ -55,13 +55,13 @@ export const ClinicalSafetyCard: React.FC = () => {
         </div>
         <span
           className={`status-pill ${isAllReady ? 'status-pill--jade' : 'status-pill--ochre'}`}
-          style={{ fontSize: 12.5 }}
+          style={{ fontSize: 'var(--text-caption)' }}
         >
           {checkedIds.length}/{DEFAULT_GEAR.length} sẵn sàng
         </span>
       </div>
 
-      <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', margin: '12px 0 6px' }}>
+      <p style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', margin: '12px 0 6px' }}>
         Tích chọn các vật tư y tế trong túi trước khi di chuyển đến nhà người bệnh:
       </p>
 
@@ -84,7 +84,7 @@ export const ClinicalSafetyCard: React.FC = () => {
               </div>
               <div style={{ flex: 1 }}>
                 <div className="checklist-item__text">{item.label}</div>
-                <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
+                <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
                   {item.requiredFor}
                 </div>
               </div>
@@ -98,7 +98,7 @@ export const ClinicalSafetyCard: React.FC = () => {
           type="button"
           onClick={resetChecklist}
           className="btn btn-secondary btn-sm"
-          style={{ fontSize: 12.5, minHeight: 30, padding: '2px 8px' }}
+          style={{ fontSize: 'var(--text-caption)', padding: '4px 12px' }}
         >
           <RotateCcw size={12} />
           Đặt lại túi y cụ
@@ -116,7 +116,7 @@ export const ClinicalSafetyCard: React.FC = () => {
           border: '1px solid rgba(26, 83, 54, 0.2)',
           borderRadius: 10,
           color: 'var(--ink-primary)',
-          fontSize: 13,
+          fontSize: 'var(--text-caption)',
           lineHeight: 1.45,
         }}
       >

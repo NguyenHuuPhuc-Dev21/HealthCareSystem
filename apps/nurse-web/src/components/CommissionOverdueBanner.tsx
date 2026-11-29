@@ -53,7 +53,7 @@ export const CommissionOverdueBanner: React.FC = () => {
     <div
       role="alert"
       style={{
-        background: '#DC2626',
+        background: 'var(--alert-crimson)',
         color: '#ffffff',
         padding: '10px 20px',
         display: 'flex',
@@ -61,7 +61,7 @@ export const CommissionOverdueBanner: React.FC = () => {
         justifyContent: 'center',
         flexWrap: 'wrap',
         gap: 12,
-        fontSize: '14.5px',
+        fontSize: 'var(--text-body)',
         fontWeight: 700,
         boxShadow: '0 2px 10px rgba(220, 38, 38, 0.3)',
         zIndex: 50,
@@ -80,8 +80,9 @@ export const CommissionOverdueBanner: React.FC = () => {
         style={{
           color: '#ffffff',
           background: 'rgba(255, 255, 255, 0.22)',
-          padding: '4px 14px',
-          borderRadius: 6,
+          minHeight: 44,
+          padding: '4px 16px',
+          borderRadius: 8,
           textDecoration: 'none',
           fontWeight: 800,
           display: 'inline-flex',

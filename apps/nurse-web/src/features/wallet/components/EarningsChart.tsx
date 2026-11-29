@@ -41,10 +41,10 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
     <div className="card" style={{ padding: '22px 24px' }}>
       <div className="bars-chart-header">
         <div>
-          <h3 style={{ color: 'var(--navy, #0F172A)', fontSize: '18px', margin: 0, fontWeight: 800 }}>
+          <h3 style={{ color: 'var(--navy, var(--ink-primary))', fontSize: 'var(--text-title)', margin: 0, fontWeight: 800 }}>
             {range === 'week' ? 'Thu nhập theo tuần' : 'Thu nhập theo tháng'}
           </h3>
-          <p style={{ fontSize: '14px', color: 'var(--text-secondary, #64748B)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '4px 0 0' }}>
             Tổng kết thu nhập thực nhận các ca đã hoàn thành
           </p>
         </div>
@@ -54,7 +54,7 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
           <div
             style={{
               display: 'inline-flex',
-              background: 'var(--surface-subtle, #F1F5F9)',
+              background: 'var(--surface-subtle, var(--surface-subtle))',
               padding: 3,
               borderRadius: 10,
             }}
@@ -64,12 +64,12 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
               onClick={() => onRangeChange('week')}
               style={{
                 padding: '6px 14px',
-                fontSize: '14px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 700,
                 border: 0,
                 borderRadius: 8,
                 background: range === 'week' ? '#ffffff' : 'transparent',
-                color: range === 'week' ? 'var(--brand-jade, #166B58)' : 'var(--text-secondary, #64748B)',
+                color: range === 'week' ? 'var(--brand-jade, var(--brand-jade))' : 'var(--text-secondary, var(--ink-secondary))',
                 boxShadow: range === 'week' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
                 cursor: 'pointer',
               }}
@@ -81,12 +81,12 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
               onClick={() => onRangeChange('month')}
               style={{
                 padding: '6px 14px',
-                fontSize: '14px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 700,
                 border: 0,
                 borderRadius: 8,
                 background: range === 'month' ? '#ffffff' : 'transparent',
-                color: range === 'month' ? 'var(--brand-jade, #166B58)' : 'var(--text-secondary, #64748B)',
+                color: range === 'month' ? 'var(--brand-jade, var(--brand-jade))' : 'var(--text-secondary, var(--ink-secondary))',
                 boxShadow: range === 'month' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
                 cursor: 'pointer',
               }}
@@ -105,8 +105,8 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
             alignItems: 'center',
             gap: 6,
             background: 'var(--brand-jade-soft, #E6F4F1)',
-            color: 'var(--brand-jade, #166B58)',
-            fontSize: '15px',
+            color: 'var(--brand-jade, var(--brand-jade))',
+            fontSize: 'var(--text-body)',
             fontWeight: 800,
             padding: '5px 12px',
             borderRadius: 8,
@@ -116,7 +116,7 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
         </span>
 
         {hoveredIdx !== null && points[hoveredIdx] && (
-          <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--navy, #0F172A)' }}>
+          <span style={{ fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--navy, var(--ink-primary))' }}>
             {points[hoveredIdx].label}: {formatVND(points[hoveredIdx].amount)}
           </span>
         )}
@@ -131,7 +131,7 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--text-secondary, #64748B)',
+              color: 'var(--text-secondary, var(--ink-secondary))',
             }}
           >
             Đang tải dữ liệu biểu đồ...
@@ -206,7 +206,7 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({
                     textAnchor="middle"
                     fontSize="13"
                     fontWeight={isHovered ? '800' : '600'}
-                    fill={isHovered ? 'var(--navy, #0F172A)' : 'var(--text-secondary, #64748B)'}
+                    fill={isHovered ? 'var(--navy, var(--ink-primary))' : 'var(--text-secondary, var(--ink-secondary))'}
                   >
                     {p.label}
                   </text>

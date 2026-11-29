@@ -22,7 +22,9 @@ import {
   AlertTriangle,
   Bell,
   Calendar,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   FileText,
   ShieldAlert,
   ShieldCheck,
@@ -40,6 +42,7 @@ import { useRadar } from '../radar/RadarContext';
 import { createSimulatedRadarOffer } from '../radar/radar.mock';
 import { useWalletSummary } from '../wallet/useWalletSummary';
 import { getScoreTierMeta } from '../trust-score/trust-score-labels';
+import { useTrustScoreSummary } from '../trust-score/useTrustScoreSummary';
 
 export { DEV_SAMPLE_SHIFT };
 import {
@@ -48,6 +51,10 @@ import {
   type DeviceGeoCoords,
 } from '../../lib/hardware-providers';
 import { tokens } from '../../styles/tokens';
+import { env } from '../../lib/env';
+
+/** Ca mẫu chỉ dùng khi chạy dev VÀ đang bật mock ca trực — không bao giờ trộn với dữ liệu backend thật. */
+const USE_SAMPLE_SHIFT = IS_DEV && env.useMockShifts;
 import type { ActiveStackParamList, MainTabParamList } from '../../navigation/types';
 
 type HomeNavProp = CompositeNavigationProp<
@@ -73,11 +80,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const { summary: walletSummary } = useWalletSummary();
   const notificationCtx = useOptionalNotifications();
   const unreadNotificationCount = notificationCtx?.unreadCount ?? 0;
-  const trustScore = session?.profile?.trust_score ?? 92;
-  const trustScoreMeta = getScoreTierMeta(trustScore);
+  // Không tự điền điểm giả: điều dưỡng mới chưa có TrustScore thì hiển thị "Chưa có điểm".
+  const { summary: trustSummary } = useTrustScoreSummary();
+  const trustScore = trustSummary?.score ?? null;
+  const trustScoreMeta = trustScore != null ? getScoreTierMeta(trustScore) : null;
+  const [showProcess, setShowProcess] = useState(false);
 
   const [activeShift, setActiveShift] = useState<MobileShiftSummary | null>(
-    initialShift ?? (IS_DEV ? DEV_SAMPLE_SHIFT : null)
+    initialShift ?? (USE_SAMPLE_SHIFT ? DEV_SAMPLE_SHIFT : null)
   );
   const [loadingShift, setLoadingShift] = useState<boolean>(!initialShift);
   const [shiftLoadError, setShiftLoadError] = useState<string | null>(null);
@@ -107,11 +117,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       const res = await getMyShifts();
       if (res.success && Array.isArray(res.data) && res.data.length > 0) {
         setActiveShift(res.data[0]);
-      } else if (!res.success && !IS_DEV) {
+      } else if (res.success) {
+        // Backend trả danh sách rỗng: bỏ ca mẫu (nếu có) để không hiển thị ca không có thật.
+        if (!USE_SAMPLE_SHIFT) setActiveShift(null);
+      } else if (!USE_SAMPLE_SHIFT) {
         setShiftLoadError(res.error?.message || 'Không thể tải danh sách ca trực hôm nay.');
       }
     } catch {
-      if (!IS_DEV) {
+      if (!USE_SAMPLE_SHIFT) {
         setShiftLoadError('Lỗi kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.');
       }
     } finally {
@@ -122,6 +135,82 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   useEffect(() => {
     void loadAssignedShift();
   }, [loadAssignedShift]);
+
+  const gphnIsBlocking = alertInfo.status !== 'VALID' && alertInfo.status !== 'NONE';
+  const gphnCardNode = (
+    <View
+      style={[
+        styles.gphnCard,
+        alertInfo.status === 'EXPIRED' && styles.gphnCardExpired,
+        alertInfo.status === 'EXPIRING_SOON' && styles.gphnCardExpiring,
+        alertInfo.status === 'PENDING' && styles.gphnCardPending,
+        { flexDirection: 'column', alignItems: 'stretch' },
+      ]}
+    >
+      <TouchableOpacity
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        onPress={() => navigation.navigate('Credentials')}
+        activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel="Trạng thái Giấy phép hành nghề"
+      >
+        <View style={styles.gphnCardLeft}>
+          {alertInfo.status === 'EXPIRED' ? (
+            <ShieldAlert color={tokens.colors.alertCrimson} size={22} />
+          ) : alertInfo.status === 'EXPIRING_SOON' ? (
+            <AlertTriangle color={tokens.colors.accentOchre} size={22} />
+          ) : (
+            <FileText color={tokens.colors.brandJade} size={22} />
+          )}
+        </View>
+        <View style={styles.gphnCardBody}>
+          <View style={styles.gphnCardTitleRow}>
+            <Text
+              style={[
+                styles.gphnCardTitle,
+                alertInfo.status === 'EXPIRED' && styles.gphnTextRed,
+                alertInfo.status === 'EXPIRING_SOON' && styles.gphnTextAmber,
+              ]}
+            >
+              {alertInfo.label}
+            </Text>
+            {alertInfo.status === 'EXPIRED' ? (
+              <View style={styles.badgeDanger}>
+                <Text style={styles.badgeDangerText}>Hạ Tầng 1</Text>
+              </View>
+            ) : null}
+          </View>
+          <Text style={styles.gphnCardDesc}>{alertInfo.description}</Text>
+        </View>
+        <ChevronRight
+          color={
+            alertInfo.status === 'EXPIRED'
+              ? tokens.colors.alertCrimson
+              : alertInfo.status === 'EXPIRING_SOON'
+                ? tokens.colors.accentOchre
+                : tokens.colors.inkSecondary
+          }
+          size={20}
+        />
+      </TouchableOpacity>
+      {alertInfo.status === 'EXPIRED' ? (
+        <View style={styles.gphnActionRow}>
+          <AppButton
+            label="Nộp GPHN mới"
+            variant="danger"
+            accessibilityLabel="Nộp Giấy phép hành nghề mới"
+            onPress={() => navigation.navigate('RenewGphn')}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const todayLabel = useMemo(() => {
+    const d = new Date();
+    const weekday = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d.getDay()];
+    return `${weekday}, ${d.toLocaleDateString('vi-VN')}`;
+  }, []);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -149,11 +238,76 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </TouchableOpacity>
           </View>
           <Text style={styles.title}>Lịch trực hôm nay</Text>
-          <Text style={styles.subtitle}>
-            Kiểm tra hồ sơ người bệnh, điểm danh tại nhà và ghi nhận chăm sóc lâm sàng.
-          </Text>
+          <Text style={styles.subtitle}>{todayLabel}</Text>
         </View>
 
+        {!IS_DEV && !hardwareStatus.isReadyForRelease && (
+          <View style={styles.hardwareWarnBox}>
+            <Text style={styles.hardwareWarnText}>
+              {!hardwareStatus.hasCameraProvider && !hardwareStatus.hasLocationProvider
+                ? 'Thiếu kết nối Camera và GPS phần cứng cho thao tác điểm danh thực tế.'
+                : !hardwareStatus.hasCameraProvider
+                  ? 'Thiếu kết nối Camera phần cứng để chụp ảnh selfie điểm danh.'
+                  : 'Thiếu kết nối cảm biến GPS thiết bị.'}
+            </Text>
+          </View>
+        )}
+
+        {/* Ca trực hôm nay — nội dung chính của màn hình */}
+        {loadingShift && !activeShift ? (
+          <StateView kind="loading" title="Đang tải ca trực hôm nay" />
+        ) : shiftLoadError ? (
+          <StateView
+            kind="error"
+            title="Không thể tải lịch trực"
+            message={shiftLoadError}
+            actionLabel="Thử lại"
+            onAction={() => void loadAssignedShift()}
+          />
+        ) : !activeShift ? (
+          <StateView
+            kind="empty"
+            title="Hôm nay bạn chưa có ca trực nào"
+            message="Vui lòng nhận ca trên Bảng việc làm để bắt đầu thực hiện chăm sóc tại nhà."
+            actionLabel="Mở Bảng việc làm"
+            onAction={() => navigation.navigate('JobsTab')}
+          />
+        ) : (
+          <View style={styles.anchorCard}>
+            <View style={styles.badgeRow}>
+              <StatusBadge
+                label="Đã xác nhận"
+                tone="jade"
+              />
+              <Text style={styles.timeText}>{activeShift.timeRange}</Text>
+            </View>
+
+            <Text style={styles.serviceName}>{activeShift.serviceName}</Text>
+            <Text style={styles.patientInfo}>
+              Người bệnh: {activeShift.patientName} ({activeShift.patientAge} tuổi)
+            </Text>
+            <Text style={styles.addressInfo}>{activeShift.patientAddress}</Text>
+
+            <View style={styles.cardActions}>
+              <AppButton
+                label="Xem hồ sơ ca"
+                variant="secondary"
+                onPress={() => navigation.navigate('ShiftBriefing', { shift: activeShift })}
+                style={styles.briefingBtn}
+              />
+              <AppButton
+                label="Điểm danh vào ca"
+                disabled={!IS_DEV && !hardwareStatus.isReadyForRelease}
+                onPress={() => navigation.navigate('CheckIn', { shift: activeShift })}
+                style={styles.checkInBtn}
+              />
+            </View>
+          </View>
+        )}
+
+        {/* Cảnh báo GPHN chặn việc — đặt ngay sau ca hôm nay */}
+        {gphnIsBlocking && gphnCardNode}
+        <Text style={styles.sectionLabel}>Tài khoản & sẵn sàng</Text>
         {/* Công tắc Sẵn sàng nhận ca (Online / Offline) */}
         <View style={styles.onlineCard}>
           <View style={styles.onlineLeft}>
@@ -184,7 +338,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <Switch
             value={isOnline}
             onValueChange={() => void toggleOnline()}
-            trackColor={{ false: '#CBD5E1', true: tokens.colors.brandJade }}
+            trackColor={{ false: tokens.colors.borderStrong, true: tokens.colors.brandJade }}
             thumbColor="#FFFFFF"
             accessibilityLabel="Công tắc sẵn sàng nhận ca"
           />
@@ -210,82 +364,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               accessibilityRole="button"
               accessibilityLabel="[DEV] Giả lập ca gấp Radar"
             >
-              <Zap size={16} color="#DC2626" />
+              <Zap size={16} color={tokens.colors.alertCrimson} />
               <Text style={styles.devBtnRadarText}>[DEV] Giả lập ca gấp Radar</Text>
             </TouchableOpacity>
           </View>
         )}
-
-        {/* Thẻ GPHN trên trang chủ — Bấm vào mở Credentials */}
-        <View
-          style={[
-            styles.gphnCard,
-            alertInfo.status === 'EXPIRED' && styles.gphnCardExpired,
-            alertInfo.status === 'EXPIRING_SOON' && styles.gphnCardExpiring,
-            alertInfo.status === 'PENDING' && styles.gphnCardPending,
-            { flexDirection: 'column', alignItems: 'stretch' },
-          ]}
-        >
-          <TouchableOpacity
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
-            onPress={() => navigation.navigate('Credentials')}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="Trạng thái Giấy phép hành nghề"
-          >
-            <View style={styles.gphnCardLeft}>
-              {alertInfo.status === 'EXPIRED' ? (
-                <ShieldAlert color={tokens.colors.alertCrimson} size={22} />
-              ) : alertInfo.status === 'EXPIRING_SOON' ? (
-                <AlertTriangle color={tokens.colors.accentOchre} size={22} />
-              ) : (
-                <FileText color={tokens.colors.brandJade} size={22} />
-              )}
-            </View>
-            <View style={styles.gphnCardBody}>
-              <View style={styles.gphnCardTitleRow}>
-                <Text
-                  style={[
-                    styles.gphnCardTitle,
-                    alertInfo.status === 'EXPIRED' && styles.gphnTextRed,
-                    alertInfo.status === 'EXPIRING_SOON' && styles.gphnTextAmber,
-                  ]}
-                >
-                  {alertInfo.label}
-                </Text>
-                {alertInfo.status === 'EXPIRED' ? (
-                  <View style={styles.badgeDanger}>
-                    <Text style={styles.badgeDangerText}>Hạ Tầng 1</Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text style={styles.gphnCardDesc}>{alertInfo.description}</Text>
-            </View>
-            <ChevronRight
-              color={
-                alertInfo.status === 'EXPIRED'
-                  ? tokens.colors.alertCrimson
-                  : alertInfo.status === 'EXPIRING_SOON'
-                    ? tokens.colors.accentOchre
-                    : tokens.colors.inkSecondary
-              }
-              size={20}
-            />
-          </TouchableOpacity>
-          {alertInfo.status === 'EXPIRED' ? (
-            <View style={[styles.gphnActionRow, { paddingLeft: 34 }]}>
-              <TouchableOpacity
-                style={[styles.gphnBtnRed, { minHeight: 44, justifyContent: 'center' }]}
-                onPress={() => navigation.navigate('RenewGphn')}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-                accessibilityLabel="Nộp Giấy phép hành nghề mới"
-              >
-                <Text style={styles.gphnBtnRedText}>Nộp GPHN mới</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-        </View>
 
         {/* Bento Tóm tắt Ví & Ký quỹ (APP-N4 & W01/A09) */}
         <View style={styles.walletBentoRow}>
@@ -367,23 +450,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           onPress={() => navigation.navigate('TrustScore')}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel="Xem điểm TrustScore và đánh giá"
+          accessibilityLabel="Xem điểm uy tín và đánh giá"
         >
           <View style={styles.scheduleLeft}>
             <View
               style={[
                 styles.scheduleIconWrap,
-                { backgroundColor: trustScoreMeta.softColor },
+                { backgroundColor: trustScoreMeta?.softColor ?? tokens.colors.subtle },
               ]}
             >
-              <ShieldCheck size={20} color={trustScoreMeta.color} />
+              <ShieldCheck size={20} color={trustScoreMeta?.color ?? tokens.colors.inkSecondary} />
             </View>
             <View style={styles.scheduleTextBox}>
               <Text style={styles.scheduleTitle}>
-                TrustScore · {trustScore}/100 ({trustScoreMeta.label})
+                {trustScoreMeta
+                  ? `Điểm uy tín · ${trustScore}/100 (${trustScoreMeta.label})`
+                  : 'Điểm uy tín · Chưa có điểm'}
               </Text>
-              <Text style={styles.scheduleSub} numberOfLines={1}>
-                {trustScoreMeta.summary}
+              <Text style={styles.scheduleSub} numberOfLines={2}>
+                {trustScoreMeta
+                  ? trustScoreMeta.summary
+                  : 'Điểm sẽ được tính sau ca trực hoàn thành đầu tiên.'}
               </Text>
             </View>
           </View>
@@ -412,72 +499,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <ChevronRight size={20} color={tokens.colors.inkSecondary} />
         </TouchableOpacity>
 
-        {!IS_DEV && !hardwareStatus.isReadyForRelease && (
-          <View style={styles.hardwareWarnBox}>
-            <Text style={styles.hardwareWarnText}>
-              {!hardwareStatus.hasCameraProvider && !hardwareStatus.hasLocationProvider
-                ? 'Thiếu kết nối Camera và GPS phần cứng cho thao tác điểm danh thực tế.'
-                : !hardwareStatus.hasCameraProvider
-                  ? 'Thiếu kết nối Camera phần cứng để chụp ảnh selfie điểm danh.'
-                  : 'Thiếu kết nối cảm biến GPS thiết bị.'}
-            </Text>
-          </View>
-        )}
-
-        {loadingShift && !activeShift ? (
-          <StateView kind="loading" title="Đang tải ca trực hôm nay" />
-        ) : shiftLoadError ? (
-          <StateView
-            kind="error"
-            title="Không thể tải lịch trực"
-            message={shiftLoadError}
-            actionLabel="Thử lại"
-            onAction={() => void loadAssignedShift()}
-          />
-        ) : !activeShift ? (
-          <StateView
-            kind="empty"
-            title="Hôm nay bạn chưa có ca trực nào"
-            message="Vui lòng nhận ca trên Bảng việc làm để bắt đầu thực hiện chăm sóc tại nhà."
-            actionLabel="Mở Bảng việc làm"
-            onAction={() => navigation.navigate('JobsTab')}
-          />
-        ) : (
-          <View style={styles.anchorCard}>
-            <View style={styles.badgeRow}>
-              <StatusBadge
-                label={IS_DEV ? '[DEV] Đã xác nhận' : 'Đã xác nhận'}
-                tone="jade"
-              />
-              <Text style={styles.timeText}>{activeShift.timeRange}</Text>
-            </View>
-
-            <Text style={styles.serviceName}>{activeShift.serviceName}</Text>
-            <Text style={styles.patientInfo}>
-              Người bệnh: {activeShift.patientName} ({activeShift.patientAge} tuổi)
-            </Text>
-            <Text style={styles.addressInfo}>{activeShift.patientAddress}</Text>
-
-            <View style={styles.cardActions}>
-              <AppButton
-                label="Xem hồ sơ ca"
-                variant="secondary"
-                onPress={() => navigation.navigate('ShiftBriefing', { shift: activeShift })}
-                style={styles.briefingBtn}
-              />
-              <AppButton
-                label="Điểm danh vào ca"
-                disabled={!IS_DEV && !hardwareStatus.isReadyForRelease}
-                onPress={() => navigation.navigate('CheckIn', { shift: activeShift })}
-                style={styles.checkInBtn}
-              />
-            </View>
-          </View>
-        )}
-
+        {/* GPHN hợp lệ — chỉ là thông tin phụ */}
+        {!gphnIsBlocking && gphnCardNode}
         <View style={styles.ledgerCard}>
-          <Text style={styles.ledgerTitle}>Quy trình thực hiện tại nhà người bệnh</Text>
-          {[
+          <TouchableOpacity
+            style={styles.ledgerToggle}
+            onPress={() => setShowProcess((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showProcess }}
+            accessibilityLabel="Quy trình thực hiện tại nhà người bệnh"
+          >
+            <Text style={styles.ledgerTitle}>Quy trình thực hiện tại nhà người bệnh</Text>
+            {showProcess ? (
+              <ChevronUp size={20} color={tokens.colors.inkSecondary} />
+            ) : (
+              <ChevronDown size={20} color={tokens.colors.inkSecondary} />
+            )}
+          </TouchableOpacity>
+          {showProcess && [
             '1. Xem trước hồ sơ dị ứng, vận động và chỉ đường GPS',
             `2. Điểm danh trong phạm vi ${CHECKIN_MAX_RADIUS_METERS}m bằng ảnh selfie trực tiếp`,
             '3. Đánh giá thể trạng 30 phút đầu và đo sinh tồn định kỳ',
@@ -488,7 +527,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               key={step}
               style={[
                 styles.stepRow,
-                idx === arr.length - 1 && { borderBottomWidth: 0, paddingBottom: 0 },
+                idx === arr.length - 1 && { borderBottomWidth: 0, paddingBottom: 12 },
               ]}
             >
               <Text style={styles.stepText}>{step}</Text>
@@ -546,24 +585,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bellBadgeText: {
-    fontSize: 10.5,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
     color: tokens.colors.paper,
   },
   brandMark: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.brandJade,
     letterSpacing: -0.3,
   },
   title: {
-    fontSize: 25,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
   subtitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
   },
@@ -582,26 +621,26 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   timeText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
     fontVariant: ['tabular-nums'],
   },
   serviceName: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     lineHeight: 26,
     marginBottom: 6,
   },
   patientInfo: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   addressInfo: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 16,
@@ -619,15 +658,32 @@ const styles = StyleSheet.create({
   ledgerCard: {
     backgroundColor: tokens.colors.paper,
     borderRadius: 14,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
     borderWidth: 1,
     borderColor: tokens.colors.borderHairline,
   },
+  ledgerToggle: {
+    minHeight: tokens.spacing.touchTargetMin,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   ledgerTitle: {
-    fontSize: 16,
+    flex: 1,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
-    marginBottom: 8,
+  },
+  sectionLabel: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.inkSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginTop: 8,
+    marginBottom: 10,
   },
   stepRow: {
     paddingVertical: 10,
@@ -635,20 +691,20 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.colors.borderHairline,
   },
   stepText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
   },
   hardwareWarnBox: {
     backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: tokens.colors.alertCrimsonBorder,
     borderRadius: 12,
     padding: 12,
     marginBottom: 14,
   },
   hardwareWarnText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
     lineHeight: 19,
@@ -673,7 +729,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.accentOchre,
   },
   gphnCardPending: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: tokens.colors.accentOchreSoft,
     borderColor: tokens.colors.accentOchre,
     borderStyle: 'dashed',
   },
@@ -695,7 +751,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   gphnCardTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -713,28 +769,16 @@ const styles = StyleSheet.create({
   },
   badgeDangerText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
   },
   gphnCardDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },
   gphnActionRow: {
-    marginTop: 8,
-  },
-  gphnBtnRed: {
-    alignSelf: 'flex-start',
-    backgroundColor: tokens.colors.alertCrimson,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: tokens.radii.sm,
-  },
-  gphnBtnRedText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
+    marginTop: 12,
   },
   onlineCard: {
     flexDirection: 'row',
@@ -758,12 +802,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   onlineTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   onlineDesc: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },
@@ -776,10 +820,10 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJadeSoft,
   },
   statusPillOffline: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: tokens.colors.subtle,
   },
   statusPillText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   statusPillTextOnline: {
@@ -796,17 +840,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: tokens.colors.alertCrimsonBorder,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 12,
   },
   devBtnRadarText: {
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: tokens.type.body,
   },
   walletBentoRow: {
     flexDirection: 'row',
@@ -822,7 +866,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   walletTileWarning: {
-    backgroundColor: '#FFF9F9',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderColor: tokens.colors.alertCrimson,
   },
   tileHead: {
@@ -832,12 +876,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   tileTitle: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
   tileAmount: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
@@ -846,7 +890,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.alertCrimson,
   },
   tileSub: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.brandJade,
     fontWeight: '600',
   },
@@ -879,14 +923,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scheduleTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   scheduleSub: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
-    lineHeight: 16,
+    lineHeight: 17,
     marginTop: 2,
   },
 });

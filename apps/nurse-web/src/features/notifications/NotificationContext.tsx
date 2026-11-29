@@ -237,7 +237,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
               type="button"
               className="btn btn-primary btn-sm"
               onClick={handleToastClick}
-              style={{ minHeight: 30, padding: '4px 10px', fontSize: 13 }}
+              style={{ minHeight: 30, padding: '4px 10px', fontSize: 'var(--text-caption)' }}
             >
               <span>Xem ngay</span>
               <ExternalLink size={13} aria-hidden="true" />

@@ -228,13 +228,13 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   brandTitle: {
-    fontSize: 26,
+    fontSize: tokens.type.headline,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     letterSpacing: -0.5,
   },
   appRole: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
     letterSpacing: 1.2,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
     marginBottom: 22,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   label: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 8,
@@ -300,10 +300,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   flagIcon: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
   },
   countryCodeText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -311,18 +311,18 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     paddingHorizontal: 14,
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
   hintText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 8,
     lineHeight: 18,
   },
   helperTextWarning: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.accentOchre,
     marginTop: 8,
     lineHeight: 18,
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   errorText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     fontWeight: '600',
     flex: 1,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   smallPrint: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     textAlign: 'center',
     lineHeight: 18,
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   devNote: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 6,
     marginBottom: 10,

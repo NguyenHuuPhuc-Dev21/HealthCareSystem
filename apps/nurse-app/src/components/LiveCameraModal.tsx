@@ -202,14 +202,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   title: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: '#FFFFFF',
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14.5,
-    color: '#D8E0DC',
+    fontSize: tokens.type.body,
+    color: tokens.colors.borderHairline,
     lineHeight: 20,
   },
   viewport: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   },
   frameLabel: {
     color: '#FFFFFF',
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     backgroundColor: 'rgba(0,0,0,0.5)',
     paddingHorizontal: 10,
@@ -298,14 +298,14 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   fallbackText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 23,
   },
   errorText: {
-    color: '#FCA5A5',
-    fontSize: 14.5,
+    color: tokens.colors.alertCrimsonBorder,
+    fontSize: tokens.type.body,
     textAlign: 'center',
     paddingHorizontal: 16,
     paddingTop: 10,

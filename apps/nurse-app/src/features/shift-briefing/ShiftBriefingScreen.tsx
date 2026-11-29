@@ -166,25 +166,25 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   backText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.brandJade,
   },
   eyebrow: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.brandJade,
     marginBottom: 4,
   },
   title: {
-    fontSize: 22,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
-    lineHeight: 28,
+    lineHeight: 31,
     marginBottom: 6,
   },
   timeLine: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginBottom: 18,
   },
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   cardHeading: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 10,
@@ -212,23 +212,23 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   rowLabel: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginBottom: 2,
   },
   rowValue: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
   addressText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     color: tokens.colors.inkPrimary,
     lineHeight: 23,
     marginBottom: 12,
   },
   bodyCopy: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
   },
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.paper,
   },
   secondaryBtnText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.brandJade,
   },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   primaryBtnText: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   chatBtnText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   unreadBadgeText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.paper,
   },

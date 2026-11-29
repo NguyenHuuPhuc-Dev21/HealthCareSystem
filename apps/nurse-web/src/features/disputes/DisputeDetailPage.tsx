@@ -74,7 +74,7 @@ export const DisputeDetailPage: React.FC = () => {
             borderRadius: 12,
             background: 'var(--alert-crimson-soft)',
             color: 'var(--alert-crimson)',
-            border: '1px solid #FECACA',
+            border: '1px solid var(--alert-crimson-border)',
             marginBottom: 20,
           }}
         >
@@ -106,28 +106,28 @@ export const DisputeDetailPage: React.FC = () => {
     switch (status) {
       case DisputeStatus.OPEN:
         return (
-          <span className="status-pill status-pill--ochre" style={{ fontSize: 13, padding: '4px 10px' }}>
+          <span className="status-pill status-pill--ochre" style={{ fontSize: 'var(--text-caption)', padding: '4px 10px' }}>
             <Clock size={14} aria-hidden="true" />
             Đang mở · Chờ phản hồi
           </span>
         );
       case DisputeStatus.UNDER_REVIEW:
         return (
-          <span className="status-pill status-pill--neutral" style={{ fontSize: 13, padding: '4px 10px' }}>
+          <span className="status-pill status-pill--neutral" style={{ fontSize: 'var(--text-caption)', padding: '4px 10px' }}>
             <Scale size={14} aria-hidden="true" />
             Đang thẩm tra
           </span>
         );
       case DisputeStatus.RESOLVED_NURSE:
         return (
-          <span className="status-pill status-pill--jade" style={{ fontSize: 13, padding: '4px 10px' }}>
+          <span className="status-pill status-pill--jade" style={{ fontSize: 'var(--text-caption)', padding: '4px 10px' }}>
             <ShieldCheck size={14} aria-hidden="true" />
             Thắng khiếu nại (Đã giải phóng thù lao)
           </span>
         );
       case DisputeStatus.RESOLVED_CUSTOMER:
         return (
-          <span className="status-pill status-pill--crimson" style={{ fontSize: 13, padding: '4px 10px' }}>
+          <span className="status-pill status-pill--crimson" style={{ fontSize: 'var(--text-caption)', padding: '4px 10px' }}>
             <AlertCircle size={14} aria-hidden="true" />
             Khách thắng khiếu nại
           </span>
@@ -152,7 +152,7 @@ export const DisputeDetailPage: React.FC = () => {
             background: 'var(--brand-jade-soft)',
             border: '1.5px solid var(--brand-jade)',
             color: 'var(--brand-jade)',
-            fontSize: 14,
+            fontSize: 'var(--text-body)',
             fontWeight: 600,
             marginBottom: 16,
           }}
@@ -185,7 +185,7 @@ export const DisputeDetailPage: React.FC = () => {
             ) : (
               <Scale size={28} color="var(--brand-jade)" aria-hidden="true" />
             )}
-            <h1 style={{ margin: 0, fontSize: 24 }}>
+            <h1 style={{ margin: 0, fontSize: 'var(--text-headline)' }}>
               {isPenaltyAppeal
                 ? 'Khiếu nại khoản trừ ký quỹ (ADR-0004 D3)'
                 : `Khiếu nại ca trực · Đơn ${dispute.bookingCode}`}
@@ -218,7 +218,7 @@ export const DisputeDetailPage: React.FC = () => {
           <div className="card" style={{ padding: '22px 24px', background: 'var(--surface-paper)' }}>
             <h2
               style={{
-                fontSize: 17,
+                fontSize: 'var(--text-body-lg)',
                 fontWeight: 700,
                 color: 'var(--ink-primary)',
                 margin: '0 0 12px',
@@ -242,23 +242,23 @@ export const DisputeDetailPage: React.FC = () => {
                   border: '1px solid var(--border-hairline)',
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
+                <div style={{ fontSize: 'var(--text-caption)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
                   Thông tin khoản phạt bị khiếu nại
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 'var(--text-body)' }}>
                   <span>Số tiền bị trừ:</span>
                   <b style={{ color: 'var(--alert-crimson)' }}>
                     {dispute.penaltyAmount ? `${dispute.penaltyAmount.toLocaleString('vi-VN')} đ` : '—'}
                   </b>
                 </div>
                 {dispute.penaltyReason && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 13.5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 'var(--text-caption)' }}>
                     <span style={{ color: 'var(--ink-secondary)' }}>Lý do phạt:</span>
                     <span style={{ fontWeight: 600 }}>{dispute.penaltyReason}</span>
                   </div>
                 )}
                 {dispute.slaRule && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 13 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 'var(--text-caption)' }}>
                     <span style={{ color: 'var(--ink-secondary)' }}>Căn cứ SLA:</span>
                     <span style={{ color: 'var(--ink-muted)' }}>{dispute.slaRule}</span>
                   </div>
@@ -266,14 +266,14 @@ export const DisputeDetailPage: React.FC = () => {
               </div>
             )}
 
-            <p style={{ fontSize: 15, color: 'var(--ink-primary)', lineHeight: 1.55, margin: '0 0 16px' }}>
+            <p style={{ fontSize: 'var(--text-body)', color: 'var(--ink-primary)', lineHeight: 1.55, margin: '0 0 16px' }}>
               {dispute.description}
             </p>
 
             {/* Danh sách bằng chứng đính kèm */}
             {dispute.evidences.length > 0 && (
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: 8 }}>
+                <div style={{ fontSize: 'var(--text-caption)', fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: 8 }}>
                   Tệp bằng chứng kèm theo ({dispute.evidences.length} tệp):
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10 }}>
@@ -303,12 +303,12 @@ export const DisputeDetailPage: React.FC = () => {
                             height: '100%',
                             display: 'grid',
                             placeItems: 'center',
-                            background: '#1E293B',
+                            background: 'var(--ink-primary)',
                             color: '#fff',
                           }}
                         >
                           <Video size={28} aria-hidden="true" />
-                          <span style={{ fontSize: 11, marginTop: 4 }}>Video</span>
+                          <span style={{ fontSize: 'var(--text-caption)', marginTop: 4 }}>Video</span>
                         </div>
                       ) : (
                         <img
@@ -329,23 +329,23 @@ export const DisputeDetailPage: React.FC = () => {
             <div className="card" style={{ padding: '22px 24px', background: '#F8FAF8', border: '1px solid #C6E2D8' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                 <CheckCircle2 size={18} color="var(--brand-jade)" aria-hidden="true" />
-                <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: 'var(--ink-primary)' }}>
+                <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 700, color: 'var(--ink-primary)' }}>
                   Văn bản phản hồi giải trình của Điều dưỡng
                 </h3>
                 {dispute.nurseRebuttal.submittedAt && (
-                  <span style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
+                  <span style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>
                     · {formatDateTime(dispute.nurseRebuttal.submittedAt)}
                   </span>
                 )}
               </div>
 
-              <p style={{ fontSize: 14.5, color: 'var(--ink-primary)', lineHeight: 1.55, margin: '0 0 14px' }}>
+              <p style={{ fontSize: 'var(--text-body)', color: 'var(--ink-primary)', lineHeight: 1.55, margin: '0 0 14px' }}>
                 {dispute.nurseRebuttal.content}
               </p>
 
               {dispute.nurseRebuttal.evidences && dispute.nurseRebuttal.evidences.length > 0 && (
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: 8 }}>
+                  <div style={{ fontSize: 'var(--text-caption)', fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: 8 }}>
                     Bằng chứng đối chứng của bạn ({dispute.nurseRebuttal.evidences.length} tệp):
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: 10 }}>
@@ -413,7 +413,7 @@ export const DisputeDetailPage: React.FC = () => {
                   <h3
                     style={{
                       margin: 0,
-                      fontSize: 18,
+                      fontSize: 'var(--text-title)',
                       fontWeight: 800,
                       color:
                         dispute.status === DisputeStatus.RESOLVED_NURSE
@@ -429,7 +429,7 @@ export const DisputeDetailPage: React.FC = () => {
                       ? 'Bác bỏ khiếu nại: Giữ nguyên khoản phạt'
                       : 'Khiếu nại được chấp thuận cho Khách hàng'}
                   </h3>
-                  <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', marginTop: 2 }}>
                     Phân xử bởi Ban Quản Trị CareNest · {formatDateTime(dispute.resolution.resolvedAt)}
                   </div>
                 </div>
@@ -444,17 +444,17 @@ export const DisputeDetailPage: React.FC = () => {
                   border: '1px solid var(--border-hairline)',
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-muted)', marginBottom: 6 }}>
+                <div style={{ fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--ink-muted)', marginBottom: 6 }}>
                   Ghi chú kết luận từ Hội đồng thẩm tra:
                 </div>
-                <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ink-primary)', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--ink-primary)', lineHeight: 1.5 }}>
                   {dispute.resolution.note}
                 </p>
               </div>
 
               {/* Tác động tài chính & TrustScore */}
               {dispute.status === DisputeStatus.RESOLVED_NURSE ? (
-                <div style={{ fontSize: 14, color: 'var(--brand-jade)', fontWeight: 600 }}>
+                <div style={{ fontSize: 'var(--text-body)', color: 'var(--brand-jade)', fontWeight: 600 }}>
                   {isPenaltyAppeal
                     ? `✓ Khoản phạt ${dispute.penaltyAmount?.toLocaleString('vi-VN')} đ đã được hoàn trả lại vào ví ký quỹ (giao dịch PENALTY_REVERSAL).`
                     : '✓ Lệnh đóng băng thù lao đã được gỡ bỏ. 85% thù lao ca trực đã được giải phóng vào ví của bạn.'}
@@ -462,20 +462,20 @@ export const DisputeDetailPage: React.FC = () => {
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {dispute.resolution.trustScoreDelta && (
-                    <div style={{ fontSize: 14, color: 'var(--alert-crimson)', fontWeight: 700 }}>
-                      ⚠️ Trừ {Math.abs(dispute.resolution.trustScoreDelta)} điểm TrustScore của bạn theo quy định FR-RATE-01.
+                    <div style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', fontWeight: 700 }}>
+                      ⚠️ Trừ {Math.abs(dispute.resolution.trustScoreDelta)} điểm uy tín của bạn theo quy định FR-RATE-01.
                     </div>
                   )}
                   {dispute.resolution.depositDeducted && (
-                    <div style={{ fontSize: 14, color: 'var(--alert-crimson)', fontWeight: 700 }}>
+                    <div style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', fontWeight: 700 }}>
                       ⚠️ Khấu trừ {dispute.resolution.depositDeducted.toLocaleString('vi-VN')} đ từ tài khoản ký quỹ để bồi thường thiệt hại.
                     </div>
                   )}
                   <div
                     style={{
-                      fontSize: 12.5,
-                      color: '#991B1B',
-                      background: '#FEE2E2',
+                      fontSize: 'var(--text-caption)',
+                      color: 'var(--alert-crimson-dark)',
+                      background: 'var(--alert-crimson-soft)',
                       padding: '8px 12px',
                       borderRadius: 6,
                       marginTop: 6,
@@ -504,11 +504,11 @@ export const DisputeDetailPage: React.FC = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <Lock size={16} color="var(--brand-jade)" aria-hidden="true" />
-              <h4 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--ink-primary)' }}>
+              <h4 style={{ margin: 0, fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--ink-primary)' }}>
                 Quy định đóng băng quỹ (FR-DISP-01)
               </h4>
             </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+            <p style={{ margin: 0, fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
               Trong suốt thời gian khiếu nại ở trạng thái <b>Đang mở</b> hoặc <b>Đang thẩm tra</b>,
               toàn bộ số tiền thù lao ca trực sẽ được lưu giữ tại Escrow và không giải phóng cho bất
               kỳ bên nào. Quá trình thẩm tra sẽ hoàn tất trong vòng 48 giờ làm việc.
@@ -590,7 +590,7 @@ const LightboxModal: React.FC<{
               />
             )}
             {media.fileName && (
-              <div style={{ color: '#fff', textAlign: 'center', marginTop: 10, fontSize: 13 }}>
+              <div style={{ color: '#fff', textAlign: 'center', marginTop: 10, fontSize: 'var(--text-caption)' }}>
                 {media.fileName}
               </div>
             )}

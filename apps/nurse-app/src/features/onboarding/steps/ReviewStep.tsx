@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   stepSubtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginBottom: 16,
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -381,12 +381,12 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJadeSoft,
   },
   editBtnText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
   infoLine: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginTop: 2,
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.brandJadeDark,
     lineHeight: 20,
   },
@@ -434,9 +434,9 @@ const styles = StyleSheet.create({
   errorBannerText: {
     flex: 1,
     color: tokens.colors.alertCrimson,
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
-    lineHeight: 19,
+    lineHeight: 20,
   },
   submittingBox: {
     padding: 20,
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   submittingText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   progressPercentText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },

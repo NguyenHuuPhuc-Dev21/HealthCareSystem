@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   topBarTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -321,13 +321,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontSize: 22,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
   subtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
   },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   fieldLabel: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   errorAlertText: {
     flex: 1,
     color: tokens.colors.alertCrimson,
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     lineHeight: 18,
     fontWeight: '600',
   },
@@ -380,14 +380,14 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: tokens.colors.alertCrimsonBorder,
     borderRadius: tokens.radii.sm,
     marginBottom: 16,
   },
   bannerErrorText: {
     flex: 1,
     color: tokens.colors.alertCrimson,
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
   },
   actionWrap: {

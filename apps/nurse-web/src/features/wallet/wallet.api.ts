@@ -67,7 +67,19 @@ export async function getWalletBalances(): Promise<ApiResponse<WalletBalancesDto
       };
     }
   }
-  return apiClient<WalletBalancesDto>('/wallets/me');
+  // GET /wallets/me trả camelCase (availableBalance…) — chuyển về dạng FE dùng; trước đây gán thẳng nên
+  // trang chủ luôn hiện "0 đ" và "Cần bổ sung ký quỹ" khi chạy API thật.
+  const res = await apiClient<any>('/wallets/me');
+  if (!res.success || !res.data) return res as ApiResponse<WalletBalancesDto>;
+  const raw = res.data;
+  return {
+    success: true,
+    data: {
+      available_balance: raw.availableBalance ?? raw.available_balance ?? 0,
+      escrow_locked_balance: raw.escrowLockedBalance ?? raw.escrow_locked_balance ?? 0,
+      deposit_balance: raw.depositBalance ?? raw.deposit_balance ?? 0,
+    },
+  };
 }
 
 export async function getBankAccount(): Promise<ApiResponse<BankAccountDto | null>> {

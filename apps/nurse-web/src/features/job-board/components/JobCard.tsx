@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatIsoDate } from '../../../lib/formatters';
 import { Check, CreditCard, Lock, MapPin, User, Zap } from 'lucide-react';
 import { JobItem } from '../job-board.types';
 import { DEFAULT_PLATFORM_COMMISSION_RATE } from '@healthcare-system/shared';
@@ -24,13 +25,13 @@ export const JobCard: React.FC<JobCardProps> = ({
     <div className={`job-strip ${isLocked ? 'is-locked' : ''}`}>
       {/* Cột 1: Thời gian & Khoảng cách */}
       <div className="job-strip__time">
-        <div className="tabular-nums" style={{ fontSize: 19, fontWeight: 700, color: 'var(--ink-primary)' }}>
+        <div className="tabular-nums" style={{ fontSize: 'var(--text-title)', fontWeight: 700, color: 'var(--ink-primary)' }}>
           {job.startTime} – {job.endTime}
         </div>
-        <div style={{ fontSize: 14.5, color: 'var(--ink-secondary)', marginTop: 2 }}>
-          {job.date}
+        <div style={{ fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', marginTop: 2 }}>
+          {formatIsoDate(job.date)}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 14, color: 'var(--brand-jade)', fontWeight: 600, marginTop: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--text-body)', color: 'var(--brand-jade)', fontWeight: 600, marginTop: 8 }}>
           <MapPin size={14} style={{ flexShrink: 0 }} />
           <span>{job.district} (cách {job.distanceKm} km)</span>
         </div>
@@ -56,16 +57,16 @@ export const JobCard: React.FC<JobCardProps> = ({
           )}
         </div>
 
-        <h4 style={{ margin: '0 0 6px', fontSize: 18.5, fontWeight: 700, color: 'var(--ink-primary)', lineHeight: 1.35 }}>
+        <h4 style={{ margin: '0 0 6px', fontSize: 'var(--text-title)', fontWeight: 700, color: 'var(--ink-primary)', lineHeight: 1.35 }}>
           {job.serviceName}
         </h4>
 
         {isLocked ? (
-          <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
             Cần hồ sơ Cấp 2 đã duyệt Giấy phép hành nghề để nhận nhóm thủ thuật xâm lấn.
           </p>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14.5, color: 'var(--ink-secondary)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <User size={15} color="var(--ink-muted)" />
@@ -77,7 +78,7 @@ export const JobCard: React.FC<JobCardProps> = ({
               </span>
             </div>
             {job.note && (
-              <div style={{ fontSize: 14, color: 'var(--ink-muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 'var(--text-body)', color: 'var(--ink-muted)', marginTop: 2 }}>
                 Ghi chú: {job.note}
               </div>
             )}
@@ -88,11 +89,11 @@ export const JobCard: React.FC<JobCardProps> = ({
       {/* Cột 3: Thù lao & Hành động */}
       <div className="job-strip__pay">
         <div>
-          <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>Thực nhận dự kiến</div>
-          <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink-primary)', lineHeight: 1.2 }}>
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>Thực nhận dự kiến</div>
+          <div className="tabular-nums" style={{ fontSize: 'var(--text-headline)', fontWeight: 800, color: 'var(--ink-primary)', lineHeight: 1.2 }}>
             {netEarnings.toLocaleString('vi-VN')} đ
           </div>
-          <div className="tabular-nums" style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
+          <div className="tabular-nums" style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>
             Tổng đơn {job.totalAmount.toLocaleString('vi-VN')} đ
           </div>
         </div>

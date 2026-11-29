@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   headerTitle: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerCountText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.paper,
   },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   markAllText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   sectionTitle: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     textTransform: 'uppercase',
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.accentOchreSoft,
   },
   categoryText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   categoryTextNormal: {
@@ -432,11 +432,11 @@ const styles = StyleSheet.create({
     color: tokens.colors.accentOchre,
   },
   timeText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
   },
   itemTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   itemBody: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   footerLoaderText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
 });

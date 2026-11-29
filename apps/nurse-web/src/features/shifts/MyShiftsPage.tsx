@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { formatClock, formatShortDate } from '../../lib/formatters';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -101,7 +102,7 @@ export const MyShiftsPage: React.FC = () => {
             background: 'var(--brand-jade-soft)',
             border: '1.5px solid var(--brand-jade)',
             color: 'var(--brand-jade)',
-            fontSize: 14.5,
+            fontSize: 'var(--text-body)',
             fontWeight: 600,
             marginBottom: 20,
           }}
@@ -116,9 +117,9 @@ export const MyShiftsPage: React.FC = () => {
           Đang tải danh sách ca trực của bạn...
         </div>
       ) : loadError ? (
-        <div className="ledger-panel" role="alert" style={{ textAlign: 'center', padding: '40px 24px', borderColor: '#FECACA', background: '#FFFDFD' }}>
+        <div className="ledger-panel" role="alert" style={{ textAlign: 'center', padding: '40px 24px', borderColor: 'var(--alert-crimson-border)', background: '#FFFDFD' }}>
           <AlertTriangle size={32} color="var(--alert-crimson)" style={{ margin: '0 auto 10px' }} />
-          <h2 className="font-display" style={{ margin: '0 0 8px', fontSize: 20, color: 'var(--ink-primary)' }}>
+          <h2 className="font-display" style={{ margin: '0 0 8px', fontSize: 'var(--text-title)', color: 'var(--ink-primary)' }}>
             Không thể tải danh sách ca trực
           </h2>
           <p className="prose-limit" style={{ margin: '0 auto 18px', color: 'var(--ink-secondary)' }}>
@@ -131,7 +132,7 @@ export const MyShiftsPage: React.FC = () => {
       ) : shifts.length === 0 ? (
         <div className="ledger-panel" style={{ textAlign: 'center', padding: '48px 24px' }}>
           <Calendar size={32} color="var(--ink-muted)" style={{ margin: '0 auto 12px' }} />
-          <h2 className="font-display" style={{ margin: '0 0 8px', fontSize: 22, color: 'var(--ink-primary)' }}>
+          <h2 className="font-display" style={{ margin: '0 0 8px', fontSize: 'var(--text-headline)', color: 'var(--ink-primary)' }}>
             Chưa có ca trực nào được nhận
           </h2>
           <p className="prose-limit" style={{ margin: '0 auto 20px', color: 'var(--ink-secondary)' }}>
@@ -158,27 +159,27 @@ export const MyShiftsPage: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                     <span className={`status-pill status-pill--${meta.tone}`}>{meta.label}</span>
                   </div>
-                  <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink-primary)' }}>
-                    {shift.startTime} – {shift.endTime}
+                  <div className="tabular-nums" style={{ fontSize: 'var(--text-title)', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                    {formatClock(shift.startTime)} – {formatClock(shift.endTime)}
                   </div>
-                  <div style={{ fontSize: 13.5, color: 'var(--ink-muted)', marginTop: 2 }}>
-                    Mã đơn {shift.bookingCode}
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
+                    {formatShortDate(shift.startTime) && `Ngày ${formatShortDate(shift.startTime)} · `}Mã đơn {shift.bookingCode}
                   </div>
                 </div>
 
                 <div>
-                  <h3 style={{ margin: '0 0 6px', fontSize: 18.5, fontWeight: 700, color: 'var(--ink-primary)' }}>
+                  <h3 style={{ margin: '0 0 6px', fontSize: 'var(--text-title)', fontWeight: 700, color: 'var(--ink-primary)' }}>
                     {shift.serviceName}
                   </h3>
-                  <div style={{ fontSize: 15.5, color: 'var(--ink-secondary)', marginBottom: 4 }}>
+                  <div style={{ fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', marginBottom: 4 }}>
                     Người bệnh: <strong style={{ color: 'var(--ink-primary)' }}>{shift.patientName}</strong> ({shift.patientAge} tuổi)
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14.5, color: 'var(--ink-secondary)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
                     <MapPin size={15} color="var(--brand-jade)" style={{ flexShrink: 0 }} />
                     <span>{shift.patientAddress}</span>
                   </div>
                   {shift.isInvasive && (
-                    <div style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13.5, color: 'var(--accent-ochre)', fontWeight: 600 }}>
+                    <div style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-caption)', color: 'var(--accent-ochre)', fontWeight: 600 }}>
                       <ShieldAlert size={15} />
                       Yêu cầu đối chiếu y lệnh gốc tại nhà
                     </div>
@@ -186,8 +187,8 @@ export const MyShiftsPage: React.FC = () => {
                 </div>
 
                 <div className="job-strip__pay">
-                  <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>Thực nhận dự kiến</div>
-                  <div className="tabular-nums" style={{ fontSize: 21, fontWeight: 800, color: 'var(--ink-primary)' }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>Thực nhận dự kiến</div>
+                  <div className="tabular-nums" style={{ fontSize: 'var(--text-title)', fontWeight: 800, color: 'var(--ink-primary)' }}>
                     {netEstimate.toLocaleString('vi-VN')} đ
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
@@ -211,7 +212,7 @@ export const MyShiftsPage: React.FC = () => {
                           <span
                             className="status-pill status-pill--jade"
                             style={{
-                              fontSize: 12.5,
+                              fontSize: 'var(--text-caption)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 4,

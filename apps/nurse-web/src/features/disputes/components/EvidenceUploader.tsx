@@ -99,13 +99,13 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
           marginBottom: 6,
         }}
       >
-        <label style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-primary)' }}>
+        <label style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--ink-primary)' }}>
           Đính kèm hình ảnh / video bằng chứng (tối đa {maxFiles} tệp)
         </label>
         <span
           className="tabular-nums"
           style={{
-            fontSize: 12.5,
+            fontSize: 'var(--text-caption)',
             color: files.length >= maxFiles ? 'var(--alert-crimson)' : 'var(--ink-muted)',
             fontWeight: files.length >= maxFiles ? 700 : 500,
           }}
@@ -126,8 +126,8 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
             borderRadius: 8,
             background: 'var(--alert-crimson-soft)',
             color: 'var(--alert-crimson)',
-            border: '1px solid #FECACA',
-            fontSize: 13,
+            border: '1px solid var(--alert-crimson-border)',
+            fontSize: 'var(--text-caption)',
             marginBottom: 10,
           }}
         >
@@ -169,10 +169,10 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
             style={{ color: 'var(--brand-jade)', margin: '0 auto 6px' }}
             aria-hidden="true"
           />
-          <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink-primary)' }}>
+          <div style={{ fontSize: 'var(--text-caption)', fontWeight: 600, color: 'var(--ink-primary)' }}>
             Nhấn để tải lên ảnh hoặc video bằng chứng
           </div>
-          <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
             Hỗ trợ PNG, JPG, JPEG, MP4, MOV · Tối đa {formatFileSize(maxSizeBytes)} mỗi tệp
           </div>
         </button>
@@ -226,7 +226,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                 <div style={{ minWidth: 0 }}>
                   <div
                     style={{
-                      fontSize: 13,
+                      fontSize: 'var(--text-caption)',
                       fontWeight: 600,
                       color: 'var(--ink-primary)',
                       whiteSpace: 'nowrap',
@@ -236,7 +236,7 @@ export const EvidenceUploader: React.FC<EvidenceUploaderProps> = ({
                   >
                     {item.file.name}
                   </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>
                     {formatFileSize(item.file.size)} · {item.kind === 'VIDEO' ? 'Video' : 'Hình ảnh'}
                   </div>
                 </div>

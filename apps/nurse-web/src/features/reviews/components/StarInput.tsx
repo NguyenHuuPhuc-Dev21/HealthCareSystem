@@ -92,12 +92,12 @@ export const StarInput: React.FC<StarInputProps> = ({ value, onChange, disabled 
                 placeItems: 'center',
                 transition: 'transform 0.15s ease, color 0.15s ease',
                 transform: star === activeValue ? 'scale(1.15)' : 'scale(1)',
-                color: isFilled ? '#F59E0B' : '#D1D5DB',
+                color: isFilled ? 'var(--accent-ochre)' : '#D1D5DB',
               }}
             >
               <Star
                 size={34}
-                fill={isFilled ? '#F59E0B' : 'transparent'}
+                fill={isFilled ? 'var(--accent-ochre)' : 'transparent'}
                 strokeWidth={1.8}
                 aria-hidden="true"
               />
@@ -111,7 +111,7 @@ export const StarInput: React.FC<StarInputProps> = ({ value, onChange, disabled 
         style={{
           marginTop: 10,
           minHeight: 24,
-          fontSize: 15,
+          fontSize: 'var(--text-body)',
           fontWeight: 600,
           color:
             activeValue > 0

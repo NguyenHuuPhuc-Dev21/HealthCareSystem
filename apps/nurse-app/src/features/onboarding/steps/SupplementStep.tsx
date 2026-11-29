@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   stepSubtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginBottom: 16,
@@ -105,12 +105,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   switchTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   switchDescription: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   skipNoteText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },

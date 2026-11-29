@@ -274,13 +274,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionHeader: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   sectionDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 16,
@@ -305,12 +305,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dayLabel: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   windowCount: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   copyBtnText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJadeSoft,
   },
   addBtnText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyDayText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     fontStyle: 'italic',
   },
@@ -366,14 +366,14 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   windowRowLocked: {
-    backgroundColor: '#F8FAFC',
-    borderColor: '#CBD5E1',
+    backgroundColor: tokens.colors.subtle,
+    borderColor: tokens.colors.borderStrong,
   },
   windowInfo: {
     flex: 1,
   },
   windowTimeText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   overnightBadgeText: {
-    fontSize: 11.5,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   lockedBadgeText: {
-    fontSize: 11.5,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
     color: '#1D4ED8',
   },
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   deleteBtnText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
   },
@@ -442,13 +442,13 @@ const styles = StyleSheet.create({
     maxWidth: 360,
   },
   copyModalTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
   copyModalDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginBottom: 16,
     lineHeight: 19,
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   targetDayChipText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   copyCancelBtnText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   copyConfirmBtnText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
   },

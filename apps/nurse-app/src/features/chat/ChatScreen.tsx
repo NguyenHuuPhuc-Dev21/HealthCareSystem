@@ -211,12 +211,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   headerSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   statusTextOpen: {
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   },
   securityText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     lineHeight: 18,
     color: tokens.colors.inkPrimary,
   },
@@ -278,12 +278,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   centerText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
   },
   errorText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.alertCrimson,
     textAlign: 'center',
     fontWeight: '600',
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   reloadBtnText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.paper,
   },

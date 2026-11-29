@@ -23,6 +23,7 @@ import {
   declineDirectInvite,
   acceptRadarJob,
   dismissRadarJob,
+  getJobById,
 } from './job-board.api';
 import { getWalletSummary } from '../wallet/wallet.api';
 import { JobCard } from './components/JobCard';
@@ -49,6 +50,8 @@ export const JobBoardPage: React.FC = () => {
   const [filter, setFilter] = useState<JobBoardFilter>('all');
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [selectedJobForDetail, setSelectedJobForDetail] = useState<JobItem | null>(null);
+  // true khi modal chi tiết đang mở cho LỜI MỜI TRỰC TIẾP: nút nhận ca phải đi luồng chấp nhận lời mời.
+  const [detailIsInvite, setDetailIsInvite] = useState<boolean>(false);
   const [directInvite, setDirectInvite] = useState<DirectInvitation | null>(null);
   const [radarJob, setRadarJob] = useState<RadarJob | null>(null);
   const [depositAmount, setDepositAmount] = useState<number | null>(initialDeposit);
@@ -74,6 +77,8 @@ export const JobBoardPage: React.FC = () => {
       ]);
 
       if (walletRes.success && walletRes.data) {
+        // Ký quỹ thật từ GET /wallets/me (session.profile không mang deposit_balance khi chạy API thật).
+        setDepositAmount(walletRes.data.depositBalance);
         setWalletSuspension({
           isSuspended: !!walletRes.data.isSuspended,
           reason: walletRes.data.suspendedReason || null,
@@ -145,6 +150,18 @@ export const JobBoardPage: React.FC = () => {
     }
   };
 
+  const handleViewInviteDetail = async (bookingId: string) => {
+    setIsProcessing(true);
+    const res = await getJobById(bookingId);
+    setIsProcessing(false);
+    if (res.success && res.data) {
+      setDetailIsInvite(true);
+      setSelectedJobForDetail(res.data);
+    } else {
+      showToast('error', res.message ?? 'Không tải được chi tiết ca. Lời mời có thể đã hết hạn.');
+    }
+  };
+
   const handleDeclineDirectInvite = async (bookingId: string) => {
     setIsProcessing(true);
     const result = await declineDirectInvite(bookingId);
@@ -212,12 +229,12 @@ export const JobBoardPage: React.FC = () => {
             borderRadius: 12,
             background: feedbackMessage.type === 'success' ? 'var(--brand-jade-soft)' : 'var(--alert-crimson-soft)',
             color: feedbackMessage.type === 'success' ? 'var(--brand-jade)' : 'var(--alert-crimson)',
-            border: `1px solid ${feedbackMessage.type === 'success' ? '#A7D7C5' : '#FECACA'}`,
+            border: `1px solid ${feedbackMessage.type === 'success' ? '#A7D7C5' : 'var(--alert-crimson-border)'}`,
             marginBottom: 18,
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            fontSize: 16,
+            fontSize: 'var(--text-body-lg)',
             fontWeight: 600,
           }}
         >
@@ -232,8 +249,8 @@ export const JobBoardPage: React.FC = () => {
           role="alert"
           style={{
             padding: '16px 20px',
-            background: '#FEF2F2',
-            border: '2px solid #DC2626',
+            background: 'var(--alert-crimson-soft)',
+            border: '2px solid var(--alert-crimson)',
             borderRadius: 14,
             marginBottom: 20,
             display: 'flex',
@@ -247,14 +264,14 @@ export const JobBoardPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <ShieldAlert size={28} color="#DC2626" style={{ flexShrink: 0 }} />
             <div>
-              <h4 style={{ fontSize: '16.5px', fontWeight: 800, color: '#991B1B', margin: '0 0 3px' }}>
+              <h4 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 800, color: 'var(--alert-crimson-dark)', margin: '0 0 3px' }}>
                 Tài khoản đang tạm khóa nhận ca mới!
               </h4>
-              <p style={{ fontSize: '14.5px', color: '#B91C1C', margin: 0 }}>
+              <p style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', margin: 0 }}>
                 {walletSuspension.reason === 'COMMISSION_OVERDUE'
                   ? 'Bạn có khoản hoa hồng ca tiền mặt đã quá hạn 24 giờ. Vui lòng thanh toán để gỡ khóa tài khoản.'
                   : walletSuspension.reason === 'TRUST_SCORE_LOW'
-                  ? 'Điểm TrustScore của bạn đang dưới ngưỡng an toàn 60 điểm. Vui lòng kiểm tra trang đánh giá.'
+                  ? 'Điểm uy tín của bạn đang dưới ngưỡng an toàn 60 điểm. Vui lòng kiểm tra trang đánh giá.'
                   : 'Tài khoản đang bị tạm khóa nhận việc theo quy chuẩn an toàn nền tảng.'}
               </p>
             </div>
@@ -264,13 +281,13 @@ export const JobBoardPage: React.FC = () => {
             className="btn btn-primary btn-sm"
             style={{
               padding: '8px 16px',
-              fontSize: '14px',
+              fontSize: 'var(--text-body)',
               fontWeight: 700,
-              background: '#DC2626',
-              borderColor: '#DC2626',
+              background: 'var(--alert-crimson)',
+              borderColor: 'var(--alert-crimson)',
             }}
           >
-            {walletSuspension.reason === 'COMMISSION_OVERDUE' ? 'Nộp hoa hồng gỡ khóa' : 'Xem điểm TrustScore'}
+            {walletSuspension.reason === 'COMMISSION_OVERDUE' ? 'Nộp hoa hồng gỡ khóa' : 'Xem điểm uy tín'}
           </Link>
         </div>
       )}
@@ -281,7 +298,7 @@ export const JobBoardPage: React.FC = () => {
           className="ledger-panel"
           style={{
             background: 'var(--accent-ochre-soft)',
-            borderColor: '#FCD34D',
+            borderColor: 'var(--accent-ochre-border)',
             marginBottom: 20,
             display: 'flex',
             alignItems: 'center',
@@ -293,7 +310,7 @@ export const JobBoardPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
             <AlertTriangle size={22} color="var(--accent-ochre)" style={{ marginTop: 2, flexShrink: 0 }} />
             <div>
-              <strong style={{ color: 'var(--ink-primary)', fontSize: 16.5 }}>
+              <strong style={{ color: 'var(--ink-primary)', fontSize: 'var(--text-body-lg)' }}>
                 {depositAmount === null ? (
                   'Chưa đồng bộ được số dư ví ký quỹ'
                 ) : (
@@ -302,7 +319,7 @@ export const JobBoardPage: React.FC = () => {
                   </>
                 )}
               </strong>
-              <p style={{ margin: '4px 0 0', fontSize: 15, color: 'var(--ink-secondary)' }}>
+              <p style={{ margin: '4px 0 0', fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
                 Bạn cần duy trì ký quỹ tối thiểu <span className="tabular-nums">{DEFAULT_MIN_NURSE_DEPOSIT_VND.toLocaleString('vi-VN')} đ</span> để nhận ca chăm sóc mới.
               </p>
             </div>
@@ -322,18 +339,9 @@ export const JobBoardPage: React.FC = () => {
               Mô phỏng bổ sung ký quỹ
             </button>
           ) : (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() =>
-                showToast(
-                  'error',
-                  'Cổng nạp ví ký quỹ trực tuyến sẽ mở ở Giai đoạn Ví & Thu nhập. Vui lòng liên hệ điều phối viên nếu cần nạp bổ sung.'
-                )
-              }
-            >
-              Hướng dẫn nạp ký quỹ
-            </button>
+            <Link to="/wallet/deposit" className="btn btn-secondary btn-sm">
+              Nạp ký quỹ
+            </Link>
           )}
         </div>
       )}
@@ -344,6 +352,7 @@ export const JobBoardPage: React.FC = () => {
           invite={directInvite}
           onAccept={handleAcceptDirectInvite}
           onDecline={handleDeclineDirectInvite}
+          onViewDetail={handleViewInviteDetail}
           isProcessing={isProcessing}
         />
       )}
@@ -376,7 +385,7 @@ export const JobBoardPage: React.FC = () => {
         </div>
       ) : jobs.length === 0 ? (
         <div className="ledger-panel" style={{ padding: '48px 24px', textAlign: 'center' }}>
-          <p className="prose-limit" style={{ fontSize: 17, color: 'var(--ink-secondary)', margin: '0 auto' }}>
+          <p className="prose-limit" style={{ fontSize: 'var(--text-body-lg)', color: 'var(--ink-secondary)', margin: '0 auto' }}>
             Hiện chưa có ca nào khớp bộ lọc trong bán kính 10 km. Hãy thử mở rộng lịch rảnh hoặc chuyển sang bộ lọc Tất cả.
           </p>
         </div>
@@ -400,7 +409,7 @@ export const JobBoardPage: React.FC = () => {
           <ShieldCheck size={18} color="var(--brand-jade)" />
           <span>Phân quyền chuyên môn theo Giấy phép hành nghề</span>
         </div>
-        <p className="prose-limit" style={{ margin: 0, fontSize: 15, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+        <p className="prose-limit" style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
           Điều dưỡng Cấp 2 (đã xác thực GPHN) nhận được cả ca chăm sóc cơ bản và thủ thuật xâm lấn có y lệnh. Điều dưỡng Cấp 1 tập trung vào nhóm chăm sóc sinh hoạt và theo dõi sinh hiệu cơ bản để bảo đảm an toàn người bệnh.
         </p>
       </div>
@@ -409,8 +418,19 @@ export const JobBoardPage: React.FC = () => {
       {selectedJobForDetail && (
         <JobDetailModal
           job={selectedJobForDetail}
-          onClose={() => setSelectedJobForDetail(null)}
-          onAccept={handleAcceptJob}
+          onClose={() => {
+            setSelectedJobForDetail(null);
+            setDetailIsInvite(false);
+          }}
+          onAccept={
+            detailIsInvite
+              ? async (id: string) => {
+                  await handleAcceptDirectInvite(id);
+                  setDetailIsInvite(false);
+                  return true;
+                }
+              : handleAcceptJob
+          }
           isAccepting={isProcessing}
         />
       )}
@@ -431,7 +451,7 @@ export const JobBoardPage: React.FC = () => {
           {sandboxOpen && (
             <div className="dev-sandbox-panel">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <strong style={{ fontSize: 14, color: 'var(--ink-primary)' }}>Công cụ mô phỏng kiểm thử</strong>
+                <strong style={{ fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>Công cụ mô phỏng kiểm thử</strong>
                 <button
                   type="button"
                   className="btn-close-sm"
@@ -445,7 +465,7 @@ export const JobBoardPage: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'flex-start', fontSize: 13.5 }}
+                  style={{ justifyContent: 'flex-start', fontSize: 'var(--text-caption)' }}
                   onClick={() => setUserTier(userTier === 2 ? 1 : 2)}
                 >
                   <UserCheck size={15} />
@@ -454,7 +474,7 @@ export const JobBoardPage: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'flex-start', fontSize: 13.5 }}
+                  style={{ justifyContent: 'flex-start', fontSize: 'var(--text-caption)' }}
                   onClick={() =>
                     setDepositAmount((prev) =>
                       prev !== null && prev >= DEFAULT_MIN_NURSE_DEPOSIT_VND
@@ -469,7 +489,7 @@ export const JobBoardPage: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
-                  style={{ justifyContent: 'flex-start', fontSize: 13.5 }}
+                  style={{ justifyContent: 'flex-start', fontSize: 'var(--text-caption)' }}
                   onClick={handleTriggerRadar}
                 >
                   <Radio size={15} />

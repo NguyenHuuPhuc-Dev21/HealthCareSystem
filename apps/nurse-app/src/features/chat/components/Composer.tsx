@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.md,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     lineHeight: 22,
     color: tokens.colors.inkPrimary,
   },
@@ -157,12 +157,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   lockedTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   lockedReason: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     lineHeight: 19,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',

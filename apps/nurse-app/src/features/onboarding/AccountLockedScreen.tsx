@@ -182,12 +182,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   reasonLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },
   reasonText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 22,
     fontWeight: '500',
@@ -208,17 +208,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   guidanceTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   guidanceBody: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
   guidanceSub: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     lineHeight: 18,
     fontStyle: 'italic',
@@ -243,17 +243,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contactLabel: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
   contactNumber: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.brandJade,
     marginVertical: 2,
   },
   contactHours: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
   },
   callBtn: {
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
   callBtnText: {
     color: '#FFFFFF',
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   actionsBox: {

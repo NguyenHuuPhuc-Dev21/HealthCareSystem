@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   bookingCode: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     fontVariant: ['tabular-nums'],
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   cashBadgeText: {
-    fontSize: 11,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   serviceName: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     lineHeight: 23,
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   timeText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
@@ -248,12 +248,12 @@ const styles = StyleSheet.create({
     minWidth: 100,
   },
   payLabel: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginBottom: 2,
   },
   payAmount: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     fontVariant: ['tabular-nums'],
@@ -271,12 +271,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   patientText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     fontWeight: '600',
   },
   addressText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     flex: 1,
   },
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   invasiveText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.accentOchre,
     flex: 1,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   completedDetailHint: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     fontWeight: '500',
   },

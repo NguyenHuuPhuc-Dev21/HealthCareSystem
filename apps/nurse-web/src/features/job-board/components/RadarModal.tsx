@@ -137,25 +137,25 @@ export const RadarModal: React.FC<RadarModalProps> = ({
 
               <h2
                 id="radar-modal-title"
-                style={{ color: 'var(--navy)', fontSize: 22, marginTop: 10, marginBottom: 4, fontWeight: 800 }}
+                style={{ color: 'var(--navy)', fontSize: 'var(--text-headline)', marginTop: 10, marginBottom: 4, fontWeight: 800 }}
               >
                 {radarJob.serviceName}
               </h2>
 
-              <div style={{ fontSize: 38, fontWeight: 900, color: 'var(--navy)', lineHeight: 1.15 }}>
+              <div style={{ fontSize: 'var(--text-hero)', fontWeight: 900, color: 'var(--navy)', lineHeight: 1.15 }}>
                 {radarJob.totalAmount.toLocaleString('vi-VN')}đ
               </div>
 
               {(radarJob.urgentBonus ?? 0) > 0 && (
                 <div style={{ marginTop: 4 }}>
-                  <span className="chip red" style={{ fontSize: 13, padding: '3px 8px', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <span className="chip red" style={{ fontSize: 'var(--text-caption)', padding: '3px 8px', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                     <Zap size={13} />
                     Thưởng nóng +{radarJob.urgentBonus?.toLocaleString('vi-VN')}đ
                   </span>
                 </div>
               )}
 
-              <p style={{ color: 'var(--slate)', fontSize: 15, marginTop: 8, marginBottom: 0, lineHeight: 1.45 }}>
+              <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', marginTop: 8, marginBottom: 0, lineHeight: 1.45 }}>
                 {radarJob.patientName}, {radarJob.patientAge} tuổi — {radarJob.district} · cách {radarJob.distanceKm} km
                 <br />
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
@@ -165,7 +165,7 @@ export const RadarModal: React.FC<RadarModalProps> = ({
               </p>
 
               <div style={{ marginTop: 8 }}>
-                <span className="chip teal" style={{ fontSize: 13, padding: '4px 10px' }}>
+                <span className="chip teal" style={{ fontSize: 'var(--text-caption)', padding: '4px 10px' }}>
                   <CreditCard size={13} style={{ marginRight: 4, verticalAlign: 'middle' }} />
                   {radarJob.paymentStatus === 'ESCROW_HELD' ? 'Chuyển khoản · Đã tạm giữ' : 'Tiền mặt'}
                 </span>
@@ -179,7 +179,7 @@ export const RadarModal: React.FC<RadarModalProps> = ({
                   00:{secondsLeft.toString().padStart(2, '0')}
                 </span>
               </div>
-              <p style={{ color: 'var(--muted)', fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+              <p style={{ color: 'var(--muted)', fontSize: 'var(--text-caption)', marginTop: 6, marginBottom: 0 }}>
                 Thời gian phản hồi còn lại ({secondsLeft}s)
               </p>
             </div>
@@ -191,7 +191,7 @@ export const RadarModal: React.FC<RadarModalProps> = ({
                 type="button"
                 style={{
                   height: 58,
-                  fontSize: 18,
+                  fontSize: 'var(--text-title)',
                   fontWeight: 800,
                   borderRadius: 16,
                   display: 'flex',
@@ -211,7 +211,7 @@ export const RadarModal: React.FC<RadarModalProps> = ({
                 type="button"
                 style={{
                   height: 48,
-                  fontSize: 16,
+                  fontSize: 'var(--text-body-lg)',
                   borderRadius: 16,
                   display: 'flex',
                   alignItems: 'center',

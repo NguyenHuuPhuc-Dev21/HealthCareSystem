@@ -215,16 +215,16 @@ export const NotificationsPage: React.FC = () => {
             {filterMode === 'unread' ? (
               <>
                 <CheckCircle2 size={36} style={{ color: 'var(--teal-primary)', marginBottom: 12 }} aria-hidden="true" />
-                <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px' }}>Hộp thư đã được đọc hết</h3>
-                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 14 }}>
+                <h3 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 700, margin: '0 0 6px' }}>Hộp thư đã được đọc hết</h3>
+                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 'var(--text-body)' }}>
                   Bạn không có thông báo nào chưa đọc trong danh mục này.
                 </p>
               </>
             ) : (
               <>
                 <Bell size={36} style={{ color: 'var(--ink-muted)', marginBottom: 12 }} aria-hidden="true" />
-                <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px' }}>Chưa có thông báo nào</h3>
-                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 14 }}>
+                <h3 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 700, margin: '0 0 6px' }}>Chưa có thông báo nào</h3>
+                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 'var(--text-body)' }}>
                   Các thông báo mới về ca trực, ký quỹ và khiếu nại sẽ xuất hiện tại đây.
                 </p>
               </>

@@ -180,7 +180,7 @@ function MainTabsNavigator({
           borderTopWidth: 1,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: tokens.type.caption,
           fontWeight: '700',
           marginTop: 2,
         },
@@ -214,7 +214,7 @@ function MainTabsNavigator({
         name="ShiftsTab"
         component={MyShiftsScreen}
         options={{
-          title: 'Ca trực',
+          title: 'Ca của tôi',
           tabBarIcon: ({ color, size }) => <ClipboardList color={color} size={size} />,
         }}
       />
@@ -230,7 +230,7 @@ function MainTabsNavigator({
         name="ProfileTab"
         component={AccountScreen}
         options={{
-          title: 'Hồ sơ',
+          title: 'Tài khoản',
           tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
         }}
       />

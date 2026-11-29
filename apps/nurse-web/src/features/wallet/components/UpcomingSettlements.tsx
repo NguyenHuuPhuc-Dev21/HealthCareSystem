@@ -50,18 +50,18 @@ export const UpcomingSettlements: React.FC<UpcomingSettlementsProps> = ({ settle
               className="card"
               style={{
                 padding: '16px 20px',
-                background: '#FEF2F2',
-                border: '1px solid #FECACA',
+                background: 'var(--alert-crimson-soft)',
+                border: '1px solid var(--alert-crimson-border)',
                 borderRadius: 14,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#DC2626' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--alert-crimson)' }}>
                 <AlertTriangle size={20} aria-hidden="true" />
-                <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                <h4 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 800 }}>
                   Đang khiếu nại — tạm dừng quyết toán đơn {item.bookingCode}
                 </h4>
               </div>
-              <p style={{ margin: '6px 0 0', fontSize: '14.5px', color: '#991B1B', lineHeight: 1.5 }}>
+              <p style={{ margin: '6px 0 0', fontSize: 'var(--text-body)', color: 'var(--alert-crimson-dark)', lineHeight: 1.5 }}>
                 Đơn {item.serviceName} ({formatVND(item.netAmount)}) đang trong quy trình phân xử.
                 Đồng hồ quyết toán được tạm dừng cho đến khi Admin có kết luận.
               </p>
@@ -75,8 +75,8 @@ export const UpcomingSettlements: React.FC<UpcomingSettlementsProps> = ({ settle
             className="card"
             style={{
               padding: '18px 20px',
-              background: 'var(--amber-soft, #FFFBEB)',
-              border: '1px solid #FDE68A',
+              background: 'var(--amber-soft, var(--accent-ochre-soft))',
+              border: '1px solid var(--accent-ochre-border)',
               borderRadius: 14,
             }}
           >
@@ -89,30 +89,30 @@ export const UpcomingSettlements: React.FC<UpcomingSettlementsProps> = ({ settle
                 gap: 8,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#B45309' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--accent-ochre)' }}>
                 <Clock size={19} aria-hidden="true" />
-                <h4 style={{ margin: 0, fontSize: '16.5px', fontWeight: 800, color: '#92400E' }}>
+                <h4 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 800, color: 'var(--accent-ochre-dark)' }}>
                   ⏳ Sắp quyết toán ca {item.bookingCode}
                 </h4>
               </div>
 
               <span
                 style={{
-                  background: '#FEF3C7',
-                  color: '#92400E',
-                  fontSize: '14px',
+                  background: 'var(--accent-ochre-soft)',
+                  color: 'var(--accent-ochre-dark)',
+                  fontSize: 'var(--text-body)',
                   fontWeight: 800,
                   padding: '4px 10px',
                   borderRadius: 8,
                   fontVariantNumeric: 'tabular-nums',
-                  border: '1px solid #FDE68A',
+                  border: '1px solid var(--accent-ochre-border)',
                 }}
               >
                 Còn {countdown}
               </span>
             </div>
 
-            <p style={{ margin: '8px 0 4px', fontSize: '14.5px', color: '#78350F', lineHeight: 1.5 }}>
+            <p style={{ margin: '8px 0 4px', fontSize: 'var(--text-body)', color: 'var(--accent-ochre-dark)', lineHeight: 1.5 }}>
               Dự kiến quyết toán <b>+{formatVND(item.netAmount)}</b> vào ví khả dụng sau thời gian làm nguội 24 giờ.
             </p>
 
@@ -120,12 +120,12 @@ export const UpcomingSettlements: React.FC<UpcomingSettlementsProps> = ({ settle
               style={{
                 marginTop: 10,
                 paddingTop: 10,
-                borderTop: '1px dashed #FCD34D',
+                borderTop: '1px dashed var(--accent-ochre-border)',
                 display: 'flex',
                 gap: 16,
                 flexWrap: 'wrap',
-                fontSize: '13.5px',
-                color: '#92400E',
+                fontSize: 'var(--text-caption)',
+                color: 'var(--accent-ochre-dark)',
               }}
             >
               <span>Dịch vụ: <b>{item.serviceName}</b></span>

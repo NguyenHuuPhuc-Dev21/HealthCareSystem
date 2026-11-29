@@ -79,7 +79,7 @@ export const WithdrawConfirmModal: React.FC<WithdrawConfirmModalProps> = ({
               <h2
                 id="withdraw-modal-title"
                 style={{
-                  fontSize: 20,
+                  fontSize: 'var(--text-title)',
                   fontWeight: 700,
                   margin: 0,
                   color: 'var(--ink-primary)',
@@ -87,7 +87,7 @@ export const WithdrawConfirmModal: React.FC<WithdrawConfirmModalProps> = ({
               >
                 Xác nhận yêu cầu rút tiền
               </h2>
-              <p style={{ margin: '2px 0 0', fontSize: 14.5, color: 'var(--ink-secondary)' }}>
+              <p style={{ margin: '2px 0 0', fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
                 Vui lòng rà soát kỹ thông tin tài khoản thụ hưởng
               </p>
             </div>
@@ -106,9 +106,9 @@ export const WithdrawConfirmModal: React.FC<WithdrawConfirmModalProps> = ({
               borderRadius: 10,
               background: 'var(--alert-crimson-soft)',
               color: 'var(--alert-crimson)',
-              fontSize: 14.5,
+              fontSize: 'var(--text-body)',
               marginBottom: 16,
-              border: '1px solid #FECACA',
+              border: '1px solid var(--alert-crimson-border)',
             }}
           >
             <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
@@ -127,7 +127,7 @@ export const WithdrawConfirmModal: React.FC<WithdrawConfirmModalProps> = ({
         >
           <div
             style={{
-              fontSize: 13.5,
+              fontSize: 'var(--text-caption)',
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
@@ -140,7 +140,7 @@ export const WithdrawConfirmModal: React.FC<WithdrawConfirmModalProps> = ({
           <div
             className="tabular-nums"
             style={{
-              fontSize: 32,
+              fontSize: 'var(--text-display)',
               fontWeight: 800,
               color: 'var(--brand-jade)',
               fontFamily: 'var(--font-sans)',
@@ -187,7 +187,7 @@ export const WithdrawConfirmModal: React.FC<WithdrawConfirmModalProps> = ({
             background: 'var(--brand-jade-soft)',
             border: '1px solid var(--border-hairline)',
             color: 'var(--brand-jade)',
-            fontSize: 14,
+            fontSize: 'var(--text-body)',
             marginBottom: 24,
             lineHeight: 1.5,
           }}

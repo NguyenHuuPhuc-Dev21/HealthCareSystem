@@ -64,10 +64,10 @@ export const SosEmergencyButton: React.FC<SosEmergencyButtonProps> = ({
             width: '100%',
             height: 52,
             borderRadius: 12,
-            backgroundColor: '#DC2626',
+            backgroundColor: 'var(--alert-crimson)',
             color: '#ffffff',
             border: 'none',
-            fontSize: 16,
+            fontSize: 'var(--text-body-lg)',
             fontWeight: 800,
             display: 'flex',
             alignItems: 'center',
@@ -90,9 +90,9 @@ export const SosEmergencyButton: React.FC<SosEmergencyButtonProps> = ({
       style={{
         padding: '14px 16px',
         borderRadius: 12,
-        background: sosStatus === 'failed' ? '#FEF2F2' : '#FEE2E2',
-        border: `2px solid ${sosStatus === 'failed' ? '#B91C1C' : '#EF4444'}`,
-        color: '#991B1B',
+        background: sosStatus === 'failed' ? 'var(--alert-crimson-soft)' : 'var(--alert-crimson-soft)',
+        border: `2px solid ${sosStatus === 'failed' ? 'var(--alert-crimson)' : '#EF4444'}`,
+        color: 'var(--alert-crimson-dark)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -103,14 +103,14 @@ export const SosEmergencyButton: React.FC<SosEmergencyButtonProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
         <AlertOctagon size={24} color="#EF4444" style={{ flexShrink: 0 }} />
         <div>
-          <div style={{ fontWeight: 800, fontSize: 15 }}>
+          <div style={{ fontWeight: 800, fontSize: 'var(--text-body)' }}>
             {sosStatus === 'sending'
               ? 'ĐANG GỌI 115 & GỬI TÍN HIỆU KHẨN CẤP...'
               : sosStatus === 'sent'
               ? 'ĐÃ PHÁT TÍN HIỆU CẤP CỨU KHẨN CẤP (115)!'
               : 'CHƯA GỬI ĐƯỢC CẢNH BÁO GPS TỚI HỆ THỐNG'}
           </div>
-          <div style={{ fontSize: 13.5, marginTop: 2 }}>
+          <div style={{ fontSize: 'var(--text-caption)', marginTop: 2 }}>
             {sosStatus === 'sending'
               ? 'Đang đồng bộ tọa độ GPS & chỉ số sinh tồn tới Admin và người nhà...'
               : sosStatus === 'sent'
@@ -134,7 +134,7 @@ export const SosEmergencyButton: React.FC<SosEmergencyButtonProps> = ({
         <button
           type="button"
           className="btn btn-sm"
-          style={{ background: '#DC2626', color: '#fff', border: 'none', minHeight: 44 }}
+          style={{ background: 'var(--alert-crimson)', color: '#fff', border: 'none', minHeight: 44 }}
           onClick={() => (window.location.href = 'tel:115')}
         >
           <PhoneCall size={16} style={{ marginRight: 4 }} /> Gọi lại 115

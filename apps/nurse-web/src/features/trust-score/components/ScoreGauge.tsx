@@ -50,7 +50,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 140 }) => 
       aria-valuenow={clampedScore}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={`Điểm TrustScore: ${clampedScore} trên 100 (${tierLabel})`}
+      aria-label={`Điểm uy tín: ${clampedScore} trên 100 (${tierLabel})`}
     >
       <svg
         width={size}
@@ -99,7 +99,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 140 }) => 
         <span
           className="tabular-nums font-display"
           style={{
-            fontSize: 40,
+            fontSize: 'var(--text-hero)',
             fontWeight: 800,
             lineHeight: 1,
             color: textColor,
@@ -109,7 +109,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 140 }) => 
         </span>
         <span
           style={{
-            fontSize: 12.5,
+            fontSize: 'var(--text-caption)',
             fontWeight: 700,
             color: 'var(--ink-muted)',
             marginTop: 4,

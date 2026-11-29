@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   brandText: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.brandJade,
     letterSpacing: -0.4,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   },
   avatarMiniText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   content: {
@@ -357,13 +357,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   pageTitle: {
-    fontSize: 23,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   pageSubtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
@@ -396,12 +396,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   sectionTitleInProgress: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.canvas,
   },
   subEmptyText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
 });

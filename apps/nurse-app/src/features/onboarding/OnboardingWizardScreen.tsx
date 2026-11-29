@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.inkPrimary,
   },
   topBarSubtitle: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   cancelDraftText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJade,
   },
   stepBadgeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -567,12 +567,12 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   modalTitle: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   modalMessage: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
   },

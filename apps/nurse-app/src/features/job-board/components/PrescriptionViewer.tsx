@@ -136,7 +136,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: tokens.colors.inkPrimary,
   },
   topBar: {
     flexDirection: 'row',
@@ -144,9 +144,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#1E293B',
+    backgroundColor: tokens.colors.inkPrimary,
     borderBottomWidth: 1,
-    borderBottomColor: '#334155',
+    borderBottomColor: tokens.colors.inkPrimary,
   },
   titleArea: {
     flexDirection: 'row',
@@ -154,24 +154,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   titleText: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
-    color: '#F8FAFC',
+    color: tokens.colors.subtle,
   },
   closeButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#334155',
+    backgroundColor: tokens.colors.inkPrimary,
   },
   metaBox: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#1E293B',
+    backgroundColor: tokens.colors.inkPrimary,
   },
   fileName: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
-    color: '#E2E8F0',
+    color: tokens.colors.borderHairline,
     marginBottom: 4,
   },
   metaRow: {
@@ -180,8 +180,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metaText: {
-    fontSize: 13,
-    color: '#94A3B8',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.borderStrong,
   },
   imageContainer: {
     flex: 1,
@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 10,
-    fontSize: 14,
-    color: '#F8FAFC',
+    fontSize: tokens.type.body,
+    color: tokens.colors.subtle,
   },
   zoomFab: {
     position: 'absolute',
@@ -228,25 +228,25 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   zoomFabText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
   },
   bottomBar: {
     padding: 16,
-    backgroundColor: '#1E293B',
+    backgroundColor: tokens.colors.inkPrimary,
     borderTopWidth: 1,
-    borderTopColor: '#334155',
+    borderTopColor: tokens.colors.inkPrimary,
   },
   bottomCloseButton: {
     height: 52,
     borderRadius: 12,
-    backgroundColor: '#334155',
+    backgroundColor: tokens.colors.inkPrimary,
     justifyContent: 'center',
     alignItems: 'center',
   },
   bottomCloseText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: '#FFFFFF',
   },

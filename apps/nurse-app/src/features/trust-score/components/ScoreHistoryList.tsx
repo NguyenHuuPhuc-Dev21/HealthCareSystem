@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.colors.borderHairline,
   },
   title: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   countPillText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimson,
   },
   filterText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -259,23 +259,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   reasonText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 2,
   },
   metaText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginBottom: 2,
   },
   noteText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     lineHeight: 19,
   },
   deltaText: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
     paddingTop: 2,
@@ -286,20 +286,20 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   emptyTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginTop: 4,
   },
   emptySub: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     textAlign: 'center',
     lineHeight: 20,
   },
   emptyFilter: {
     textAlign: 'center',
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     paddingVertical: 16,
   },

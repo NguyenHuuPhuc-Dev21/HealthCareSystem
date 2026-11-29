@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatClock } from '../../../lib/formatters';
 import { CheckSquare, Clock } from 'lucide-react';
 import { CareActivityItem } from '../shift.types';
 import { toggleCareActivity } from '../shift.api';
@@ -48,23 +49,23 @@ export const CareActivitiesChecklist: React.FC<CareActivitiesChecklistProps> = (
   return (
     <div className="card" style={{ padding: '20px 22px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <h3 style={{ margin: 0, fontSize: 18, color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h3 style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <CheckSquare size={20} color="var(--teal)" />
           Kế hoạch chăm sóc &amp; Đầu việc ({completedCount}/{activities.length})
         </h3>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--teal)' }}>
+        <span style={{ fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--teal)' }}>
           {progressPercent}% hoàn thành
         </span>
       </div>
 
       {errorMsg && (
-        <div role="alert" className="alert-error" style={{ marginTop: 0, marginBottom: 12, fontSize: 14 }}>
+        <div role="alert" className="alert-error" style={{ marginTop: 0, marginBottom: 12, fontSize: 'var(--text-body)' }}>
           {errorMsg}
         </div>
       )}
 
       {/* Progress bar */}
-      <div style={{ width: '100%', height: 6, background: '#E2E8F0', borderRadius: 99, marginBottom: 16, overflow: 'hidden' }}>
+      <div style={{ width: '100%', height: 6, background: 'var(--border-hairline)', borderRadius: 99, marginBottom: 16, overflow: 'hidden' }}>
         <div
           style={{
             width: `${progressPercent}%`,
@@ -85,8 +86,8 @@ export const CareActivitiesChecklist: React.FC<CareActivitiesChecklistProps> = (
               gap: 12,
               padding: '10px 14px',
               borderRadius: 10,
-              backgroundColor: item.completed ? '#F0FDF4' : '#F8FAFC',
-              border: `1px solid ${item.completed ? '#86EFAC' : 'var(--line)'}`,
+              backgroundColor: item.completed ? 'var(--success-soft)' : 'var(--surface-subtle)',
+              border: `1px solid ${item.completed ? 'var(--success-border)' : 'var(--line)'}`,
               cursor: pendingId === item.id ? 'wait' : 'pointer',
               opacity: pendingId === item.id ? 0.75 : 1,
               transition: 'background-color 0.15s ease',
@@ -102,9 +103,9 @@ export const CareActivitiesChecklist: React.FC<CareActivitiesChecklistProps> = (
             <div style={{ flex: 1 }}>
               <div
                 style={{
-                  fontSize: 14.5,
+                  fontSize: 'var(--text-body)',
                   fontWeight: 600,
-                  color: item.completed ? '#166534' : 'var(--navy)',
+                  color: item.completed ? 'var(--success)' : 'var(--navy)',
                   textDecoration: item.completed ? 'line-through' : 'none',
                 }}
               >
@@ -113,13 +114,13 @@ export const CareActivitiesChecklist: React.FC<CareActivitiesChecklistProps> = (
                   <span style={{ color: 'var(--red)', marginLeft: 4, fontWeight: 700 }}>*</span>
                 )}
               </div>
-              <div style={{ fontSize: 12.5, color: 'var(--slate)', display: 'flex', gap: 8, marginTop: 2 }}>
-                <span className="chip" style={{ fontSize: 11, padding: '1px 6px' }}>
+              <div style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'flex', gap: 8, marginTop: 2 }}>
+                <span className="chip" style={{ fontSize: 'var(--text-caption)', padding: '1px 6px' }}>
                   {item.category}
                 </span>
                 {item.completed && item.completedAt && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#166534' }}>
-                    <Clock size={12} /> Đã làm lúc {item.completedAt}
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--success)' }}>
+                    <Clock size={12} /> Đã làm lúc {formatClock(item.completedAt)}
                   </span>
                 )}
               </div>

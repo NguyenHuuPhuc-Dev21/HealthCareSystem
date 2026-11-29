@@ -310,12 +310,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sheetTitle: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   sheetSub: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -344,12 +344,12 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.alertCrimson,
     fontWeight: '600',
   },
   fieldLabel: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: tokens.colors.alertCrimsonBorder,
     borderRadius: tokens.radii.sm,
     padding: 12,
   },
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   lowRatingText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     lineHeight: 20,
     fontWeight: '600',
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   disputeLinkText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
     textDecorationLine: 'underline',
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   tagText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   charCounter: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     fontVariant: ['tabular-nums'],
   },
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
     backgroundColor: tokens.colors.canvas,
     padding: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 22,
   },
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
   },
   blindNoticeText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },

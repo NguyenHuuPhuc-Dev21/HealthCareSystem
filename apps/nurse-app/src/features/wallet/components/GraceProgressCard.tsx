@@ -53,7 +53,7 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
     <View style={[styles.card, styles.cardGrace]}>
       <View style={styles.headerRowBetween}>
         <View style={styles.headerLeft}>
-          <Sparkles size={20} color="#0284C7" />
+          <Sparkles size={20} color={tokens.colors.info} />
           <Text style={styles.titleGrace}>Giai đoạn làm quen (Ân hạn ký quỹ)</Text>
         </View>
         <View style={styles.badgeGrace}>
@@ -109,14 +109,14 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
       {/* Thông số chi tiết */}
       <View style={styles.footerRow}>
         <View style={styles.metaItem}>
-          <CheckCircle2 size={15} color="#0284C7" />
+          <CheckCircle2 size={15} color={tokens.colors.info} />
           <Text style={styles.metaText}>
             Đã giữ lại: <Text style={styles.boldText}>{(totalWithheld || status.depositBalance).toLocaleString('vi-VN')}đ</Text>
           </Text>
         </View>
 
         <View style={styles.metaItem}>
-          <Clock size={15} color="#0284C7" />
+          <Clock size={15} color={tokens.colors.info} />
           <Text style={styles.metaText}>
             Hạn chót: <Text style={styles.boldText}>{formatDate(grace.expiresAt)}</Text>
           </Text>
@@ -139,12 +139,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   cardExpired: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
+    backgroundColor: tokens.colors.accentOchreSoft,
+    borderColor: tokens.colors.accentOchreBorder,
   },
   cardGrace: {
-    backgroundColor: '#F0F9FF',
-    borderColor: '#BAE6FD',
+    backgroundColor: tokens.colors.infoSoft,
+    borderColor: tokens.colors.infoBorder,
   },
   headerRow: {
     flexDirection: 'row',
@@ -166,36 +166,36 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   titleExpired: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
-    color: '#92400E',
+    color: tokens.colors.accentOchreDark,
   },
   descExpired: {
-    fontSize: 14,
-    color: '#78350F',
+    fontSize: tokens.type.body,
+    color: tokens.colors.accentOchreDark,
     lineHeight: 20,
   },
   titleGrace: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
-    color: '#0369A1',
+    color: tokens.colors.info,
     flexShrink: 1,
   },
   badgeGrace: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: tokens.colors.infoSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: tokens.colors.infoBorder,
   },
   badgeGraceText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
-    color: '#0369A1',
+    color: tokens.colors.info,
   },
   descGrace: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: '#0C4A6E',
     lineHeight: 21,
   },
@@ -209,12 +209,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E0F2FE',
+    borderColor: tokens.colors.infoSoft,
   },
   dotsLabel: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#0369A1',
+    color: tokens.colors.info,
     marginBottom: 8,
   },
   dotsRow: {
@@ -230,42 +230,42 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: tokens.colors.subtle,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: tokens.colors.borderStrong,
     justifyContent: 'center',
     alignItems: 'center',
   },
   circleDotFilled: {
-    backgroundColor: '#0284C7',
-    borderColor: '#0284C7',
+    backgroundColor: tokens.colors.info,
+    borderColor: tokens.colors.info,
   },
   circleDotCurrent: {
-    borderColor: '#0284C7',
+    borderColor: tokens.colors.info,
     borderWidth: 2.5,
   },
   circleDotNum: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#64748B',
+    color: tokens.colors.inkSecondary,
   },
   circleDotNumCurrent: {
-    color: '#0284C7',
+    color: tokens.colors.info,
   },
   dotText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.inkSecondary,
     fontWeight: '600',
   },
   dotTextFilled: {
-    color: '#0284C7',
+    color: tokens.colors.info,
     fontWeight: '700',
   },
   footerRow: {
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#BAE6FD',
+    borderTopColor: tokens.colors.infoBorder,
     borderStyle: 'dashed',
     gap: 8,
   },
@@ -275,12 +275,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metaText: {
-    fontSize: 13.5,
-    color: '#075985',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.info,
   },
   warnCash: {
-    fontSize: 13,
-    color: '#B45309',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.accentOchre,
     fontWeight: '700',
     marginTop: 2,
   },

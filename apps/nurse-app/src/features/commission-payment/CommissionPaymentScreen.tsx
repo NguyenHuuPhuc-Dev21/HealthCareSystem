@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headerSubtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
   },
@@ -376,13 +376,13 @@ const styles = StyleSheet.create({
   dangerBannerTitle: {
     flex: 1,
     color: '#FFFFFF',
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     lineHeight: 20,
   },
   dangerBannerMessage: {
-    color: '#FEE2E2',
-    fontSize: 13.5,
+    color: tokens.colors.alertCrimsonSoft,
+    fontSize: tokens.type.caption,
     lineHeight: 19,
   },
   successBanner: {
@@ -396,26 +396,26 @@ const styles = StyleSheet.create({
   successBannerTitle: {
     flex: 1,
     color: tokens.colors.brandJadeDark,
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
   },
   successBannerMessage: {
     color: tokens.colors.brandJadeDark,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     lineHeight: 19,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     padding: 12,
     borderRadius: 10,
   },
   errorText: {
     flex: 1,
     color: tokens.colors.alertCrimson,
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
   },
   loadingBox: {
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   emptyCard: {
@@ -448,13 +448,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     textAlign: 'center',
   },
   emptySub: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
     lineHeight: 20,
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   demoActionsTitle: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   demoButtonText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },

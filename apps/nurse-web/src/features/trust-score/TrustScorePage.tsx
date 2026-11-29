@@ -48,7 +48,7 @@ export const TrustScorePage: React.FC = () => {
       if (tsRes.success && tsRes.data) {
         setTrustScoreData(tsRes.data);
       } else {
-        setPageError(tsRes.error?.message || 'Không thể tải điểm TrustScore');
+        setPageError(tsRes.error?.message || 'Không thể tải điểm uy tín');
       }
 
       if (revRes.success && revRes.data) {
@@ -88,13 +88,13 @@ export const TrustScorePage: React.FC = () => {
       {/* Standard Page Head */}
       <div className="page-head">
         <div>
-          <h1>Đánh giá &amp; điểm TrustScore</h1>
+          <h1>Đánh giá &amp; điểm uy tín</h1>
           <p>Điểm uy tín quyết định thứ hạng gợi ý việc — minh bạch từng lần thay đổi</p>
         </div>
         <Link
           to="/"
           className="btn btn-secondary btn-sm"
-          style={{ minHeight: 44, padding: '8px 18px', fontSize: 14.5 }}
+          style={{ minHeight: 44, padding: '8px 18px', fontSize: 'var(--text-body)' }}
           aria-label="Về trang chủ"
         >
           <ArrowLeft size={16} aria-hidden="true" />
@@ -115,7 +115,7 @@ export const TrustScorePage: React.FC = () => {
             background: 'var(--brand-jade-soft)',
             border: '1.5px solid var(--brand-jade)',
             color: 'var(--brand-jade)',
-            fontSize: 14.5,
+            fontSize: 'var(--text-body)',
             fontWeight: 600,
             marginBottom: 20,
           }}
@@ -137,9 +137,9 @@ export const TrustScorePage: React.FC = () => {
             borderRadius: 12,
             background: 'var(--alert-crimson-soft)',
             color: 'var(--alert-crimson)',
-            border: '1px solid #FECACA',
+            border: '1px solid var(--alert-crimson-border)',
             marginBottom: 20,
-            fontSize: 15,
+            fontSize: 'var(--text-body)',
           }}
         >
           <AlertCircle size={20} style={{ flexShrink: 0 }} aria-hidden="true" />
@@ -169,11 +169,11 @@ export const TrustScorePage: React.FC = () => {
         >
           <ShieldAlert size={24} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
           <div>
-            <h3 style={{ margin: '0 0 4px', fontSize: 16.5, fontWeight: 700 }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: 'var(--text-body-lg)', fontWeight: 700 }}>
               Tài khoản đang tạm khóa nhận ca
             </h3>
-            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>
-              Điểm TrustScore của bạn hiện tại là <b>{score} / 100</b> (dưới ngưỡng an toàn 60
+            <p style={{ margin: 0, fontSize: 'var(--text-body)', lineHeight: 1.5 }}>
+              Điểm uy tín của bạn hiện tại là <b>{score} / 100</b> (dưới ngưỡng an toàn 60
               điểm). Bạn tạm thời không thể nhận ca mới từ Radar hoặc Job Board. Vui lòng liên hệ
               Admin để được hỗ trợ kiểm tra và hướng dẫn khắc phục.
             </p>
@@ -192,16 +192,16 @@ export const TrustScorePage: React.FC = () => {
             borderRadius: 12,
             background: 'var(--accent-ochre-soft)',
             border: '2px solid var(--accent-ochre)',
-            color: '#78350F',
+            color: 'var(--accent-ochre-dark)',
             marginBottom: 22,
           }}
         >
           <AlertTriangle size={24} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
           <div>
-            <h3 style={{ margin: '0 0 4px', fontSize: 16.5, fontWeight: 700 }}>
-              Cảnh báo: Điểm TrustScore sắp chạm ngưỡng 60
+            <h3 style={{ margin: '0 0 4px', fontSize: 'var(--text-body-lg)', fontWeight: 700 }}>
+              Cảnh báo: Điểm uy tín sắp chạm ngưỡng 60
             </h3>
-            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 'var(--text-body)', lineHeight: 1.5 }}>
               Điểm của bạn hiện tại là <b>{score} / 100</b>. Khi điểm dưới 60, hệ thống sẽ tự động
               tạm khóa quyền nhận ca. Hãy hoàn thành tốt các ca sắp tới để phục hồi điểm uy tín (+2
               điểm mỗi ca được đánh giá ≥ 4★).
@@ -223,15 +223,15 @@ export const TrustScorePage: React.FC = () => {
             <h2
               style={{
                 color: 'var(--ink-primary)',
-                fontSize: 20,
+                fontSize: 'var(--text-title)',
                 fontWeight: 800,
                 margin: '0 0 6px',
               }}
             >
-              TrustScore · {loading ? '...' : `${score} / 100`}
+              Điểm uy tín · {loading ? '...' : `${score} / 100`}
             </h2>
 
-            <p style={{ color: 'var(--ink-secondary)', fontSize: 15, margin: '0 0 16px', lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-body)', margin: '0 0 16px', lineHeight: 1.5 }}>
               {isSuspended ? (
                 <b style={{ color: 'var(--alert-crimson)' }}>
                   Tài khoản đang bị tạm khóa nhận ca (dưới 60 điểm).
@@ -265,7 +265,7 @@ export const TrustScorePage: React.FC = () => {
             >
               <div
                 style={{
-                  fontSize: 13,
+                  fontSize: 'var(--text-caption)',
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
@@ -301,7 +301,7 @@ export const TrustScorePage: React.FC = () => {
                   padding: '10px 12px',
                   background: 'var(--surface-subtle)',
                   borderRadius: 10,
-                  fontSize: 13,
+                  fontSize: 'var(--text-caption)',
                   color: 'var(--ink-muted)',
                   display: 'flex',
                   alignItems: 'center',
@@ -314,7 +314,7 @@ export const TrustScorePage: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  style={{ minHeight: 30, padding: '2px 8px', fontSize: 12.5 }}
+                  style={{ minHeight: 30, padding: '2px 8px', fontSize: 'var(--text-caption)' }}
                   onClick={() => handleTestScoreChange(92)}
                 >
                   92 (Tốt)
@@ -322,7 +322,7 @@ export const TrustScorePage: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  style={{ minHeight: 30, padding: '2px 8px', fontSize: 12.5 }}
+                  style={{ minHeight: 30, padding: '2px 8px', fontSize: 'var(--text-caption)' }}
                   onClick={() => handleTestScoreChange(65)}
                 >
                   65 (Cảnh báo)
@@ -330,7 +330,7 @@ export const TrustScorePage: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  style={{ minHeight: 30, padding: '2px 8px', fontSize: 12.5 }}
+                  style={{ minHeight: 30, padding: '2px 8px', fontSize: 'var(--text-caption)' }}
                   onClick={() => handleTestScoreChange(55)}
                 >
                   55 (Tạm khóa)

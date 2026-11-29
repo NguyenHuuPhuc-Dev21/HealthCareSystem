@@ -110,14 +110,14 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
             className="font-display"
             style={{
               margin: '0 0 4px',
-              fontSize: 21,
+              fontSize: 'var(--text-title)',
               fontWeight: 700,
               color: 'var(--ink-primary)',
             }}
           >
             Đánh giá khách hàng sau ca trực
           </h2>
-          <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ink-secondary)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
             Mã ca: <b className="tabular-nums">{bookingCode}</b> · Khách hàng: <b>{customerName}</b>
           </p>
         </div>
@@ -135,7 +135,7 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
               gap: 8,
               margin: '0 0 16px',
               padding: '10px 14px',
-              fontSize: 14,
+              fontSize: 'var(--text-body)',
             }}
           >
             <AlertCircle size={18} style={{ flexShrink: 0 }} aria-hidden="true" />
@@ -148,7 +148,7 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
           <label
             style={{
               display: 'block',
-              fontSize: 15,
+              fontSize: 'var(--text-body)',
               fontWeight: 700,
               color: 'var(--ink-primary)',
               marginBottom: 4,
@@ -169,10 +169,10 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
               gap: 10,
               padding: '12px 14px',
               borderRadius: 10,
-              background: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#991B1B',
-              fontSize: 13.5,
+              background: 'var(--alert-crimson-soft)',
+              border: '1px solid var(--alert-crimson-border)',
+              color: 'var(--alert-crimson-dark)',
+              fontSize: 'var(--text-caption)',
               lineHeight: 1.45,
               marginBottom: 16,
             }}
@@ -192,10 +192,10 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
-                    color: '#991B1B',
-                    borderColor: '#FCA5A5',
+                    color: 'var(--alert-crimson-dark)',
+                    borderColor: 'var(--alert-crimson-border)',
                     background: '#FFFFFF',
-                    fontSize: 12.5,
+                    fontSize: 'var(--text-caption)',
                     padding: '4px 10px',
                     minHeight: 30,
                     textDecoration: 'none',
@@ -217,7 +217,7 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              fontSize: 14,
+              fontSize: 'var(--text-body)',
               fontWeight: 600,
               color: 'var(--ink-primary)',
               marginBottom: 8,
@@ -243,7 +243,7 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
                     minHeight: 34,
                     padding: '6px 12px',
                     borderRadius: 999,
-                    fontSize: 13,
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 500,
                     cursor: submitting ? 'not-allowed' : 'pointer',
                     border: `1.5px solid ${isSelected ? 'var(--brand-jade)' : 'var(--border-hairline)'}`,
@@ -272,14 +272,14 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
           >
             <label
               htmlFor="customer-comment-input"
-              style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-primary)' }}
+              style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--ink-primary)' }}
             >
               Nhận xét chi tiết (không bắt buộc)
             </label>
             <span
               className="tabular-nums"
               style={{
-                fontSize: 12.5,
+                fontSize: 'var(--text-caption)',
                 color: comment.length > 500 ? 'var(--alert-crimson)' : 'var(--ink-muted)',
               }}
             >
@@ -301,7 +301,7 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
               padding: '10px 12px',
               borderRadius: 10,
               border: '1.5px solid var(--border-hairline)',
-              fontSize: 14.5,
+              fontSize: 'var(--text-body)',
               fontFamily: 'inherit',
               lineHeight: 1.45,
               resize: 'vertical',
@@ -320,7 +320,7 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
             borderRadius: 10,
             background: 'var(--surface-canvas)',
             border: '1px dashed var(--border-hairline)',
-            fontSize: 13,
+            fontSize: 'var(--text-caption)',
             color: 'var(--ink-secondary)',
             marginBottom: 20,
           }}

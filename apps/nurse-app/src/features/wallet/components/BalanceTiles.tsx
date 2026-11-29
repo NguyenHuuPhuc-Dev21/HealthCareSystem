@@ -90,7 +90,7 @@ export const BalanceTiles: React.FC<BalanceTilesProps> = ({
               {depositWarning.status === 'BELOW_MIN' ? (
                 <ShieldAlert size={18} color={tokens.colors.alertCrimson} />
               ) : depositWarning.status === 'GRACE' ? (
-                <Shield size={18} color="#0284C7" />
+                <Shield size={18} color={tokens.colors.info} />
               ) : (
                 <ShieldCheck size={18} color={tokens.colors.brandJade} />
               )}
@@ -167,12 +167,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   tileDepositWarning: {
-    backgroundColor: '#FFF9F9',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderColor: tokens.colors.alertCrimson,
     borderWidth: 1.5,
   },
   tileDepositGrace: {
-    backgroundColor: '#F0F9FF',
+    backgroundColor: tokens.colors.infoSoft,
     borderColor: '#38BDF8',
     borderWidth: 1.5,
   },
@@ -183,13 +183,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   tileLabel: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
     color: tokens.colors.inkSecondary,
     letterSpacing: 0.5,
   },
   tileTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -197,22 +197,22 @@ const styles = StyleSheet.create({
     color: tokens.colors.alertCrimson,
   },
   tileTitleGrace: {
-    color: '#0284C7',
+    color: tokens.colors.info,
   },
   tileSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
     marginTop: 2,
   },
   amountLarge: {
-    fontSize: 30,
+    fontSize: tokens.type.display,
     fontWeight: '900',
     color: tokens.colors.inkPrimary,
     marginVertical: 8,
   },
   amountMedium: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     textAlign: 'right',
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.alertCrimson,
   },
   amountGrace: {
-    color: '#0284C7',
+    color: tokens.colors.info,
   },
   tileSplitRow: {
     flexDirection: 'row',
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   minDepositSub: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 2,
   },
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   },
   btnWithdrawText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
   },
   btnTopUp: {
@@ -267,19 +267,19 @@ const styles = StyleSheet.create({
   },
   btnTopUpText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   graceBadgeRow: {
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#BAE6FD',
+    borderTopColor: tokens.colors.infoBorder,
   },
   graceBadgeText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
-    color: '#0284C7',
-    lineHeight: 16,
+    color: tokens.colors.info,
+    lineHeight: 17,
   },
 });

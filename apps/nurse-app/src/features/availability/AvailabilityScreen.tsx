@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import { showToast } from '../../components/Toast';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
@@ -154,10 +155,7 @@ export const AvailabilityScreen: React.FC = () => {
       return [...unaffected, ...replicated];
     });
 
-    Alert.alert(
-      'Sao chép thành công',
-      `Đã sao chép toàn bộ ${sourceWindows.length} khung giờ sang ${targetDays.length} ngày đã chọn.`
-    );
+    showToast(`Đã sao chép ${sourceWindows.length} khung giờ sang ${targetDays.length} ngày`);
   };
 
   // Handlers for TimeOff
@@ -198,7 +196,7 @@ export const AvailabilityScreen: React.FC = () => {
         });
         setInitialSnapshot(snapshot);
 
-        Alert.alert('Thành công', 'Lịch rảnh và ngày nghỉ của bạn đã được cập nhật thành công.');
+        showToast('Đã lưu lịch rảnh và ngày nghỉ');
       } else {
         if (res.error?.code === 'AVAILABILITY_LOCKED') {
           Alert.alert('Lỗi khóa khung giờ', res.error.message);
@@ -355,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.canvas,
   },
   loadingText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginTop: 12,
   },
@@ -367,13 +365,13 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.colors.borderHairline,
   },
   screenTitle: {
-    fontSize: 22,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   screenSubtitle: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 14,
@@ -399,7 +397,7 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   segTabText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -415,13 +413,13 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   monthSectionTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   monthSectionDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 14,
@@ -441,12 +439,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bottomInfoTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   bottomInfoSub: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -464,7 +462,7 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
   },
 });

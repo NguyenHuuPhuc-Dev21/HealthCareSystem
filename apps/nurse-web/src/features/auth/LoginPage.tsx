@@ -94,7 +94,7 @@ export const LoginPage: React.FC = () => {
                         {loading ? 'Đang gửi mã…' : 'Nhận mã OTP →'}
                     </Button>
                 </form>
-                <p style={{ textAlign: 'center', fontSize: '15px', color: 'var(--color-text-muted, #5f7d75)', margin: '20px 0 0', lineHeight: 1.5 }}>
+                <p style={{ textAlign: 'center', fontSize: 'var(--text-body)', color: 'var(--color-text-muted, #5f7d75)', margin: '20px 0 0', lineHeight: 1.5 }}>
                     Chưa có tài khoản? Chỉ cần nhập số điện thoại và nhận OTP — hệ thống sẽ hướng dẫn bạn
                     đăng ký hồ sơ điều dưỡng ngay sau đó.
                 </p>
@@ -119,7 +119,7 @@ export const LoginPage: React.FC = () => {
                         </thead>
                         <tbody>
                             <tr><td><strong>0901 111 111</strong></td><td>Chưa có hồ sơ → đi đăng ký (wizard)</td></tr>
-                            <tr><td><strong>0902 222 222</strong></td><td>Trần Thị Mai — ACTIVE, Tier 2, TrustScore 92</td></tr>
+                            <tr><td><strong>0902 222 222</strong></td><td>Trần Thị Mai — ACTIVE, Tier 2, điểm uy tín 92</td></tr>
                             <tr><td><strong>0903 333 333</strong></td><td>Phạm Thu Hà — đang chờ duyệt</td></tr>
                             <tr><td><strong>0906 666 666</strong></td><td>Đỗ Văn Bình — chờ duyệt, GPHN bị từ chối</td></tr>
                             <tr><td><strong>0904 444 444</strong></td><td>Nguyễn Văn An — bị tạm khoá (SUSPENDED)</td></tr>

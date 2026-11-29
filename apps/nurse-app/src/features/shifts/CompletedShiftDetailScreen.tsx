@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { showToast } from '../../components/Toast';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -303,7 +303,7 @@ export const CompletedShiftDetailScreen: React.FC<CompletedShiftDetailScreenProp
           onSuccess={(message) => {
             setRateSheetVisible(false);
             setPendingReview(null);
-            Alert.alert('Đã gửi đánh giá', message);
+            showToast(message || 'Đã gửi đánh giá');
           }}
         />
       ) : null}
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   topBarTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   errorWrap: {
@@ -358,12 +358,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   errorTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },
   errorMsg: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
     marginBottom: 8,
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   serviceTitle: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     lineHeight: 27,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   timeRange: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   sectionHeading: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 12,
@@ -421,19 +421,19 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   infoPrimary: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     flex: 1,
   },
   infoSecondary: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     flex: 1,
   },
   infoAlert: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.accentOchre,
     fontWeight: '600',
     flex: 1,
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   reportText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
   },
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   vitalsText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.brandJadeDark,
   },
@@ -473,17 +473,17 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   ledgerLabel: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   ledgerVal: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
     fontVariant: ['tabular-nums'],
   },
   ledgerDeduct: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
     fontVariant: ['tabular-nums'],
@@ -495,12 +495,12 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   ledgerTotalLabel: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   ledgerTotalVal: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.brandJadeDark,
     fontVariant: ['tabular-nums'],
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
   },
   paymentMethodText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },

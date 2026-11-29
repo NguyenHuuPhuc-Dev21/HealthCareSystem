@@ -233,12 +233,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     marginBottom: 2,
   },
   message: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     lineHeight: 18,
   },
   closeBtn: {
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   actionBtnText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
 
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.alertCrimson,
   },
   textDangerSub: {
-    color: '#7F1D1D',
+    color: tokens.colors.alertCrimsonDark,
   },
   btnDanger: {
     backgroundColor: tokens.colors.alertCrimson,
@@ -302,10 +302,10 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.accentOchre,
   },
   textWarning: {
-    color: '#92400E',
+    color: tokens.colors.accentOchreDark,
   },
   textWarningSub: {
-    color: '#78350F',
+    color: tokens.colors.accentOchreDark,
   },
   btnWarning: {
     backgroundColor: tokens.colors.accentOchre,

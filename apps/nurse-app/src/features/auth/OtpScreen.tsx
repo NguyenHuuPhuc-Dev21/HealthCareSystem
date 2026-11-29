@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backButtonText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
     textAlign: 'center',
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   devPillText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.accentOchre,
     fontWeight: '600',
   },
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   errorBannerText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     fontWeight: '600',
     flex: 1,
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   resendTimerText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
   },
   timerDigits: {
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   resendBtnText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },

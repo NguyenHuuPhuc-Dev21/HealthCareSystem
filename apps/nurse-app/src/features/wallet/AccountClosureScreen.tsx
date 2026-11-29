@@ -227,7 +227,7 @@ export const AccountClosureScreen: React.FC<Props> = ({ navigation }) => {
             {hasActiveRequest ? (
               <View style={styles.statusBoxActive}>
                 <View style={styles.statusRow}>
-                  <Clock size={20} color="#0284C7" />
+                  <Clock size={20} color={tokens.colors.info} />
                   <Text style={styles.statusTitle}>
                     {REFUND_STATUS_LABELS[refundRequest.status] || refundRequest.status}
                   </Text>
@@ -281,7 +281,7 @@ export const AccountClosureScreen: React.FC<Props> = ({ navigation }) => {
                         {isPending ? (
                           <AlertTriangle size={18} color={tokens.colors.accentOchre} />
                         ) : (
-                          <CheckCircle2 size={18} color="#16A34A" />
+                          <CheckCircle2 size={18} color={tokens.colors.success} />
                         )}
                       </View>
                       <View style={styles.conditionTextWrap}>
@@ -299,7 +299,7 @@ export const AccountClosureScreen: React.FC<Props> = ({ navigation }) => {
 
               {hasActiveRequest && refundRequest.eligibleAt ? (
                 <View style={styles.eligibleRow}>
-                  <Calendar size={16} color="#0284C7" />
+                  <Calendar size={16} color={tokens.colors.info} />
                   <Text style={styles.eligibleText}>
                     Ngày dự kiến đủ điều kiện:{' '}
                     <Text style={styles.boldText}>{formatDate(refundRequest.eligibleAt)}</Text>
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   headerBarTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -427,15 +427,15 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   statusBoxActive: {
-    backgroundColor: '#F0F9FF',
+    backgroundColor: tokens.colors.infoSoft,
     borderRadius: tokens.radii.lg,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: '#0284C7',
+    borderColor: tokens.colors.info,
   },
   statusRow: {
     flexDirection: 'row',
@@ -444,19 +444,19 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   statusTitle: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
-    color: '#0369A1',
+    color: tokens.colors.info,
   },
   statusDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: '#0C4A6E',
     lineHeight: 19,
   },
   slaText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#075985',
+    color: tokens.colors.info,
     marginTop: 6,
   },
   card: {
@@ -467,20 +467,20 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   cardSectionLabel: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     letterSpacing: 0.8,
     color: tokens.colors.inkSecondary,
     marginBottom: 4,
   },
   amountLarge: {
-    fontSize: 32,
+    fontSize: tokens.type.display,
     fontWeight: '900',
     color: tokens.colors.brandJadeDark,
     marginBottom: 4,
   },
   cardSub: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
   debtBox: {
@@ -493,18 +493,18 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   debtText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     fontWeight: '700',
     flex: 1,
   },
   cardTitle: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   cardSubtitle: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 4,
     marginBottom: 14,
@@ -525,14 +525,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   conditionLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
   },
   pendingTag: {
-    fontSize: 12.5,
-    color: '#B45309',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.accentOchre,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -546,8 +546,8 @@ const styles = StyleSheet.create({
     borderTopColor: tokens.colors.subtle,
   },
   eligibleText: {
-    fontSize: 13.5,
-    color: '#0369A1',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.info,
   },
   boldText: {
     fontWeight: '800',
@@ -566,23 +566,23 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   bankName: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   bankAccountNum: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
     marginTop: 2,
   },
   bankHolder: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
   bankNotice: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 8,
     lineHeight: 17,
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   },
   btnSubmitRequestText: {
     color: '#FFFFFF',
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
   },
   btnCancelRequest: {
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   },
   btnCancelRequestText: {
     color: tokens.colors.inkPrimary,
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
   },
   btnDisabled: {

@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   heading: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkMuted,
     letterSpacing: 0.5,
@@ -71,12 +71,12 @@ const styles = StyleSheet.create({
   },
   ruleTitle: {
     flex: 1,
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
   },
   ruleDelta: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },

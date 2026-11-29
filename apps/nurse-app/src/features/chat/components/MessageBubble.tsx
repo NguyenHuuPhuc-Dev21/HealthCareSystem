@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   },
   systemText: {
     flexShrink: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     lineHeight: 19,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.alertCrimson,
   },
   content: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     lineHeight: 23,
   },
   contentMe: {
@@ -196,13 +196,13 @@ const styles = StyleSheet.create({
   },
   flaggedText: {
     flex: 1,
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     lineHeight: 17,
     fontWeight: '600',
     color: tokens.colors.accentOchre,
   },
   timeText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     marginTop: 5,
   },
   timeMe: {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   errorLabel: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     fontWeight: '600',
   },
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     minHeight: 34,
   },
   retryBtnText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },

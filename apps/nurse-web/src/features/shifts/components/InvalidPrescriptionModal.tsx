@@ -70,11 +70,11 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
     <Modal open onClose={onClose} titleId={titleId} maxWidth={540}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div>
-            <h2 id={titleId} style={{ margin: 0, fontSize: 19, color: 'var(--red)', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <h2 id={titleId} style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--red)', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
               <AlertTriangle size={20} aria-hidden="true" />
               Từ Chối Ca Do Y Lệnh Không Hợp Lệ
             </h2>
-            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 13.5 }}>
+            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 'var(--text-caption)' }}>
               Đơn {bookingCode} · Cổng bảo vệ điều dưỡng (FR-BOOK-02, BR-15 §2.2)
             </p>
           </div>
@@ -86,26 +86,26 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
           style={{
             padding: 12,
             borderRadius: 10,
-            background: '#F0FDF4',
-            border: '1px solid #BBF7D0',
-            color: '#166534',
-            fontSize: 13.5,
+            background: 'var(--success-soft)',
+            border: '1px solid var(--success-border)',
+            color: 'var(--success)',
+            fontSize: 'var(--text-caption)',
             marginBottom: 16,
             lineHeight: 1.5,
           }}
         >
-          <strong>Chính sách bảo vệ điều dưỡng:</strong> Nếu y lệnh giả mạo, hết hạn (&gt; 7 ngày), thuốc sai loại hoặc người nhà không có bản gốc: Ca hủy ngay, <b>bạn không bị phạt tiền, không bị trừ điểm TrustScore</b> và được hỗ trợ {DEFAULT_TRAVEL_SUPPORT_VND.toLocaleString('vi-VN')}đ chi phí đi lại.
+          <strong>Chính sách bảo vệ điều dưỡng:</strong> Nếu y lệnh giả mạo, hết hạn (&gt; 7 ngày), thuốc sai loại hoặc người nhà không có bản gốc: Ca hủy ngay, <b>bạn không bị phạt tiền, không bị trừ điểm uy tín</b> và được hỗ trợ {DEFAULT_TRAVEL_SUPPORT_VND.toLocaleString('vi-VN')}đ chi phí đi lại.
         </div>
 
         {errorMessage && (
-          <div style={{ padding: 10, borderRadius: 8, background: '#FEE2E2', color: '#991B1B', fontSize: 13.5, marginBottom: 14 }}>
+          <div style={{ padding: 10, borderRadius: 8, background: 'var(--alert-crimson-soft)', color: 'var(--alert-crimson-dark)', fontSize: 'var(--text-caption)', marginBottom: 14 }}>
             {errorMessage}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 14 }}>
-            <label htmlFor={`${baseId}-reason`} style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
+            <label htmlFor={`${baseId}-reason`} style={{ display: 'block', fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
               Lý do từ chối can thiệp:
             </label>
             <select
@@ -134,13 +134,13 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <label htmlFor={`${baseId}-detail`} style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
+            <label htmlFor={`${baseId}-detail`} style={{ display: 'block', fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
               Chi tiết đối chiếu thực tế:
             </label>
             <textarea
               id={`${baseId}-detail`}
               className="input"
-              style={{ width: '100%', minHeight: 70, padding: 8, fontSize: 14 }}
+              style={{ width: '100%', minHeight: 70, padding: 8, fontSize: 'var(--text-body)' }}
               placeholder="Ghi rõ tên thuốc, nồng độ hoặc biểu hiện sai lệch cụ thể..."
               value={detailNote}
               onChange={(e) => setDetailNote(e.target.value)}
@@ -150,7 +150,7 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
 
           {/* Mandatory Photo Evidence */}
           <div style={{ marginBottom: 20 }}>
-            <label htmlFor={`${baseId}-evidence`} style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
+            <label htmlFor={`${baseId}-evidence`} style={{ display: 'block', fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
               Chụp ảnh bằng chứng đối soát tại chỗ (bắt buộc):
             </label>
             <input
@@ -177,7 +177,7 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
                     color: '#fff',
                     padding: '6px 14px',
                     borderRadius: 8,
-                    fontSize: 13,
+                    fontSize: 'var(--text-caption)',
                   }}
                 >
                   Chụp lại
@@ -196,13 +196,13 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: '#FEF2F2',
+                  background: 'var(--alert-crimson-soft)',
                   cursor: 'pointer',
                   padding: 16,
                 }}
               >
                 <Camera size={26} color="var(--red)" aria-hidden="true" />
-                <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--red)', marginTop: 6 }}>
+                <span style={{ fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--red)', marginTop: 6 }}>
                   Bấm để chụp ảnh đơn thuốc / vỏ thuốc thực tế
                 </span>
               </button>

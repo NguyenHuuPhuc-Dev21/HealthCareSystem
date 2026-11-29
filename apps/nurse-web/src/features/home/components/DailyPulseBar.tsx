@@ -23,9 +23,10 @@ export const DailyPulseBar: React.FC<DailyPulseBarProps> = ({
   ratingCount,
   loading = false,
 }) => {
-  const displayScore = trustScore ?? 92;
-  const isSuspended = displayScore < 60;
-  const isWarning = displayScore >= 60 && displayScore < 70;
+  // Không tự điền điểm giả: điều dưỡng mới chưa có TrustScore thì hiển thị "Chưa có điểm".
+  const hasScore = trustScore != null;
+  const isSuspended = hasScore && trustScore < 60;
+  const isWarning = hasScore && trustScore >= 60 && trustScore < 70;
 
   return (
     <div className="pulse-bar" role="region" aria-label="Chỉ số hiệu suất nhanh đầu ngày">
@@ -84,27 +85,31 @@ export const DailyPulseBar: React.FC<DailyPulseBarProps> = ({
       {/* 3. Điểm tin cậy TrustScore */}
       <div className="pulse-card">
         <div className="pulse-card__head">
-          <span className="pulse-card__label">Điểm TrustScore</span>
+          <span className="pulse-card__label">Điểm uy tín</span>
           <div className="pulse-card__icon pulse-card__icon--emerald" aria-hidden="true">
             <ShieldCheck size={19} />
           </div>
         </div>
         <div className="pulse-card__value tabular-nums">
-          {loading ? '...' : `${displayScore} / 100`}
+          {loading ? '...' : hasScore ? `${trustScore} / 100` : 'Chưa có điểm'}
         </div>
         <div className="pulse-card__footer">
           <span
             className="pulse-card__sub"
             style={{
               fontWeight: 600,
-              color: isSuspended
+              color: !hasScore
+                ? 'var(--ink-secondary)'
+                : isSuspended
                 ? 'var(--alert-crimson)'
                 : isWarning
-                ? '#B45309'
+                ? 'var(--accent-ochre)'
                 : 'var(--brand-jade)',
             }}
           >
-            {isSuspended
+            {!hasScore
+              ? 'Tính sau ca đầu tiên'
+              : isSuspended
               ? 'Tạm khóa nhận ca'
               : isWarning
               ? 'Nguy cơ chạm 60'
@@ -130,7 +135,7 @@ export const DailyPulseBar: React.FC<DailyPulseBarProps> = ({
           ) : ratingAvg !== null ? (
             <>
               ★ {ratingAvg.toFixed(1)}{' '}
-              <span style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--ink-secondary)' }}>
+              <span style={{ fontSize: 'var(--text-caption)', fontWeight: 500, color: 'var(--ink-secondary)' }}>
                 ({ratingCount})
               </span>
             </>

@@ -104,7 +104,7 @@ export const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({
 
 const styles = StyleSheet.create({
   emptyText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     fontStyle: 'italic',
   },
@@ -129,13 +129,13 @@ const styles = StyleSheet.create({
   },
   videoTile: {
     flex: 1,
-    backgroundColor: '#1E293B',
+    backgroundColor: tokens.colors.inkPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
   },
   videoTag: {
-    fontSize: 10,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     flex: 1,
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
     marginRight: 12,

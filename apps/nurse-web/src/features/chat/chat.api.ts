@@ -87,9 +87,10 @@ export function subscribeConversation(
   }
 
   // Gateway WebSocket thật (khi BE-2 hoàn thiện gateway)
+  // Trình duyệt không đặt được header Authorization cho WebSocket: server đọc JWT từ ?access_token=.
   const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${
     window.location.host
-  }/ws/chat?conversationId=${conversationId}`;
+  }/ws/chat?conversationId=${conversationId}&access_token=${encodeURIComponent(localStorage.getItem('access_token') ?? '')}`;
 
   let ws: WebSocket | null = null;
   try {

@@ -108,7 +108,7 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
               className="font-display"
               style={{
                 margin: 0,
-                fontSize: 20,
+                fontSize: 'var(--text-title)',
                 fontWeight: 700,
                 color: 'var(--ink-primary)',
               }}
@@ -116,7 +116,7 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
               Mở khiếu nại ca trực
             </h2>
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>
             Mã ca: <b className="tabular-nums">{bookingCode}</b>
             {patientName && (
               <span>
@@ -140,8 +140,8 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
           borderRadius: 10,
           background: 'var(--accent-ochre-soft)',
           border: '1px solid var(--accent-ochre)',
-          color: '#78350F',
-          fontSize: 13,
+          color: 'var(--accent-ochre-dark)',
+          fontSize: 'var(--text-caption)',
           lineHeight: 1.45,
           marginBottom: 16,
         }}
@@ -165,8 +165,8 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
             borderRadius: 8,
             background: 'var(--alert-crimson-soft)',
             color: 'var(--alert-crimson)',
-            border: '1px solid #FECACA',
-            fontSize: 13.5,
+            border: '1px solid var(--alert-crimson-border)',
+            fontSize: 'var(--text-caption)',
             marginBottom: 14,
           }}
         >
@@ -182,7 +182,7 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
             htmlFor="dispute-category-select"
             style={{
               display: 'block',
-              fontSize: 14,
+              fontSize: 'var(--text-body)',
               fontWeight: 600,
               color: 'var(--ink-primary)',
               marginBottom: 6,
@@ -200,7 +200,7 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
               padding: '10px 12px',
               borderRadius: 8,
               border: '1.5px solid var(--border-hairline)',
-              fontSize: 14,
+              fontSize: 'var(--text-body)',
               fontFamily: 'inherit',
               background: 'var(--surface-paper)',
               color: 'var(--ink-primary)',
@@ -212,7 +212,7 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
               </option>
             ))}
           </select>
-          <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginTop: 4 }}>
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 4 }}>
             {CATEGORY_LABELS[category].desc}
           </div>
         </div>
@@ -229,14 +229,14 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
           >
             <label
               htmlFor="dispute-description-input"
-              style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-primary)' }}
+              style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--ink-primary)' }}
             >
               Mô tả chi tiết sự việc <span style={{ color: 'var(--alert-crimson)' }}>*</span>
             </label>
             <span
               className="tabular-nums"
               style={{
-                fontSize: 12,
+                fontSize: 'var(--text-caption)',
                 color: description.length > 1000 ? 'var(--alert-crimson)' : 'var(--ink-muted)',
               }}
             >
@@ -258,7 +258,7 @@ export const OpenDisputeModal: React.FC<OpenDisputeModalProps> = ({
               padding: '10px 12px',
               borderRadius: 8,
               border: '1.5px solid var(--border-hairline)',
-              fontSize: 14,
+              fontSize: 'var(--text-body)',
               fontFamily: 'inherit',
               lineHeight: 1.45,
               resize: 'vertical',

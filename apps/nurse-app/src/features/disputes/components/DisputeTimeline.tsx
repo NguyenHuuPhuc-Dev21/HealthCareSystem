@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   heading: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 12,
@@ -177,18 +177,18 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   stepTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   stepSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
     lineHeight: 19,
   },
   stepTime: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 2,
   },

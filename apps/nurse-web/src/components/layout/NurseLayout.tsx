@@ -28,7 +28,7 @@ export function LogoMark({ size = 33 }: { size?: number }) {
         width: size,
         height: size,
         borderRadius: 10,
-        background: 'linear-gradient(135deg, #166B58, #5FB3A1)',
+        background: 'linear-gradient(135deg, var(--brand-jade), #5FB3A1)',
         display: 'grid',
         placeItems: 'center',
         flexShrink: 0,
@@ -65,7 +65,12 @@ export function LogoMark({ size = 33 }: { size?: number }) {
 
 export function initialsOf(fullName?: string | null): string {
   if (!fullName) return 'ĐD';
-  const parts = fullName.trim().split(/\s+/);
+  // Bỏ học hàm/chức danh và phần chú thích: "BS. Nguyễn Văn An (Nghỉ hưu)" → "Nguyễn Văn An" → "NA"
+  const cleaned = fullName
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/^\s*((BS|ThS|TS|PGS|GS|ĐD|CN|KTV|Y\s?tá)\.?\s+)+/i, '')
+    .trim();
+  const parts = (cleaned || fullName).trim().split(/\s+/);
   if (parts.length >= 2) {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
@@ -85,7 +90,7 @@ const NAV_TABS: NavTab[] = [
   { label: 'Ca của tôi', path: '/shifts', isReady: true },
   { label: 'Ví', path: '/wallet', isReady: true },
   { label: 'Lịch rảnh', path: '/schedule', isReady: true },
-  { label: 'Văn bằng', path: '/credentials', isReady: true },
+  { label: 'Giấy tờ', path: '/credentials', isReady: true },
 ];
 
 export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -222,11 +227,11 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                         minWidth: 18,
                         height: 18,
                         borderRadius: 999,
-                        fontSize: 11,
+                        fontSize: 'var(--text-caption)',
                         fontWeight: 800,
                         marginLeft: 6,
                         padding: '0 5px',
-                        background: hasUrgentCommission ? '#DC2626' : '#D97706',
+                        background: hasUrgentCommission ? 'var(--alert-crimson)' : 'var(--accent-ochre)',
                         color: '#ffffff',
                         lineHeight: 1,
                       }}
@@ -279,11 +284,11 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
             >
               <div className="notif-popover__head">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <strong style={{ fontSize: 15, color: 'var(--ink-primary)' }}>
+                  <strong style={{ fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
                     Thông báo
                   </strong>
                   {unreadCount > 0 && (
-                    <span className="status-pill status-pill--rose tabular-nums" style={{ fontSize: 11.5, padding: '1px 6px' }}>
+                    <span className="status-pill status-pill--rose tabular-nums" style={{ fontSize: 'var(--text-caption)', padding: '1px 6px' }}>
                       {unreadCount} mới
                     </span>
                   )}
@@ -298,11 +303,11 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               </div>
 
               {notifLoading ? (
-                <p style={{ margin: '12px 8px', fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+                <p style={{ margin: '12px 8px', fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>
                   Đang tải thông báo...
                 </p>
               ) : notifications.length === 0 ? (
-                <p style={{ margin: '12px 8px', fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+                <p style={{ margin: '12px 8px', fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>
                   Hiện chưa có thông báo nào.
                 </p>
               ) : (
@@ -326,7 +331,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                           <span
                             style={{
                               fontWeight: isUnread ? 700 : 600,
-                              fontSize: 14,
+                              fontSize: 'var(--text-body)',
                               color: isHigh ? 'var(--alert-crimson)' : 'var(--ink-primary)',
                               lineHeight: 1.35,
                             }}
@@ -349,7 +354,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                         </div>
                         <div
                           style={{
-                            fontSize: 13,
+                            fontSize: 'var(--text-caption)',
                             color: 'var(--ink-secondary)',
                             marginTop: 3,
                             lineHeight: 1.35,
@@ -371,7 +376,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 <Link
                   to="/notifications"
                   className="btn btn-secondary btn-sm"
-                  style={{ width: '100%', justifyContent: 'center', fontSize: 13, minHeight: 32 }}
+                  style={{ width: '100%', justifyContent: 'center', fontSize: 'var(--text-caption)', minHeight: 32 }}
                   onClick={() => setNotifOpen(false)}
                 >
                   Mở trung tâm thông báo
@@ -416,7 +421,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               </Link>
               <Link to="/credentials" role="menuitem">
                 <span className="mi"><FileText size={18} /></span>
-                Văn bằng &amp; GPHN
+                Giấy tờ &amp; GPHN
               </Link>
               <Link to="/wallet" role="menuitem" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -426,10 +431,10 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 {unpaidCommissionCount > 0 && (
                   <span
                     style={{
-                      fontSize: 11.5,
+                      fontSize: 'var(--text-caption)',
                       fontWeight: 800,
-                      background: hasUrgentCommission ? '#FEE2E2' : '#FEF3C7',
-                      color: hasUrgentCommission ? '#DC2626' : '#B45309',
+                      background: hasUrgentCommission ? 'var(--alert-crimson-soft)' : 'var(--accent-ochre-soft)',
+                      color: hasUrgentCommission ? 'var(--alert-crimson)' : 'var(--accent-ochre)',
                       padding: '2px 8px',
                       borderRadius: 999,
                     }}
@@ -440,7 +445,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               </Link>
               <Link to="/trust-score" role="menuitem">
                 <span className="mi"><Star size={18} /></span>
-                Đánh giá &amp; TrustScore
+                Đánh giá &amp; điểm uy tín
               </Link>
               <Link to="/disputes" role="menuitem">
                 <span className="mi"><Scale size={18} /></span>
@@ -499,10 +504,10 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                         minWidth: 18,
                         height: 18,
                         borderRadius: 999,
-                        fontSize: 11,
+                        fontSize: 'var(--text-caption)',
                         fontWeight: 800,
                         padding: '0 6px',
-                        background: hasUrgentCommission ? '#DC2626' : '#D97706',
+                        background: hasUrgentCommission ? 'var(--alert-crimson)' : 'var(--accent-ochre)',
                         color: '#ffffff',
                       }}
                     >

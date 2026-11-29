@@ -84,8 +84,8 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
         border: isOverdue
           ? '2px solid #EF4444'
           : isPaid
-          ? '1px solid #E2E8F0'
-          : '1px solid #CBD5E1',
+          ? '1px solid var(--border-hairline)'
+          : '1px solid var(--border-strong)',
         boxShadow: isOverdue
           ? '0 4px 18px rgba(239, 68, 68, 0.12)'
           : '0 2px 10px rgba(0, 0, 0, 0.04)',
@@ -110,25 +110,25 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
             <span
               style={{
                 fontFamily: 'monospace',
-                fontSize: '15.5px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 900,
-                color: 'var(--navy, #0F172A)',
-                background: '#F1F5F9',
+                color: 'var(--navy, var(--ink-primary))',
+                background: 'var(--surface-subtle)',
                 padding: '2px 8px',
                 borderRadius: 6,
               }}
             >
               {debt.bookingCode}
             </span>
-            <span style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)' }}>
+            <span style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
               (Ca thu tiền mặt trực tiếp)
             </span>
           </div>
           <h3
             style={{
-              fontSize: '17px',
+              fontSize: 'var(--text-body-lg)',
               fontWeight: 800,
-              color: 'var(--navy, #0F172A)',
+              color: 'var(--navy, var(--ink-primary))',
               margin: '6px 0 0',
             }}
           >
@@ -144,12 +144,12 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                background: '#F0FDF4',
-                color: '#166534',
-                border: '1px solid #BBF7D0',
+                background: 'var(--success-soft)',
+                color: 'var(--success)',
+                border: '1px solid var(--success-border)',
                 padding: '5px 12px',
                 borderRadius: 999,
-                fontSize: '13.5px',
+                fontSize: 'var(--text-caption)',
                 fontWeight: 800,
               }}
             >
@@ -162,12 +162,12 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: '#FEF2F2',
-                color: '#991B1B',
-                border: '1px solid #FECACA',
+                background: 'var(--alert-crimson-soft)',
+                color: 'var(--alert-crimson-dark)',
+                border: '1px solid var(--alert-crimson-border)',
                 padding: '5px 12px',
                 borderRadius: 999,
-                fontSize: '13.5px',
+                fontSize: 'var(--text-caption)',
                 fontWeight: 800,
               }}
             >
@@ -180,12 +180,12 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                background: '#FEF2F2',
-                color: '#B91C1C',
-                border: '1px solid #FECACA',
+                background: 'var(--alert-crimson-soft)',
+                color: 'var(--alert-crimson)',
+                border: '1px solid var(--alert-crimson-border)',
                 padding: '5px 12px',
                 borderRadius: 999,
-                fontSize: '13.5px',
+                fontSize: 'var(--text-caption)',
                 fontWeight: 800,
               }}
             >
@@ -198,12 +198,12 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                background: '#FEF3C7',
-                color: '#92400E',
-                border: '1px solid #FDE68A',
+                background: 'var(--accent-ochre-soft)',
+                color: 'var(--accent-ochre-dark)',
+                border: '1px solid var(--accent-ochre-border)',
                 padding: '5px 12px',
                 borderRadius: 999,
-                fontSize: '13.5px',
+                fontSize: 'var(--text-caption)',
                 fontWeight: 800,
               }}
             >
@@ -221,21 +221,21 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
           gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
           gap: 12,
           padding: '14px 16px',
-          background: isOverdue ? '#FFF5F5' : '#F8FAFC',
+          background: isOverdue ? 'var(--alert-crimson-soft)' : 'var(--surface-subtle)',
           borderRadius: 12,
-          border: isOverdue ? '1px solid #FED7D7' : '1px solid #F1F5F9',
+          border: isOverdue ? '1px solid #FED7D7' : '1px solid var(--surface-subtle)',
         }}
       >
         {/* 1. Giá ca */}
         <div>
-          <div style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
             Tiền mặt khách trả (Trong app)
           </div>
           <div
             style={{
-              fontSize: '16.5px',
+              fontSize: 'var(--text-body-lg)',
               fontWeight: 800,
-              color: 'var(--navy, #0F172A)',
+              color: 'var(--navy, var(--ink-primary))',
               marginTop: 4,
               fontVariantNumeric: 'tabular-nums',
             }}
@@ -246,14 +246,14 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
 
         {/* 2. Hoa hồng 15% */}
         <div>
-          <div style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
             Hoa hồng 15% phải nộp
           </div>
           <div
             style={{
-              fontSize: '18px',
+              fontSize: 'var(--text-title)',
               fontWeight: 900,
-              color: isOverdue ? '#DC2626' : 'var(--brand-jade, #166B58)',
+              color: isOverdue ? 'var(--alert-crimson)' : 'var(--brand-jade, var(--brand-jade))',
               marginTop: 4,
               fontVariantNumeric: 'tabular-nums',
             }}
@@ -264,18 +264,18 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
 
         {/* 3. Thời hạn nộp (24h) */}
         <div>
-          <div style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+          <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
             {isPaid ? 'Thời gian thanh toán' : 'Hạn nộp (24h sau ca)'}
           </div>
           <div
             style={{
-              fontSize: '15px',
+              fontSize: 'var(--text-body)',
               fontWeight: 800,
               color: isPaid
-                ? '#15803D'
+                ? 'var(--success)'
                 : isOverdue || countdown.isUrgent
-                ? '#DC2626'
-                : '#78350F',
+                ? 'var(--alert-crimson)'
+                : 'var(--accent-ochre-dark)',
               marginTop: 4,
               display: 'flex',
               alignItems: 'center',
@@ -290,7 +290,7 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
                 {isOverdue ? (
                   <AlertCircle size={16} color="#DC2626" />
                 ) : (
-                  <Clock size={16} color={countdown.isUrgent ? '#DC2626' : '#D97706'} />
+                  <Clock size={16} color={countdown.isUrgent ? 'var(--alert-crimson)' : 'var(--accent-ochre)'} />
                 )}
                 <span>{countdown.text}</span>
               </>
@@ -310,13 +310,13 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
           paddingTop: 4,
         }}
       >
-        <div style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)' }}>
+        <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
           {isPaid ? (
-            <span style={{ color: '#16A34A', fontWeight: 600 }}>
+            <span style={{ color: 'var(--success)', fontWeight: 600 }}>
               ✓ Đã gạch nợ hoàn tất · Ca đã chuyển sang trạng thái quyết toán
             </span>
           ) : isOverdue ? (
-            <span style={{ color: '#B91C1C', fontWeight: 700 }}>
+            <span style={{ color: 'var(--alert-crimson)', fontWeight: 700 }}>
               ⚠️ Nộp ngay để gỡ khóa tài khoản và tiếp tục nhận ca mới
             </span>
           ) : (
@@ -332,14 +332,14 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
             disabled={isPaying}
             style={{
               padding: '10px 22px',
-              fontSize: '15px',
+              fontSize: 'var(--text-body)',
               fontWeight: 800,
               borderRadius: 10,
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,
-              background: isOverdue ? '#DC2626' : undefined,
-              borderColor: isOverdue ? '#DC2626' : undefined,
+              background: isOverdue ? 'var(--alert-crimson)' : undefined,
+              borderColor: isOverdue ? 'var(--alert-crimson)' : undefined,
             }}
           >
             <QrCode size={18} />

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatClock } from '../../lib/formatters';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -72,7 +73,7 @@ export const ShiftExecutionPage: React.FC = () => {
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '60px 0' }}>
-        <p style={{ fontSize: 18, color: 'var(--ink-secondary)' }}>Đang tải không gian thực thi ca trực...</p>
+        <p style={{ fontSize: 'var(--text-title)', color: 'var(--ink-secondary)' }}>Đang tải không gian thực thi ca trực...</p>
       </div>
     );
   }
@@ -114,10 +115,10 @@ export const ShiftExecutionPage: React.FC = () => {
             <CheckCircle2 size={36} />
           </div>
 
-          <h1 className="font-display" style={{ color: 'var(--ink-primary)', fontSize: 26, margin: '0 0 8px', fontWeight: 700 }}>
+          <h1 className="font-display" style={{ color: 'var(--ink-primary)', fontSize: 'var(--text-headline)', margin: '0 0 8px', fontWeight: 700 }}>
             Ca làm việc đã hoàn tất
           </h1>
-          <p style={{ color: 'var(--ink-secondary)', fontSize: 16, margin: '0 0 24px' }}>
+          <p style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-body-lg)', margin: '0 0 24px' }}>
             Đơn {shift.bookingCode} — Người bệnh: {shift.patientName}
           </p>
 
@@ -131,10 +132,10 @@ export const ShiftExecutionPage: React.FC = () => {
               marginBottom: 24,
             }}
           >
-            <h4 style={{ margin: '0 0 12px', fontSize: 15.5, color: 'var(--ink-primary)' }}>
+            <h4 style={{ margin: '0 0 12px', fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
               Các mốc thời gian hệ thống đã kích hoạt:
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 15 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 'var(--text-body)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Clock size={16} color="var(--brand-jade)" />
                 <span>
@@ -223,8 +224,8 @@ export const ShiftExecutionPage: React.FC = () => {
         <div className="ledger-panel" style={{ padding: '32px', textAlign: 'center' }}>
           <AlertTriangle size={48} color="var(--alert-crimson)" style={{ margin: '0 auto 14px' }} />
           <h2 className="font-display" style={{ color: 'var(--ink-primary)', margin: '0 0 8px' }}>Ca trực đã dừng an toàn</h2>
-          <p className="prose-limit" style={{ color: 'var(--ink-secondary)', fontSize: 15.5, margin: '0 auto' }}>
-            Ca trực {shift.bookingCode} đã được ghi nhận dừng theo quy trình bảo vệ an toàn lâm sàng. Điều dưỡng không bị phạt ký quỹ và không bị trừ điểm tin cậy.
+          <p className="prose-limit" style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-body)', margin: '0 auto' }}>
+            Ca trực {shift.bookingCode} đã được ghi nhận dừng theo quy trình bảo vệ an toàn lâm sàng. Điều dưỡng không bị phạt ký quỹ và không bị trừ điểm uy tín.
           </p>
           <Link to="/jobs" className="btn btn-primary" style={{ marginTop: 18 }}>
             Về Bảng việc làm
@@ -241,14 +242,14 @@ export const ShiftExecutionPage: React.FC = () => {
         <Link
           to="/shifts"
           className="btn btn-secondary btn-sm"
-          style={{ fontSize: 14 }}
+          style={{ fontSize: 'var(--text-body)' }}
         >
           <ArrowLeft size={16} aria-hidden="true" /> Về danh sách ca của tôi
         </Link>
         <Link
           to={`/shifts/${shift.bookingId}`}
           className="btn btn-secondary btn-sm"
-          style={{ fontSize: 14 }}
+          style={{ fontSize: 'var(--text-body)' }}
         >
           Xem hồ sơ chi tiết
         </Link>
@@ -267,7 +268,7 @@ export const ShiftExecutionPage: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            fontSize: 15.5,
+            fontSize: 'var(--text-body)',
             fontWeight: 600,
           }}
         >
@@ -282,13 +283,13 @@ export const ShiftExecutionPage: React.FC = () => {
           <h1>{shift.serviceName}</h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
             <span className="status-pill status-pill--jade">
-              Đang thực hiện ({shift.startTime} – {shift.endTime})
+              Đang thực hiện ({formatClock(shift.startTime)} – {formatClock(shift.endTime)})
             </span>
-            <span style={{ color: 'var(--ink-secondary)', fontSize: 15 }}>
+            <span style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-body)' }}>
               Đơn {shift.bookingCode}
             </span>
             {shift.checkedInAt && (
-              <span style={{ color: 'var(--ink-muted)', fontSize: 14 }}>
+              <span style={{ color: 'var(--ink-muted)', fontSize: 'var(--text-body)' }}>
                 Điểm danh lúc {new Date(shift.checkedInAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
               </span>
             )}
@@ -299,7 +300,7 @@ export const ShiftExecutionPage: React.FC = () => {
           <button
             className="btn btn-primary btn-lg"
             type="button"
-            style={{ fontSize: 16, height: 50, fontWeight: 700 }}
+            style={{ fontSize: 'var(--text-body-lg)', height: 50, fontWeight: 700 }}
             onClick={() => setShowCheckOutModal(true)}
           >
             Nộp báo cáo và kết thúc ca
@@ -342,17 +343,17 @@ export const ShiftExecutionPage: React.FC = () => {
               className="ledger-panel"
               style={{
                 background: 'var(--accent-ochre-soft)',
-                borderColor: '#FCD34D',
+                borderColor: 'var(--accent-ochre-border)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <Clock size={22} color="var(--accent-ochre)" />
                   <div>
-                    <h4 style={{ margin: 0, fontSize: 16.5, color: 'var(--ink-primary)', fontWeight: 700 }}>
+                    <h4 style={{ margin: 0, fontSize: 'var(--text-body-lg)', color: 'var(--ink-primary)', fontWeight: 700 }}>
                       Đánh giá thể trạng 30 phút đầu ca
                     </h4>
-                    <p style={{ margin: '2px 0 0', fontSize: 14, color: 'var(--ink-secondary)' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
                       Kiểm tra khả năng vận động, tri giác và đối soát thực tế
                     </p>
                   </div>
@@ -374,7 +375,7 @@ export const ShiftExecutionPage: React.FC = () => {
                 background: 'var(--brand-jade-soft)',
                 color: 'var(--brand-jade)',
                 border: '1px solid #A7D7C5',
-                fontSize: 14.5,
+                fontSize: 'var(--text-body)',
                 fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
@@ -399,18 +400,18 @@ export const ShiftExecutionPage: React.FC = () => {
 
             {/* On-Site Invalid Prescription Gate (Tier 2 Invasive only) */}
             {shift.isInvasive && (
-              <div className="card" style={{ padding: '18px 20px', border: '1px solid #FECACA' }}>
-                <h4 style={{ margin: '0 0 6px 0', fontSize: 15, color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div className="card" style={{ padding: '18px 20px', border: '1px solid var(--alert-crimson-border)' }}>
+                <h4 style={{ margin: '0 0 6px 0', fontSize: 'var(--text-body)', color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 6 }}>
                   <AlertTriangle size={18} />
                   Đối chiếu y lệnh gốc tại chỗ (Bắt buộc)
                 </h4>
-                <p style={{ fontSize: 13.5, color: 'var(--slate)', margin: '0 0 12px 0' }}>
+                <p style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', margin: '0 0 12px 0' }}>
                   Nếu đơn thuốc bị tẩy xóa, thuốc không trùng khớp hoặc người nhà không có bản gốc:
                 </p>
                 <button
                   type="button"
                   className="btn btn-secondary btn-block btn-sm"
-                  style={{ height: 42, color: 'var(--red)', borderColor: '#FCA5A5' }}
+                  style={{ height: 42, color: 'var(--red)', borderColor: 'var(--alert-crimson-border)' }}
                   onClick={() => setShowRejectPrescriptionModal(true)}
                 >
                   Từ chối ca do y lệnh sai (Không phạt)
@@ -433,10 +434,10 @@ export const ShiftExecutionPage: React.FC = () => {
 
             {/* Patient & Location Summary Card */}
             <div className="card" style={{ padding: '18px 20px' }}>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: 16, color: 'var(--navy)' }}>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: 'var(--text-body-lg)', color: 'var(--navy)' }}>
                 Thông tin người bệnh
               </h4>
-              <div style={{ fontSize: 14.5, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ fontSize: 'var(--text-body)', display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div>
                   Họ tên: <strong style={{ color: 'var(--navy)' }}>{shift.patientName} ({shift.patientAge} tuổi)</strong>
                 </div>
@@ -444,7 +445,7 @@ export const ShiftExecutionPage: React.FC = () => {
                   Địa chỉ: <span>{shift.patientAddress}</span>
                 </div>
                 {shift.checkInDistanceMeters !== undefined && (
-                  <div style={{ color: 'var(--teal)', fontSize: 13 }}>
+                  <div style={{ color: 'var(--teal)', fontSize: 'var(--text-caption)' }}>
                     ✓ Đã xác thực GPS: cách {shift.checkInDistanceMeters}m khi điểm danh
                   </div>
                 )}
@@ -456,7 +457,7 @@ export const ShiftExecutionPage: React.FC = () => {
               <h4
                 style={{
                   margin: '0 0 8px 0',
-                  fontSize: 16,
+                  fontSize: 'var(--text-body-lg)',
                   color: 'var(--navy)',
                   display: 'flex',
                   alignItems: 'center',
@@ -466,7 +467,7 @@ export const ShiftExecutionPage: React.FC = () => {
                 <ShieldCheck size={18} color="var(--brand-jade)" aria-hidden="true" />
                 <span>Liên lạc &amp; an toàn</span>
               </h4>
-              <p style={{ fontSize: 13.5, color: 'var(--slate)', margin: '0 0 12px 0', lineHeight: 1.4 }}>
+              <p style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', margin: '0 0 12px 0', lineHeight: 1.4 }}>
                 Kênh nhắn tin và gọi thoại ẩn danh với người nhà trong suốt ca trực (FR-CHAT-01).
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
@@ -483,13 +484,10 @@ export const ShiftExecutionPage: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  title="Gọi thoại ẩn danh tới người nhà"
-                  onClick={() => {
-                    alert(
-                      'Tính năng gọi thoại ẩn danh CareNest (FR-CHAT-01) bảo mật số điện thoại thực tế. Đang kết nối tổng đài VoIP...'
-                    );
-                  }}
-                  aria-label="Gọi thoại ẩn danh tới người nhà"
+                  title="Cuộc gọi trong ứng dụng sẽ có ở bản cập nhật sau — hiện hãy nhắn tin"
+                  disabled
+                  aria-disabled="true"
+                  aria-label="Gọi thoại tới người nhà (sắp có)"
                 >
                   <Phone size={16} aria-hidden="true" />
                 </button>

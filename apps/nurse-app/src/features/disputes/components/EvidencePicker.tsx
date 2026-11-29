@@ -252,12 +252,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   label: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   hint: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
   },
   actionsRow: {
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   pickBtnText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -315,13 +315,13 @@ const styles = StyleSheet.create({
   },
   videoTile: {
     flex: 1,
-    backgroundColor: '#1E293B',
+    backgroundColor: tokens.colors.inkPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
   },
   videoLabel: {
-    fontSize: 9,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
     color: '#FFFFFF',
   },

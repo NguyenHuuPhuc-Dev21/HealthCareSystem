@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { showToast } from '../../../components/Toast';
 import { getVitalSignsWarnings } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
 
@@ -66,7 +67,7 @@ export const VitalsTab: React.FC<VitalsTabProps> = ({ vitalsList, onAddVitals })
           `${warnings.join(' · ')}. Hãy theo dõi sát người bệnh hoặc bấm nút SOS 115 nếu diễn biến xấu.`
         );
       } else {
-        Alert.alert('Đã lưu sinh tồn', 'Chỉ số sinh tồn đã được đồng bộ lên hệ thống cho gia đình người bệnh.');
+        showToast('Đã lưu chỉ số sinh tồn');
       }
     } finally {
       setSaving(false);
@@ -184,13 +185,13 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   cardTitle: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   cardSub: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 14,
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   inputLabel: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
     marginBottom: 4,
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
     borderRadius: 10,
     paddingHorizontal: 12,
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     backgroundColor: tokens.colors.canvas,
@@ -231,11 +232,11 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
   },
   emptyText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     marginTop: 6,
   },
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   logTime: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -261,17 +262,17 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   statusText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
   },
   logMetrics: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
   },
   warningNote: {
     marginTop: 4,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
   },

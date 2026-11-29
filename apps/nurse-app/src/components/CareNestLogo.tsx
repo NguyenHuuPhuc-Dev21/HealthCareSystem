@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   tagline: {
-    fontSize: 10.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     letterSpacing: 1.6,
     color: tokens.colors.inkSecondary,
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   roleBadgeText: {
-    fontSize: 11,
+    fontSize: tokens.type.micro,
     fontWeight: '800',
     letterSpacing: 0.8,
     color: tokens.colors.brandJadeDark,

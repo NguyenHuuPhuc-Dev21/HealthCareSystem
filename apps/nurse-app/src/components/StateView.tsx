@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   errorCard: {
-    borderColor: '#FCA5A5',
+    borderColor: tokens.colors.alertCrimsonBorder,
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   loadingWrap: {
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     textAlign: 'center',
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.alertCrimson,
   },
   message: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
     textAlign: 'center',

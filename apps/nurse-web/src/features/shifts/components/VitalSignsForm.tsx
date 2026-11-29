@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { formatClock } from '../../../lib/formatters';
 import { HeartPulse, Plus, AlertTriangle, Clock } from 'lucide-react';
 import { getVitalSignsWarnings, VITAL_ALERT_THRESHOLDS } from '@healthcare-system/shared';
 import { VitalSignRecord } from '../shift.types';
@@ -75,7 +76,7 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
   return (
     <div className="card" style={{ padding: '20px 22px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <h3 style={{ margin: 0, fontSize: 18, color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h3 style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <HeartPulse size={20} color="var(--red)" />
           Nhật ký chỉ số sinh tồn (Vital Signs)
         </h3>
@@ -87,7 +88,7 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
               setErrorMsg(null);
               setShowAddForm(true);
             }}
-            style={{ fontSize: 14 }}
+            style={{ fontSize: 'var(--text-body)' }}
           >
             <Plus size={16} style={{ marginRight: 4 }} /> Đo mới
           </button>
@@ -95,13 +96,13 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
       </div>
 
       {feedback && (
-        <div role="status" style={{ padding: '8px 12px', background: '#DEF7EC', color: '#03543F', borderRadius: 8, fontSize: 14, marginBottom: 12 }}>
+        <div role="status" style={{ padding: '8px 12px', background: '#DEF7EC', color: '#03543F', borderRadius: 8, fontSize: 'var(--text-body)', marginBottom: 12 }}>
           {feedback}
         </div>
       )}
 
       {errorMsg && (
-        <div role="alert" className="alert-error" style={{ marginTop: 0, marginBottom: 12, fontSize: 14 }}>
+        <div role="alert" className="alert-error" style={{ marginTop: 0, marginBottom: 12, fontSize: 'var(--text-body)' }}>
           {errorMsg}
         </div>
       )}
@@ -113,7 +114,7 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
             padding: 16,
             borderRadius: 12,
             background: 'var(--brand-jade-soft)',
-            border: '1px solid #A7F3D0',
+            border: '1px solid var(--success-border)',
             marginBottom: 16,
           }}
         >
@@ -201,7 +202,7 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
           </div>
 
           {currentWarnings.length > 0 && (
-            <div style={{ padding: '10px 14px', background: '#FEF3C7', color: '#92400E', borderRadius: 10, fontSize: 13.5, marginBottom: 14 }}>
+            <div style={{ padding: '10px 14px', background: 'var(--accent-ochre-soft)', color: 'var(--accent-ochre-dark)', borderRadius: 10, fontSize: 'var(--text-caption)', marginBottom: 14 }}>
               <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <AlertTriangle size={15} /> Cảnh báo chỉ số sinh lý:
               </div>
@@ -220,7 +221,7 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
             id={`${baseId}-notes`}
             type="text"
             className="input"
-            style={{ marginBottom: 14, fontSize: 15 }}
+            style={{ marginBottom: 14, fontSize: 'var(--text-body)' }}
             placeholder="Ghi chú lâm sàng kèm theo (ví dụ: đo sau khi uống thuốc 15 phút)..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -247,7 +248,7 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
 
       {/* Vitals History List */}
       {vitalsList.length === 0 ? (
-        <p style={{ color: 'var(--slate)', fontSize: 14, margin: 0, fontStyle: 'italic' }}>
+        <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', margin: 0, fontStyle: 'italic' }}>
           Chưa ghi nhận chỉ số sinh tồn nào trong ca. Hãy bấm "Đo mới" để ghi nhận.
         </p>
       ) : (
@@ -268,17 +269,17 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
                 style={{
                   padding: '10px 14px',
                   borderRadius: 10,
-                  backgroundColor: hasWarning ? '#FEF2F2' : '#F8FAFC',
-                  border: `1px solid ${hasWarning ? '#FECACA' : 'var(--line)'}`,
+                  backgroundColor: hasWarning ? 'var(--alert-crimson-soft)' : 'var(--surface-subtle)',
+                  border: `1px solid ${hasWarning ? 'var(--alert-crimson-border)' : 'var(--line)'}`,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <Clock size={14} color="var(--slate)" /> {item.timestamp}
-                    {index === 0 && <span className="chip teal" style={{ fontSize: 11, padding: '1px 6px' }}>Mới nhất</span>}
+                  <span style={{ fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <Clock size={14} color="var(--slate)" /> {formatClock(item.timestamp)}
+                    {index === 0 && <span className="chip teal" style={{ fontSize: 'var(--text-caption)', padding: '1px 6px' }}>Mới nhất</span>}
                   </span>
                   {hasWarning && (
-                    <span className="chip red" style={{ fontSize: 11, padding: '1px 8px' }}>
+                    <span className="chip red" style={{ fontSize: 'var(--text-caption)', padding: '1px 8px' }}>
                       Cần lưu ý
                     </span>
                   )}
@@ -292,7 +293,7 @@ export const VitalSignsForm: React.FC<VitalSignsFormProps> = ({
                 </div>
 
                 {item.notes && (
-                  <p style={{ fontSize: 12.5, color: 'var(--slate)', margin: '4px 0 0 0', fontStyle: 'italic' }}>
+                  <p style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', margin: '4px 0 0 0', fontStyle: 'italic' }}>
                     "{item.notes}"
                   </p>
                 )}
