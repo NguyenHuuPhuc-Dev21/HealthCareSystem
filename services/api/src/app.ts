@@ -32,6 +32,8 @@ import { createPrescriptionRejectionRouter } from './modules/prescription-reject
 import { createShiftExtendRouter } from './modules/shift-extend/shift-extend.routes';
 import { createCancellationPolicyRouter } from './modules/cancellation-policy/cancellation-policy.routes';
 import { getCancellationPolicyService } from './modules/cancellation-policy/cancellation-policy.service';
+import { createNurseCancelRouter } from './modules/cancellation-policy/cancellation-policy.nurse.routes';
+import { getNurseCancelService } from './modules/cancellation-policy/cancellation-policy.nurse';
 import { getShiftExtendService } from './modules/shift-extend/shift-extend.service';
 import { createReviewsRouter } from './modules/reviews-trustscore/reviews-trustscore.routes';
 import { getReviewsService } from './modules/reviews-trustscore/reviews-trustscore.service';
@@ -55,6 +57,10 @@ import { createOpsMonitoringRouter } from './modules/ops-monitoring/ops-monitori
 import { getOpsMonitoringService } from './modules/ops-monitoring/ops-monitoring.service';
 import { createSosRouter } from './modules/sos/sos.routes';
 import { getSosService } from './modules/sos/sos.service';
+import { createAdminCatalogRouter } from './modules/admin-catalog/admin-catalog.routes';
+import { getAdminCatalogService } from './modules/admin-catalog/admin-catalog.service';
+import { createAdminConfigsRouter } from './modules/admin-configs/admin-configs.routes';
+import { getAdminConfigsService } from './modules/admin-configs/admin-configs.service';
 import { getPrescriptionRejectionService } from './modules/prescription-rejection/prescription-rejection.service';
 import { getPrescriptionGateService } from './modules/prescription-gate/prescription-gate.service';
 import { createPrivacyConsentRouter } from './modules/privacy-consent/privacy-consent.routes';
@@ -106,6 +112,7 @@ function buildApiRouter(): Router {
   api.use(createChatRouter(getChatService())); // BE-2 · Phase 6 · chat (masked in-app chat & call logs, FR-CHAT-01)
   api.use(createAdminUsersRouter(getAdminUsersService())); // BE-2 · Phase 7 · admin-users (search, lock / unlock accounts, FR-ADMIN-01)
   api.use(createCancellationPolicyRouter(getCancellationPolicyService())); // BE-1 · Phase 5 · cancellation-policy
+  api.use(createNurseCancelRouter(getNurseCancelService())); // BE-1 · cancellation-policy, nurse side (SRS §5.2 rows 6–7)
   api.use(createReviewsRouter(getReviewsService())); // BE-1 · Phase 6 · reviews-trustscore
   api.use(createWalletsLedgerRouter(getWalletsLedgerService())); // BE-3 · Phase 5 · wallets-ledger (balances, history, earnings, upcoming settlements)
   api.use(createDepositsRouter(getDepositsService())); // BE-3 · Phase 5 · deposits (ADR-0004: top-up, penalties, appeal, closure refund, bank account)
@@ -117,6 +124,8 @@ function buildApiRouter(): Router {
   api.use(createAdminFinanceRouter(getAdminFinanceService())); // BE-3 · Phase 7 · admin-finance (CT-15 reconciliation, ledger export, finance queues)
   api.use(createOpsMonitoringRouter(getOpsMonitoringService())); // BE-3 · Phase 8 · ops-monitoring (health checks + alerts)
   api.use(createSosRouter(getSosService())); // BE-3 · Phase 4 · sos (FR-SHIFT-05 emergency alerts, incident report)
+  api.use(createAdminCatalogRouter(getAdminCatalogService())); // BE-1 · Phase 7 · admin-catalog
+  api.use(createAdminConfigsRouter(getAdminConfigsService())); // BE-1 · Phase 7 · admin-configs
 
   return api;
 }

@@ -52,8 +52,8 @@ describe('createOtpDelivery', () => {
     expect(d.sender).toBe(d.mockInbox);
   });
 
-  it('zns channel fails closed until it is implemented (never falls back to mock)', () => {
-    expect(() => createOtpDelivery({ OTP_CHANNEL: 'zns' }, new MemoryKeyValueStore())).toThrow(/not implemented yet/);
+  it('zns channel without its ZALO_* settings fails closed (never falls back to mock)', () => {
+    expect(() => createOtpDelivery({ OTP_CHANNEL: 'zns' }, new MemoryKeyValueStore())).toThrow(/needs ZALO_APP_ID/);
   });
 });
 
@@ -101,6 +101,8 @@ describe('GET /auth/dev/otp-inbox', () => {
     OTP_RESEND_COOLDOWN_SECONDS: 60,
     OTP_MAX_SENDS_PER_PHONE_PER_HOUR: 5,
     OTP_MAX_SENDS_PER_IP_PER_HOUR: 20,
+    OTP_MAX_FAILED_VERIFY_PER_PHONE_PER_HOUR: 10,
+    OTP_LOCKOUT_MINUTES: 60,
     ACCESS_TOKEN_TTL_MINUTES: 15,
     REFRESH_TOKEN_TTL_DAYS: 30,
     ADMIN_SESSION_IDLE_MINUTES: 30,
