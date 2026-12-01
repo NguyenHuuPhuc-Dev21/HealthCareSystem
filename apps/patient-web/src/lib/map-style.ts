@@ -15,4 +15,6 @@ export const MAP_COLORS = {
   stale: '#94A3B8',
   /** Nơi chăm sóc / nhà bệnh nhân. */
   care: '#DC2626',
+  /** Đường đi từ điều dưỡng tới nơi chăm sóc (OSRM). */
+  route: '#2563EB',
 } as const;

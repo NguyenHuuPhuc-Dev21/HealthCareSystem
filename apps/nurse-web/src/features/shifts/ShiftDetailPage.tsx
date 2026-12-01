@@ -33,6 +33,7 @@ import { USE_MOCK_AUTH } from '../../lib/mock-flags';
 import { Modal, ModalCloseButton } from '../../components';
 import { LiveMap } from '../../components/LiveMap';
 import { subscribeLiveLocation, type NursePosition } from '../../lib/location';
+import { formatRoute, useRoute } from '../../lib/route';
 import { ChatPanel } from '../chat/ChatPanel';
 import { useConversation } from '../chat/useConversation';
 import {
@@ -137,6 +138,12 @@ export const ShiftDetailPage: React.FC = () => {
   // Vị trí của chính điều dưỡng (GPS trình duyệt, cập nhật liên tục) để vẽ trên bản đồ cùng nhà bệnh nhân.
   const [myPosition, setMyPosition] = useState<NursePosition | null>(null);
   useEffect(() => subscribeLiveLocation(setMyPosition), []);
+  // Đường đi thật (OSRM) từ vị trí hiện tại tới nhà bệnh nhân — vẽ trên bản đồ + số km, thời gian dự kiến.
+  const patientPoint =
+    shiftExecState?.patientLatitude && shiftExecState?.patientLongitude
+      ? { lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude }
+      : null;
+  const routeToPatient = useRoute(myPosition, patientPoint);
   const cancelModalTitleId = useId();
   const cancelBaseId = useId();
 
@@ -682,10 +689,16 @@ export const ShiftDetailPage: React.FC = () => {
                   <LiveMap
                     care={{ lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude, label: `Nhà ${job.patientName}` }}
                     nurse={myPosition ? { lat: myPosition.lat, lng: myPosition.lng, label: 'Bạn' } : null}
+                    route={routeToPatient?.coords ?? null}
                     height={220}
                     ariaLabel={`Bản đồ vị trí của bạn và nhà ${job.patientName}`}
                   />
-                  {((job.distanceKm > 0 ? job.distanceKm : liveDistanceKm) ?? 0) > 0 && (
+                  {routeToPatient ? (
+                    <span className="gps-chip" style={{ position: 'absolute', top: 10, left: 10 }}>
+                      <span className="gps-dot" />
+                      Đường đi {formatRoute(routeToPatient)}
+                    </span>
+                  ) : ((job.distanceKm > 0 ? job.distanceKm : liveDistanceKm) ?? 0) > 0 && (
                     <span className="gps-chip" style={{ position: 'absolute', top: 10, left: 10 }}>
                       <span className="gps-dot" />
                       Cách bạn {job.distanceKm > 0 ? job.distanceKm : liveDistanceKm} km
