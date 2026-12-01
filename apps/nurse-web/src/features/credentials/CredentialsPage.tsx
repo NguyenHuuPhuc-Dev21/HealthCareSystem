@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthContext';
 import { USE_MOCK_AUTH, USE_MOCK_CREDENTIALS } from '../../lib/mock-flags';
 import { getMyCredentials, mockAdminApproveGphn, uploadRenewedGphn } from './credentials.api';
 import { getTrustScore } from '../trust-score/trust-score.api';
+import { GPHN_AUTHORITY_OPTIONS, GPHN_SCOPE_OPTIONS, gphnDateErrors, localTodayIso, nextDayIso } from '../../lib/gphn-fields';
 
 const DOC_LABEL: Record<string, string> = {
   [DocType.CCCD]: 'Căn cước công dân',
@@ -45,7 +46,8 @@ export const CredentialsPage: React.FC = () => {
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localTodayIso();
+  const dateErr = gphnDateErrors(issued, expiry, today);
   const gphnExpired = !!profile?.gphn_expiry_date && profile.gphn_expiry_date < today;
   const [showRenewForm, setShowRenewForm] = useState(gphnExpired);
 
@@ -101,6 +103,10 @@ export const CredentialsPage: React.FC = () => {
     }
     if (!issued) {
       setError('Vui lòng nhập ngày cấp');
+      return;
+    }
+    if (issued > today) {
+      setError('Ngày cấp không thể ở tương lai');
       return;
     }
     if (!authority.trim()) {
@@ -383,10 +389,17 @@ export const CredentialsPage: React.FC = () => {
                     <input
                       id="gphn-authority"
                       type="text"
-                      placeholder="Sở Y tế TP. Đà Nẵng"
+                      list="gphn-authority-options"
+                      autoComplete="off"
+                      placeholder="Gõ hoặc chọn, vd. Sở Y tế TP. Đà Nẵng"
                       value={authority}
                       onChange={(e) => setAuthority(e.target.value)}
                     />
+                    <datalist id="gphn-authority-options">
+                      {GPHN_AUTHORITY_OPTIONS.map((o) => (
+                        <option key={o} value={o} />
+                      ))}
+                    </datalist>
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
@@ -395,18 +408,24 @@ export const CredentialsPage: React.FC = () => {
                     <input
                       id="gphn-issued"
                       type="date"
+                      max={today}
                       value={issued}
                       onChange={(e) => setIssued(e.target.value)}
+                      aria-invalid={!!dateErr.issued}
                     />
+                    {dateErr.issued && <div className="hint" style={{ color: 'var(--red)' }}>{dateErr.issued}</div>}
                   </div>
                   <div className="field">
                     <label htmlFor="gphn-expiry">Ngày hết hạn mới</label>
                     <input
                       id="gphn-expiry"
                       type="date"
+                      min={nextDayIso(issued && issued > today ? issued : today)}
                       value={expiry}
                       onChange={(e) => setExpiry(e.target.value)}
+                      aria-invalid={!!dateErr.expiry}
                     />
+                    {dateErr.expiry && <div className="hint" style={{ color: 'var(--red)' }}>{dateErr.expiry}</div>}
                   </div>
                 </div>
                 <div className="field">
@@ -414,10 +433,17 @@ export const CredentialsPage: React.FC = () => {
                   <input
                     id="gphn-scope"
                     type="text"
-                    placeholder="Điều dưỡng đa khoa"
+                    list="gphn-scope-options"
+                    autoComplete="off"
+                    placeholder="Gõ hoặc chọn, vd. Điều dưỡng đa khoa"
                     value={scope}
                     onChange={(e) => setScope(e.target.value)}
                   />
+                  <datalist id="gphn-scope-options">
+                    {GPHN_SCOPE_OPTIONS.map((o) => (
+                      <option key={o} value={o} />
+                    ))}
+                  </datalist>
                 </div>
                 {error && <div className="alert-error" role="alert">{error}</div>}
                 <div style={{ display: 'flex', gap: 10 }}>

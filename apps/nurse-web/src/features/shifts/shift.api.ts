@@ -270,6 +270,28 @@ export async function rejectInvalidPrescription(
   };
 }
 
+/**
+ * POST /bookings/:id/condition-mismatch/refuse — dừng ca không bị phạt sau khi đã báo tình trạng thực tế khác khai báo
+ * (gia đình từ chối phụ phí / quá hạn). Gia đình được hoàn 100%, điều dưỡng nhận hỗ trợ đi lại.
+ */
+export async function refuseAfterMismatch(
+  bookingId: string,
+  reason?: string
+): Promise<{ success: boolean; message: string; data?: ShiftExecutionState }> {
+  if (USE_MOCK_SHIFTS) {
+    return { success: true, message: 'Đã dừng ca (mock).' };
+  }
+  const res = await apiClient<ShiftExecutionState>(`/bookings/${bookingId}/condition-mismatch/refuse`, {
+    method: 'POST',
+    body: JSON.stringify(reason && reason.trim().length >= 5 ? { reason: reason.trim() } : {}),
+  });
+  return {
+    success: res.success,
+    message: res.success ? 'Đã dừng ca, không bị phạt.' : (res.error?.message || 'Dừng ca thất bại'),
+    data: res.data,
+  };
+}
+
 export async function triggerSosAlert(
   payload: SosAlertRequest
 ): Promise<{ success: boolean; message: string; emergencyId: string }> {

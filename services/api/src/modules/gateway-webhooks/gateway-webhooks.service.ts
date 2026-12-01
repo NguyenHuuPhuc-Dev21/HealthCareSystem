@@ -41,6 +41,9 @@ import { confirmConditionSurchargePayment } from '../shift-logs/shift-logs.servi
 import { confirmExtensionPayment } from '../shift-extend/shift-extend.service';
 import { holdEscrow, ledgerEntryExists, ledgerKeys, refundEscrow } from './gateway-webhooks.ledger';
 import { decideWebhookAction, signData, verifySignature, vietQrImageUrl } from './gateway-webhooks.policy';
+import { notifyUser, sendNotices } from '../notifications/notifications.service';
+import type { Notify } from '../notifications/notifications.types';
+import { buildPaymentReceipt } from './gateway-webhooks.receipts';
 import * as repo from './gateway-webhooks.repo';
 import { escrowWebhookSchema, type WebhookData } from './gateway-webhooks.schema';
 import type { ExtensionPaymentResult, PaymentLinkDto, ReceivingAccount, WebhookOutcome, WebhookResult } from './gateway-webhooks.types';
@@ -68,6 +71,8 @@ export interface GatewayWebhooksDeps {
   startRadar: (bookingId: string) => Promise<void>;
   /** Shift-extension payments (`<code>-GH<n>`); defaults to defaultExtensionPayment. */
   confirmExtensionPayment?: (db: Queryable, p: ExtensionPayment, nowMs: number) => Promise<ExtensionPaymentResult>;
+  /** Biên lai cho người chuyển khoản, gửi sau COMMIT (absent in tests that do not care). */
+  notify?: Notify;
   now?: () => number;
 }
 
@@ -168,7 +173,19 @@ export class GatewayWebhooksService {
     });
 
     if (result.startRadar && result.bookingId) await this.deps.startRadar(result.bookingId);
+    await this.sendReceipt({ orderCode: data.orderCode, amount: data.amount, reference: data.reference, outcome: result.outcome, bookingId: result.bookingId }, nowMs);
     return { received: true, outcome: result.outcome, bookingId: result.bookingId };
+  }
+
+  /** Biên lai sau COMMIT — lỗi gửi thông báo không bao giờ làm hỏng câu trả lời 200 cho cổng thanh toán. */
+  private async sendReceipt(p: Parameters<typeof buildPaymentReceipt>[1], nowMs: number): Promise<void> {
+    if (!this.deps.notify) return;
+    try {
+      const receipt = await buildPaymentReceipt(this.deps.read, p, nowMs);
+      if (receipt) await sendNotices(this.deps.notify, [receipt]);
+    } catch {
+      // ignore: the payment is booked; the wallet history still shows it
+    }
   }
 
   /** GET /bookings/:id/payment-link — only for the owner's bank-transfer booking still waiting for payment. */
@@ -241,6 +258,7 @@ export function getGatewayWebhooksService(): GatewayWebhooksService {
       secret: () => process.env.PAYMENT_GATEWAY_WEBHOOK_SECRET ?? '',
       receivingAccount: () => receivingAccountFromEnv(),
       startRadar: (bookingId) => getMatchingRadarService().startRadar(bookingId),
+      notify: notifyUser,
     });
   }
   return singleton;

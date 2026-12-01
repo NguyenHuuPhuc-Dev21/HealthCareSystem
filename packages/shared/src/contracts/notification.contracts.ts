@@ -19,6 +19,7 @@ export type NurseNotificationType =
   | 'DEPOSIT_PENALTY'
   | 'PENALTY_REVERSED'
   | 'DEPOSIT_REFUND_STATUS' // ADR-0004: mọi khoản giữ lại, trừ, hoàn lại, đổi trạng thái hoàn ký quỹ đều có thông báo
+  | 'PAYMENT_RECEIPT' // biên lai: nạp ký quỹ / nộp hoa hồng đã nhận (BE-3 gateway-webhooks)
   | 'URGENT_BONUS_PAID' // SRS §5.2 row 7: thưởng ca gấp cho người nhận thay ca bị hủy sát giờ (BE-3 settlements)
   | 'CREDENTIAL_REVIEWED'
   | 'GPHN_EXPIRING'

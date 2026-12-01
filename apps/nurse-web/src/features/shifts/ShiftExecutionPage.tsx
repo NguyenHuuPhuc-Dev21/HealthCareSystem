@@ -14,6 +14,7 @@ import {
   Star,
 } from 'lucide-react';
 import { ShiftExecutionState } from './shift.types';
+import { SurchargeStatusPanel } from './components/SurchargeStatusPanel';
 import { getShiftExecutionState } from './shift.api';
 import { VitalSignsForm } from './components/VitalSignsForm';
 import { CareActivitiesChecklist } from './components/CareActivitiesChecklist';
@@ -64,6 +65,18 @@ export const ShiftExecutionPage: React.FC = () => {
     }
     fetchState();
   }, [id]);
+
+  // Ca đang chạy: hỏi lại trạng thái mỗi 30 giây để thấy yêu cầu gia hạn mới và câu trả lời phụ phí của gia đình
+  const running = shift?.executionStatus === ExecutionStatus.IN_PROGRESS;
+  useEffect(() => {
+    if (!id || !running) return;
+    const timer = window.setInterval(() => {
+      void getShiftExecutionState(id).then((r) => {
+        if (r.success && r.data) setShift(r.data);
+      });
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [id, running]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -388,6 +401,18 @@ export const ShiftExecutionPage: React.FC = () => {
               </span>
             </div>
           )}
+
+            {shift.conditionSurcharge && (
+              <SurchargeStatusPanel
+                bookingId={shift.bookingId}
+                surcharge={shift.conditionSurcharge}
+                onRefresh={() => getShiftExecutionState(shift.bookingId).then((r) => r.data && setShift(r.data))}
+                onStopped={(updated) => {
+                  setShift(updated ?? { ...shift, executionStatus: ExecutionStatus.CANCELLED });
+                  showToast('Đã dừng ca — bạn không bị phạt.');
+                }}
+              />
+            )}
 
             {/* Vital Signs Form & History */}
             <VitalSignsForm
