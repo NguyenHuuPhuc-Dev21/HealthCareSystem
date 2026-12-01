@@ -30,45 +30,45 @@ export const env = {
     );
   },
   get useMockShifts(): boolean {
-    return nativeConfig.USE_MOCK_SHIFTS !== 'false' && process.env.USE_MOCK_SHIFTS !== 'false';
+    return nativeConfig.USE_MOCK_SHIFTS === 'true' || process.env.USE_MOCK_SHIFTS === 'true';
   },
   get useMockAvailability(): boolean {
-    return nativeConfig.USE_MOCK_AVAILABILITY !== 'false' && process.env.USE_MOCK_AVAILABILITY !== 'false';
+    return nativeConfig.USE_MOCK_AVAILABILITY === 'true' || process.env.USE_MOCK_AVAILABILITY === 'true';
   },
   get useMockJobBoard(): boolean {
-    return nativeConfig.USE_MOCK_JOB_BOARD !== 'false' && process.env.USE_MOCK_JOB_BOARD !== 'false';
+    return nativeConfig.USE_MOCK_JOB_BOARD === 'true' || process.env.USE_MOCK_JOB_BOARD === 'true';
   },
   get useMockWallet(): boolean {
-    return nativeConfig.USE_MOCK_WALLET !== 'false' && process.env.USE_MOCK_WALLET !== 'false';
+    return nativeConfig.USE_MOCK_WALLET === 'true' || process.env.USE_MOCK_WALLET === 'true';
   },
   get useMockTrustScore(): boolean {
     return (
-      nativeConfig.USE_MOCK_TRUST_SCORE !== 'false' &&
-      process.env.USE_MOCK_TRUST_SCORE !== 'false'
+      nativeConfig.USE_MOCK_TRUST_SCORE === 'true' ||
+      process.env.USE_MOCK_TRUST_SCORE === 'true'
     );
   },
   get useMockReviews(): boolean {
     return (
-      nativeConfig.USE_MOCK_REVIEWS !== 'false' &&
-      process.env.USE_MOCK_REVIEWS !== 'false'
+      nativeConfig.USE_MOCK_REVIEWS === 'true' ||
+      process.env.USE_MOCK_REVIEWS === 'true'
     );
   },
   get useMockDisputes(): boolean {
     return (
-      nativeConfig.USE_MOCK_DISPUTES !== 'false' &&
-      process.env.USE_MOCK_DISPUTES !== 'false'
+      nativeConfig.USE_MOCK_DISPUTES === 'true' ||
+      process.env.USE_MOCK_DISPUTES === 'true'
     );
   },
   get useMockChat(): boolean {
     return (
-      nativeConfig.USE_MOCK_CHAT !== 'false' &&
-      process.env.USE_MOCK_CHAT !== 'false'
+      nativeConfig.USE_MOCK_CHAT === 'true' ||
+      process.env.USE_MOCK_CHAT === 'true'
     );
   },
   get useMockNotifications(): boolean {
     return (
-      nativeConfig.USE_MOCK_NOTIFICATIONS !== 'false' &&
-      process.env.USE_MOCK_NOTIFICATIONS !== 'false'
+      nativeConfig.USE_MOCK_NOTIFICATIONS === 'true' ||
+      process.env.USE_MOCK_NOTIFICATIONS === 'true'
     );
   },
   get useMockCredentials(): boolean {
