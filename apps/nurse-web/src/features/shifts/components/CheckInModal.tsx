@@ -24,6 +24,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
   const [isMockLocation, setIsMockLocation] = useState<boolean>(false);
   const [selfieBase64, setSelfieBase64] = useState<string | null>(null);
+  const [selfieFile, setSelfieFile] = useState<File | null>(null);
   const [capturedAt, setCapturedAt] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -65,6 +66,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
   const handleCapturePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setSelfieFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setSelfieBase64(reader.result as string);
@@ -95,7 +97,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
     }
 
     // 3. Check Live Selfie
-    if (!selfieBase64) {
+    if (!selfieBase64 || !selfieFile) {
       setErrorMessage('Vui lòng chụp ảnh selfie nhận diện trực tiếp bằng camera thiết bị.');
       return;
     }
@@ -108,6 +110,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
         longitude: lng,
         isMockLocation,
         selfieImageBase64: selfieBase64,
+        selfieFile,
         timestamp: new Date().toISOString(),
       });
       if (res.success && res.data) {

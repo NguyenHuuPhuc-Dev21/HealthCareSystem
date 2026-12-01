@@ -20,7 +20,7 @@ import type {
   DepositTopupLinkDto,
 } from '@healthcare-system/shared';
 import { formatVND } from '../../lib/formatters';
-import { USE_MOCK_WALLET } from '../../lib/mock-flags';
+import { ENABLE_PAYMENT_SIMULATOR, USE_MOCK_WALLET } from '../../lib/mock-flags';
 import {
   appealPenalty,
   cancelRefundRequest,
@@ -29,6 +29,7 @@ import {
   getDepositStatus,
   getRefundRequest,
   requestAccountClosure,
+  simulateDepositTopup,
 } from './deposit.api';
 import { mockSetDepositScenario, type MockDepositScenario } from './deposit.mock';
 import { getBankAccount } from './wallet.api';
@@ -37,6 +38,7 @@ import { GraceProgressCard } from './components/GraceProgressCard';
 import { VietQrPanel } from './components/VietQrPanel';
 import { PenaltyList } from './components/PenaltyList';
 import { AccountClosureSection } from './components/AccountClosureSection';
+import { MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
 
 export const DepositPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -120,6 +122,14 @@ export const DepositPage: React.FC = () => {
     await loadData();
   };
 
+  const handleSimulateTopup = async () => {
+    if (!activeTopupLink) return;
+    const res = await simulateDepositTopup(activeTopupLink.topupId);
+    if (!res.success) {
+      throw new Error(res.error?.message || 'Không thể giả lập nạp ký quỹ');
+    }
+  };
+
   // Gửi khiếu nại khoản phạt
   const handleAppealSubmit = async (txId: string, reason: string, evidenceKeys?: string[]) => {
     const res = await appealPenalty(txId, { reason, evidenceKeys });
@@ -195,7 +205,7 @@ export const DepositPage: React.FC = () => {
               Ký quỹ điều dưỡng &amp; Quyền lợi
             </h1>
             <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '6px 0 0' }}>
-              Quy chuẩn ký quỹ 300.000đ theo ADR-0004 · Lưu ký độc lập · Giai đoạn ân hạn · Hoàn tiền minh bạch
+              Quy chuẩn ký quỹ {MIN_DEPOSIT_TEXT}đ theo ADR-0004 · Lưu ký độc lập · Giai đoạn ân hạn · Hoàn tiền minh bạch
             </p>
           </div>
 
@@ -364,6 +374,9 @@ export const DepositPage: React.FC = () => {
                 onSuccess={handleTopupSuccess}
                 onClose={() => setActiveTopupLink(null)}
                 onRecreate={() => handleTopupClick(activeTopupLink.amount)}
+                onManualConfirm={
+                  USE_MOCK_WALLET || ENABLE_PAYMENT_SIMULATOR ? handleSimulateTopup : undefined
+                }
               />
             )}
 

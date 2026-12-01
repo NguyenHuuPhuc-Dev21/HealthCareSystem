@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { CommissionDebtDto, CommissionPaymentLinkDto } from '@healthcare-system/shared';
 import { formatVND } from '../../lib/formatters';
-import { USE_MOCK_WALLET } from '../../lib/mock-flags';
+import { ENABLE_PAYMENT_SIMULATOR, USE_MOCK_WALLET } from '../../lib/mock-flags';
 import {
   clearCommissionDebtsMock,
   confirmCommissionPayment,
@@ -21,6 +21,7 @@ import {
 import { mockAddCashCommissionDebt } from './commission-payment.mock';
 import { CommissionDebtCard } from './components/CommissionDebtCard';
 import { VietQrPanel } from '../wallet/components/VietQrPanel';
+import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../lib/policy-text';
 
 export const CommissionPaymentPage: React.FC = () => {
   const [debts, setDebts] = useState<CommissionDebtDto[]>([]);
@@ -92,7 +93,10 @@ export const CommissionPaymentPage: React.FC = () => {
   // Manual confirmation in demo/mock
   const handleManualConfirm = async () => {
     if (!payingDebt) return;
-    await confirmCommissionPayment(payingDebt.bookingId);
+    const res = await confirmCommissionPayment(payingDebt.bookingId);
+    if (!res.success) {
+      throw new Error(res.error?.message || 'Không thể xác nhận nộp hoa hồng');
+    }
   };
 
   // Poll status handler
@@ -158,14 +162,17 @@ export const CommissionPaymentPage: React.FC = () => {
       <div style={{ marginBottom: 16 }}>
         <Link
           to="/wallet"
+          className="btn btn-secondary btn-sm"
           style={{
+            minHeight: 40,
+            padding: '6px 14px',
+            fontSize: 'var(--text-body)',
+            fontWeight: 700,
             display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
-            fontSize: 'var(--text-body)',
-            fontWeight: 700,
-            color: 'var(--brand-jade, var(--brand-jade))',
             textDecoration: 'none',
+            borderRadius: 10,
           }}
         >
           <ArrowLeft size={16} />
@@ -185,31 +192,12 @@ export const CommissionPaymentPage: React.FC = () => {
         }}
       >
         <div>
-          {import.meta.env.DEV && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span
-                style={{
-                  fontSize: 'var(--text-caption)',
-                  fontWeight: 900,
-                  color: 'var(--brand-jade)',
-                  background: '#E6F4F0',
-                  padding: '3px 8px',
-                  borderRadius: 6,
-                }}
-              >
-                MÀN HÌNH N11
-              </span>
-              <span style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
-                Quy chuẩn FR-PAY-01 &amp; FR-PAY-02
-              </span>
-            </div>
-          )}
           <h1
             style={{
               fontSize: 'var(--text-display)',
               fontWeight: 900,
               color: 'var(--navy, var(--ink-primary))',
-              margin: '6px 0 0',
+              margin: 0,
             }}
           >
             Nộp hoa hồng ca tiền mặt
@@ -221,7 +209,7 @@ export const CommissionPaymentPage: React.FC = () => {
               margin: '6px 0 0',
             }}
           >
-            Ca thanh toán tiền mặt trực tiếp: điều dưỡng nhận 100% từ khách và tự nộp 15% hoa hồng nền tảng trong 24 giờ.
+            Ca thanh toán tiền mặt trực tiếp: điều dưỡng nhận 100% từ khách và tự nộp {COMMISSION_PERCENT}% hoa hồng nền tảng trong {COMMISSION_DUE_HOURS} giờ.
           </p>
         </div>
 
@@ -418,7 +406,7 @@ export const CommissionPaymentPage: React.FC = () => {
               margin: 0,
             }}
           >
-            Nguyên tắc minh bạch hoa hồng ca tiền mặt (BR-05 &amp; FR-PAY-01/02)
+            Nguyên tắc minh bạch hoa hồng ca tiền mặt
           </h3>
         </div>
         <ul
@@ -431,7 +419,7 @@ export const CommissionPaymentPage: React.FC = () => {
           }}
         >
           <li>
-            <b>Hoa hồng 15% tính trên giá niêm yết trong app:</b> Mọi khoản tiền tip/bồi dưỡng khách cho thêm ngoài giá thỏa thuận thuộc về điều dưỡng, <b>không tính hoa hồng</b>.
+            <b>Hoa hồng {COMMISSION_PERCENT}% tính trên giá niêm yết trong app:</b> Mọi khoản tiền tip/bồi dưỡng khách cho thêm ngoài giá thỏa thuận thuộc về điều dưỡng, <b>không tính hoa hồng</b>.
           </li>
           <li>
             <b>Tuyệt đối không trừ vào tiền ký quỹ:</b> Hoa hồng ca tiền mặt phải được tự nộp qua VietQR, hệ thống <b>không bao giờ</b> trích trừ từ số dư ký quỹ 300.000đ hay ví khả dụng.
@@ -497,7 +485,7 @@ export const CommissionPaymentPage: React.FC = () => {
               color: overdueDebts.length > 0 ? 'var(--alert-crimson-dark)' : 'var(--text-secondary, var(--ink-secondary))',
             }}
           >
-            Khoản quá hạn (&gt; 24h)
+            Khoản quá hạn (&gt; {COMMISSION_DUE_HOURS}h)
           </div>
           <div
             style={{
@@ -558,8 +546,8 @@ export const CommissionPaymentPage: React.FC = () => {
             paymentLink={{
               amount: paymentLink.amount || payingDebt.commissionAmount,
               transferContent: paymentLink.transferContent,
-              bankName: paymentLink.bankName || 'Ngân hàng TMCP Quân Đội (MB Bank)',
-              accountNumber: paymentLink.accountNumber || '0388998899',
+              bankName: paymentLink.bankName ?? '',
+              accountNumber: paymentLink.accountNumber ?? '',
               expiresAt: paymentLink.dueTime || payingDebt.dueAt,
               qrImageUrl: paymentLink.qrCode,
             }}
@@ -575,7 +563,9 @@ export const CommissionPaymentPage: React.FC = () => {
             }}
             onRecreate={() => handleOpenPay(payingDebt)}
             onPollStatus={handlePollStatus}
-            onManualConfirm={handleManualConfirm}
+            onManualConfirm={
+              USE_MOCK_WALLET || ENABLE_PAYMENT_SIMULATOR ? handleManualConfirm : undefined
+            }
           />
         </div>
       )}

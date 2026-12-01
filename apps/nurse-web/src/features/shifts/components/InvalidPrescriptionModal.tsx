@@ -23,12 +23,14 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
   const [reason, setReason] = useState<string>('Thuốc/vật tư thực tế không khớp với y lệnh của bác sĩ');
   const [detailNote, setDetailNote] = useState<string>('');
   const [evidencePhoto, setEvidencePhoto] = useState<string | null>(null);
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleCapturePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setEvidenceFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setEvidencePhoto(reader.result as string);
@@ -41,7 +43,7 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
     e.preventDefault();
     setErrorMessage(null);
 
-    if (!evidencePhoto) {
+    if (!evidencePhoto || !evidenceFile) {
       setErrorMessage('Bắt buộc phải chụp ảnh bằng chứng (y lệnh gốc hoặc vỏ thuốc sai lệch) để đối soát.');
       return;
     }
@@ -53,6 +55,7 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
         reason: detailNote.trim() ? `${reason}: ${detailNote.trim()}` : reason,
         evidencePhotoBase64: evidencePhoto,
         evidenceFileName: `evidence_invalid_order_${bookingCode.toLowerCase()}.jpg`,
+        evidenceFile,
       });
       if (res.success) {
         onSuccess();

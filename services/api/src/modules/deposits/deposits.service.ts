@@ -28,12 +28,14 @@ import {
   type DepositStatusDto,
   type DepositTopupLinkDto,
   type PenaltyReason,
+  type PresignedUploadUrlDto,
   type SystemConfigKey,
 } from '@healthcare-system/shared';
 import { writeAuditLog } from '../../core/audit';
 import { getConfigNumber } from '../../core/config';
 import { query, withTransaction, type Queryable } from '../../core/database';
 import { AppError, badRequest, conflict, notFound } from '../../core/errors';
+import { buildObjectKey, createUploadUrl } from '../../core/storage';
 import { signData, vietQrImageUrl } from '../gateway-webhooks/gateway-webhooks.policy';
 import { getGatewayWebhooksService, simulatorEnabled } from '../gateway-webhooks/gateway-webhooks.service';
 import type { ReceivingAccount } from '../gateway-webhooks/gateway-webhooks.types';
@@ -56,6 +58,7 @@ import { depositRefundStatus } from '../notifications/notifications.notices';
 import { notifyUser, sendNotices } from '../notifications/notifications.service';
 import type { Notify } from '../notifications/notifications.types';
 import {
+  MAX_APPEAL_EVIDENCE,
   MAX_RECONCILIATION_DETAILS,
   PENALTY_APPEAL_REASON_CODE,
   type BankAccountRow,
@@ -88,6 +91,8 @@ export interface DepositsDeps {
   random?: (n: number) => Uint8Array;
   /** notifications (Phase 6): DEPOSIT_REFUND_STATUS after commit (ADR-0004: every change is notified). */
   notify?: Notify;
+  /** Test hook for presigned upload URL generation. */
+  uploadUrl?: (key: string, contentType: string) => Promise<string>;
 }
 
 export class DepositsService {
@@ -200,6 +205,35 @@ export class DepositsService {
       appealDisputeId: r.appeal_dispute_id ?? undefined,
       reversed: r.reversed,
     }));
+  }
+
+  async evidenceUploadUrls(nurseId: string, transactionId: string, fileNames: string[]): Promise<PresignedUploadUrlDto[]> {
+    const p = await repo.findPenalty(this.deps.read, nurseId, transactionId);
+    if (!p) throw notFound('PENALTY_NOT_FOUND', 'Penalty not found');
+    const err = appealError(p, this.nowMs());
+    if (err) throw conflict(err, 'This penalty cannot be appealed');
+    if (fileNames.length < 1 || fileNames.length > MAX_APPEAL_EVIDENCE) {
+      throw badRequest('VALIDATION_ERROR', `Between 1 and ${MAX_APPEAL_EVIDENCE} files`);
+    }
+    const out: PresignedUploadUrlDto[] = [];
+    for (const fileName of fileNames) {
+      const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+      const contentType =
+        ext === 'jpg' || ext === 'jpeg'
+          ? 'image/jpeg'
+          : ext === 'png'
+            ? 'image/png'
+            : ext === 'webp'
+              ? 'image/webp'
+              : ext === 'pdf'
+                ? 'application/pdf'
+                : null;
+      if (!contentType) throw badRequest('UNSUPPORTED_FILE_TYPE', `Only JPG, PNG, WEBP or PDF: ${fileName}`);
+      const key = buildObjectKey('dispute-evidence', nurseId, contentType);
+      const uploadUrl = this.deps.uploadUrl ? await this.deps.uploadUrl(key, contentType) : (await createUploadUrl(key, contentType)).url;
+      out.push({ fileId: key, fileName, uploadUrl, publicUrl: key });
+    }
+    return out;
   }
 
   async appealPenalty(nurseId: string, transactionId: string, body: AppealPenaltyRequest): Promise<{ disputeId: string }> {

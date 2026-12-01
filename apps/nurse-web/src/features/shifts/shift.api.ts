@@ -1,5 +1,6 @@
 import { apiClient } from '../../lib/api-client';
 import { USE_MOCK_SHIFTS } from '../../lib/mock-flags';
+import { putToPresignedUrl } from '../onboarding/onboarding.api';
 import {
   ShiftExecutionState,
   CheckInRequest,
@@ -44,26 +45,78 @@ export async function getShiftExecutionState(bookingId: string): Promise<{ succe
   };
 }
 
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+function normalizeImageContentType(file: File): string | null {
+  if (ALLOWED_IMAGE_TYPES.has(file.type)) return file.type;
+  const ext = file.name.split('.').pop()?.toLowerCase();
+  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+  if (ext === 'png') return 'image/png';
+  if (ext === 'webp') return 'image/webp';
+  return null;
+}
+
 export async function submitCheckIn(
-  payload: CheckInRequest
+  payload: CheckInRequest & { selfieFile?: File; accuracyMeters?: number }
 ): Promise<{ success: boolean; message: string; data?: ShiftExecutionState }> {
   if (USE_MOCK_SHIFTS) {
     return mockShift.mockSubmitCheckIn(payload);
   }
 
   const bookingId = payload.bookingId || '';
-  const formData = new FormData();
-  formData.append('latitude', payload.latitude.toString());
-  formData.append('longitude', payload.longitude.toString());
-  formData.append('is_mock_location', payload.isMockLocation ? 'true' : 'false');
-  formData.append('timestamp', payload.timestamp || new Date().toISOString());
-  if (payload.selfieImageBase64) {
-    formData.append('selfie_image', payload.selfieImageBase64);
+  if (!payload.selfieFile) {
+    return {
+      success: false,
+      message: 'Vui lòng chụp ảnh selfie nhận diện trực tiếp trước khi check-in.',
+    };
+  }
+
+  const contentType = normalizeImageContentType(payload.selfieFile);
+  if (!contentType) {
+    return {
+      success: false,
+      message: 'Ảnh selfie chỉ hỗ trợ định dạng JPG, PNG hoặc WEBP.',
+    };
+  }
+
+  const urlRes = await apiClient<{ objectKey: string; uploadUrl: string }>(
+    `/bookings/${bookingId}/check-in/selfie-upload-url`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ contentType }),
+    }
+  );
+  if (!urlRes.success || !urlRes.data) {
+    return {
+      success: false,
+      message: urlRes.error?.message || 'Không thể tạo liên kết tải ảnh selfie.',
+    };
+  }
+
+  const uploaded = await putToPresignedUrl(
+    urlRes.data.uploadUrl,
+    new File([payload.selfieFile], payload.selfieFile.name, { type: contentType })
+  );
+  if (!uploaded) {
+    return {
+      success: false,
+      message: 'Tải ảnh selfie lên hệ thống thất bại. Vui lòng thử lại.',
+    };
+  }
+
+  const body: Record<string, unknown> = {
+    latitude: payload.latitude,
+    longitude: payload.longitude,
+    isMockLocation: payload.isMockLocation,
+    selfieKey: urlRes.data.objectKey,
+  };
+  if (payload.accuracyMeters !== undefined) {
+    body.accuracyMeters = payload.accuracyMeters;
   }
 
   const res = await apiClient<ShiftExecutionState>(`/bookings/${bookingId}/check-in`, {
     method: 'POST',
-    body: formData,
+    body: JSON.stringify(body),
   });
 
   return {
@@ -152,17 +205,60 @@ export async function respondToExtension(
 }
 
 export async function rejectInvalidPrescription(
-  payload: RejectPrescriptionRequest
+  payload: RejectPrescriptionRequest & { evidenceFile?: File }
 ): Promise<{ success: boolean; message: string; data?: ShiftExecutionState }> {
   if (USE_MOCK_SHIFTS) {
     return mockShift.mockRejectInvalidPrescription(payload);
+  }
+
+  if (!payload.evidenceFile) {
+    return {
+      success: false,
+      message: 'Bắt buộc phải chụp ảnh bằng chứng y lệnh không hợp lệ.',
+    };
+  }
+
+  const contentType = normalizeImageContentType(payload.evidenceFile);
+  if (!contentType) {
+    return {
+      success: false,
+      message: 'Ảnh bằng chứng chỉ hỗ trợ định dạng JPG, PNG hoặc WEBP.',
+    };
+  }
+
+  const urlRes = await apiClient<{ objectKey: string; uploadUrl: string }>(
+    `/bookings/${payload.bookingId}/reject-invalid-prescription/evidence-upload-url`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ contentType }),
+    }
+  );
+  if (!urlRes.success || !urlRes.data) {
+    return {
+      success: false,
+      message: urlRes.error?.message || 'Không thể tạo liên kết tải ảnh bằng chứng.',
+    };
+  }
+
+  const uploaded = await putToPresignedUrl(
+    urlRes.data.uploadUrl,
+    new File([payload.evidenceFile], payload.evidenceFile.name, { type: contentType })
+  );
+  if (!uploaded) {
+    return {
+      success: false,
+      message: 'Tải ảnh bằng chứng lên hệ thống thất bại. Vui lòng thử lại.',
+    };
   }
 
   const res = await apiClient<ShiftExecutionState>(
     `/bookings/${payload.bookingId}/reject-invalid-prescription`,
     {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        reason: payload.reason,
+        evidenceKey: urlRes.data.objectKey,
+      }),
     }
   );
 

@@ -10,6 +10,7 @@ import type {
 import { apiClient, type ApiResponse } from '../../lib/api-client';
 import { USE_MOCK_WALLET } from '../../lib/mock-flags';
 import * as mockWallet from './wallet.mock';
+import { DEFAULT_MIN_NURSE_DEPOSIT_VND } from '@healthcare-system/shared';
 
 export interface WalletBalancesDto {
   available_balance: number;
@@ -43,7 +44,7 @@ export async function getWalletSummary(): Promise<ApiResponse<WalletSummaryDto>>
     availableBalance: raw.availableBalance ?? raw.available_balance ?? 0,
     escrowLockedBalance: raw.escrowLockedBalance ?? raw.escrow_locked_balance ?? 0,
     depositBalance: raw.depositBalance ?? raw.deposit_balance ?? 0,
-    minDeposit: raw.minDeposit ?? raw.min_deposit ?? 300000,
+    minDeposit: raw.minDeposit ?? raw.min_deposit ?? DEFAULT_MIN_NURSE_DEPOSIT_VND,
     isSuspended: raw.isSuspended ?? raw.is_suspended ?? false,
     suspendedReason: raw.suspendedReason ?? raw.suspended_reason ?? null,
     depositGraceActive: raw.depositGraceActive ?? raw.deposit_grace_active ?? false,
@@ -99,6 +100,40 @@ export async function getBankAccount(): Promise<ApiResponse<BankAccountDto | nul
     }
   }
   return apiClient<BankAccountDto | null>('/nurse/bank-account');
+}
+
+export interface UpsertBankAccountInput {
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+}
+
+export async function upsertBankAccount(
+  input: UpsertBankAccountInput
+): Promise<ApiResponse<BankAccountDto>> {
+  if (USE_MOCK_WALLET) {
+    const masked =
+      input.accountNumber.length > 4
+        ? `${'*'.repeat(input.accountNumber.length - 4)}${input.accountNumber.slice(-4)}`
+        : input.accountNumber;
+    return {
+      success: true,
+      data: {
+        bankName: input.bankName.trim(),
+        accountMasked: masked,
+        accountHolder: input.accountHolder.trim(),
+      },
+    };
+  }
+
+  return apiClient<BankAccountDto>('/nurse/bank-account', {
+    method: 'PUT',
+    body: JSON.stringify({
+      bankName: input.bankName.trim(),
+      accountNumber: input.accountNumber.trim(),
+      accountHolder: input.accountHolder.trim(),
+    }),
+  });
 }
 
 export async function getWithdrawals(): Promise<ApiResponse<WithdrawalDto[]>> {

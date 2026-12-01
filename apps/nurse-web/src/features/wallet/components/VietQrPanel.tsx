@@ -66,8 +66,9 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
     id: topupLink?.topupId,
     amount: topupLink?.amount || 0,
     qrImageUrl: topupLink?.qrImageUrl,
-    bankName: topupLink?.bankName || 'Ngân hàng TMCP Quân Đội (MB Bank)',
-    accountNumber: topupLink?.accountNumber || '0388998899',
+    // Không có giá trị mặc định: thiếu thông tin thì chặn thanh toán (xem paymentInfoMissing bên dưới).
+    bankName: topupLink?.bankName || '',
+    accountNumber: topupLink?.accountNumber || '',
     transferContent: topupLink?.transferContent || '',
     expiresAt: topupLink?.expiresAt || new Date(Date.now() + 15 * 60 * 1000).toISOString(),
   };
@@ -78,6 +79,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
   );
   const [status, setStatus] = useState<TxStatus>(TxStatus.PENDING);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   // Copy helper
   const handleCopy = (field: string, text: string) => {
@@ -142,6 +144,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
 
   const handleSimulatePayment = async () => {
     setIsConfirming(true);
+    setConfirmError(null);
     try {
       if (onManualConfirm) {
         await onManualConfirm();
@@ -150,12 +153,39 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
       setTimeout(() => {
         onSuccess();
       }, 1000);
+    } catch (err: any) {
+      setConfirmError(err?.message || 'Không thể xác nhận thanh toán demo.');
     } finally {
       setIsConfirming(false);
     }
   };
 
 
+  // Điều dưỡng chuyển TIỀN THẬT theo panel này: thiếu ngân hàng / số tài khoản / nội dung / số tiền thì không hiển thị QR.
+  const paymentInfoMissing = !data.bankName || !data.accountNumber || !data.transferContent || !(data.amount > 0);
+  if (paymentInfoMissing) {
+    return (
+      <div className="card" role="alert" style={{ padding: '20px 22px', borderColor: 'var(--alert-crimson-border)', background: 'var(--alert-crimson-soft)' }}>
+        <h3 style={{ margin: '0 0 6px', fontSize: 'var(--text-title)', color: 'var(--alert-crimson-dark)' }}>
+          Chưa có thông tin chuyển khoản
+        </h3>
+        <p style={{ margin: '0 0 14px', fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
+          Hệ thống chưa trả về đủ ngân hàng, số tài khoản và nội dung chuyển khoản. Vui lòng thử tạo lại mã hoặc liên hệ hỗ
+          trợ. Không chuyển khoản theo thông tin cũ hay thông tin người khác gửi.
+        </p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {onRecreate ? (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onRecreate()}>
+              Tạo lại mã
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
+            Đóng
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className="card"
@@ -432,30 +462,47 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
 
           {/* Nút mô phỏng thanh toán (Test / Demo) */}
           {onManualConfirm && (
-            <div
-              style={{
-                marginTop: 16,
-                padding: '10px 14px',
-                background: 'var(--surface-subtle)',
-                borderRadius: 10,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                border: '1px dashed var(--border-strong)',
-              }}
-            >
-              <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
-                ⚡ Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
-              </div>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleSimulatePayment}
-                disabled={isConfirming}
-                style={{ padding: '6px 14px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
+            <div style={{ marginTop: 16 }}>
+              {confirmError && (
+                <div
+                  role="alert"
+                  style={{
+                    marginBottom: 8,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    background: 'var(--alert-crimson-soft)',
+                    color: 'var(--alert-crimson)',
+                    fontSize: 'var(--text-caption)',
+                    fontWeight: 600,
+                  }}
+                >
+                  {confirmError}
+                </div>
+              )}
+              <div
+                style={{
+                  padding: '10px 14px',
+                  background: 'var(--surface-subtle)',
+                  borderRadius: 10,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  border: '1px dashed var(--border-strong)',
+                }}
               >
-                {isConfirming ? 'Đang xử lý...' : 'Xác nhận nộp ngay (Demo)'}
-              </button>
+                <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
+                  ⚡ Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleSimulatePayment}
+                  disabled={isConfirming}
+                  style={{ padding: '6px 14px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
+                >
+                  {isConfirming ? 'Đang xử lý...' : 'Xác nhận nộp ngay (Demo)'}
+                </button>
+              </div>
             </div>
           )}
         </div>

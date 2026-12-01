@@ -3,6 +3,7 @@ import { AlertCircle, Camera, X } from 'lucide-react';
 import type { DepositPenaltyDto } from '@healthcare-system/shared';
 import { formatVND } from '../../../lib/formatters';
 import { PENALTY_REASON_LABELS } from '../deposit-labels';
+import { uploadPenaltyAppealEvidence } from '../deposit.api';
 import { Modal, ModalCloseButton } from '../../../components';
 
 export interface AppealPenaltyModalProps {
@@ -19,28 +20,43 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
   const [reason, setReason] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [evidenceFiles, setEvidenceFiles] = useState<{ id: string; name: string }[]>([]);
+  const [evidenceFiles, setEvidenceFiles] = useState<{ id: string; file: File; name: string }[]>([]);
 
   const isReasonValid = reason.trim().length >= 20;
 
-  const handleFakeUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     if (evidenceFiles.length + files.length > 3) {
       setErrorMessage('Chỉ được đính kèm tối đa 3 tệp bằng chứng');
+      e.target.value = '';
       return;
     }
 
-    const newFiles: { id: string; name: string }[] = [];
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    const newFiles: { id: string; file: File; name: string }[] = [];
     for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!allowedTypes.has(file.type)) {
+        setErrorMessage(`Tệp "${file.name}" không đúng định dạng. Chỉ hỗ trợ JPG, PNG, WEBP.`);
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setErrorMessage(`Tệp "${file.name}" vượt quá giới hạn 10MB.`);
+        e.target.value = '';
+        return;
+      }
       newFiles.push({
-        id: `ev-${Date.now()}-${i}`,
-        name: files[i].name,
+        id: `ev-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+        file,
+        name: file.name,
       });
     }
     setEvidenceFiles((prev) => [...prev, ...newFiles]);
     setErrorMessage(null);
+    e.target.value = '';
   };
 
   const handleRemoveFile = (id: string) => {
@@ -54,10 +70,20 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
     setSubmitting(true);
     setErrorMessage(null);
     try {
-      await onSubmit(
-        reason.trim(),
-        evidenceFiles.map((f) => f.id)
-      );
+      let evidenceKeys: string[] | undefined;
+      if (evidenceFiles.length > 0) {
+        const upRes = await uploadPenaltyAppealEvidence(
+          penalty.transactionId,
+          evidenceFiles.map((f) => f.file)
+        );
+        if (!upRes.success) {
+          setErrorMessage(upRes.error?.message || 'Không thể tải ảnh minh chứng.');
+          return;
+        }
+        evidenceKeys = upRes.data;
+      }
+
+      await onSubmit(reason.trim(), evidenceKeys);
       onClose();
     } catch (err: any) {
       if (err.code === 'APPEAL_WINDOW_CLOSED') {
@@ -208,7 +234,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
                 >
                   <Camera size={16} />
                   <span>Chọn ảnh</span>
-                  <input type="file" accept="image/*" onChange={handleFakeUpload} style={{ display: 'none' }} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleSelectFiles} style={{ display: 'none' }} />
                 </label>
               )}
             </div>

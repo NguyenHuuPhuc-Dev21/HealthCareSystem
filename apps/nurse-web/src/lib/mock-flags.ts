@@ -11,3 +11,6 @@ export const USE_MOCK_REVIEWS = import.meta.env.VITE_USE_MOCK_REVIEWS !== 'false
 export const USE_MOCK_DISPUTES = import.meta.env.VITE_USE_MOCK_DISPUTES !== 'false';
 export const USE_MOCK_CHAT = import.meta.env.VITE_USE_MOCK_CHAT !== 'false';
 export const USE_MOCK_NOTIFICATIONS = import.meta.env.VITE_USE_MOCK_NOTIFICATIONS !== 'false';
+
+export const ENABLE_PAYMENT_SIMULATOR =
+  import.meta.env.DEV && import.meta.env.VITE_ENABLE_PAYMENT_SIMULATOR === 'true';

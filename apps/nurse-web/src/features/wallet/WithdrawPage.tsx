@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { SUPPORT_HOTLINE, SUPPORT_HOURS } from '../../lib/support';
 import {
   AlertCircle,
   ArrowLeft,
@@ -24,6 +25,7 @@ import {
   type WalletBalancesDto,
 } from './wallet.api';
 import { WithdrawConfirmModal } from './components/WithdrawConfirmModal';
+import { BankAccountModal } from './components/BankAccountModal';
 
 export const WithdrawPage: React.FC = () => {
   const [balances, setBalances] = useState<WalletBalancesDto>({
@@ -44,6 +46,7 @@ export const WithdrawPage: React.FC = () => {
 
   // Modal state
   const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [bankModalOpen, setBankModalOpen] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -132,7 +135,8 @@ export const WithdrawPage: React.FC = () => {
       return;
     }
     if (!bankAccount) {
-      setInputError('Bạn cần liên hệ Admin để đăng ký tài khoản ngân hàng nhận tiền');
+      setInputError('Vui lòng thêm tài khoản ngân hàng nhận tiền trước khi rút');
+      setBankModalOpen(true);
       return;
     }
     setModalError(null);
@@ -537,17 +541,26 @@ export const WithdrawPage: React.FC = () => {
                       Chủ tài khoản: <b>{bankAccount.accountHolder}</b> · Mặc định
                     </div>
                   </div>
-                  <span
-                    className="chip teal"
-                    style={{
-                      flexShrink: 0,
-                      fontSize: 'var(--text-caption)',
-                      padding: '3px 10px',
-                      borderRadius: 999,
-                    }}
-                  >
-                    ✓ Đang chọn
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    <span
+                      className="chip teal"
+                      style={{
+                        fontSize: 'var(--text-caption)',
+                        padding: '3px 10px',
+                        borderRadius: 999,
+                      }}
+                    >
+                      ✓ Đang chọn
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setBankModalOpen(true)}
+                      style={{ minHeight: 34, padding: '4px 12px', fontSize: 'var(--text-caption)' }}
+                    >
+                      Cập nhật
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div
@@ -563,12 +576,24 @@ export const WithdrawPage: React.FC = () => {
                     <ShieldAlert size={20} style={{ color: 'var(--accent-ochre)' }} aria-hidden="true" />
                     <b style={{ fontSize: 'var(--text-body)' }}>Chưa có tài khoản ngân hàng nhận tiền</b>
                   </div>
-                  <p style={{ margin: '0 0 10px', fontSize: 'var(--text-body)', lineHeight: 1.5 }}>
-                    Vui lòng liên hệ Admin để đăng ký tài khoản nhận tiền chính chủ. Tính năng tự
-                    đăng ký tài khoản trên web hiện chưa mở.
+                  <p style={{ margin: '0 0 12px', fontSize: 'var(--text-body)', lineHeight: 1.5 }}>
+                    Thêm tài khoản ngân hàng chính chủ để có thể tạo yêu cầu rút tiền về tài khoản.
                   </p>
-                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>
-                    Hotline hỗ trợ: <b>0905 123 456</b> (8:00 – 18:00)
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      onClick={() => setBankModalOpen(true)}
+                      style={{ minHeight: 40, fontSize: 'var(--text-body)' }}
+                    >
+                      Thêm tài khoản ngân hàng
+                    </Button>
+                    {SUPPORT_HOTLINE ? (
+                      <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>
+                        Hotline hỗ trợ: <b>{SUPPORT_HOTLINE}</b>
+                        {SUPPORT_HOURS ? ` (${SUPPORT_HOURS})` : ''}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               )}
@@ -751,6 +776,18 @@ export const WithdrawPage: React.FC = () => {
         availableBalance={balances.available_balance}
         loading={submitting}
         errorMessage={modalError}
+      />
+
+      <BankAccountModal
+        open={bankModalOpen}
+        initial={bankAccount}
+        onClose={() => setBankModalOpen(false)}
+        onSaved={(saved) => {
+          setBankAccount(saved);
+          setInputError(null);
+          setSuccessBanner('Đã lưu thông tin tài khoản ngân hàng nhận tiền.');
+          setTimeout(() => setSuccessBanner(null), 6000);
+        }}
       />
     </div>
   );
