@@ -8,8 +8,6 @@ import {
 } from '../features/auth';
 import { NurseReviewPage } from '../features/nurse-verification/NurseReviewPage';
 import { VerificationQueuePage } from '../features/nurse-verification/VerificationQueuePage';
-import { CustomerEkycQueuePage } from '../features/customer-ekyc/CustomerEkycQueuePage';
-import { CustomerEkycReviewPage } from '../features/customer-ekyc/CustomerEkycReviewPage';
 import { UsersPage } from '../features/users/UsersPage';
 import { ConfigsPage } from '../features/configs/ConfigsPage';
 import { CatalogPage } from '../features/catalog/CatalogPage';
@@ -32,9 +30,6 @@ export const AppRoutes = () => {
         <Route path="/" element={<Navigate to="/nurse-verification" replace />} />
         <Route path="/nurse-verification" element={<VerificationQueuePage />} />
         <Route path="/nurse-verification/:nurseId" element={<NurseReviewPage />} />
-        {/* eKYC khách hàng (FR-AUTH-03) — cùng mục "Duyệt hồ sơ" trên sidebar */}
-        <Route path="/customer-ekyc" element={<CustomerEkycQueuePage />} />
-        <Route path="/customer-ekyc/:customerId" element={<CustomerEkycReviewPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/configs" element={<ConfigsPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
