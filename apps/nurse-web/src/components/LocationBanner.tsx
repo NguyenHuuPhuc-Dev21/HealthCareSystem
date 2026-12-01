@@ -90,7 +90,7 @@ export const LocationBanner: React.FC = () => {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <MapPinOff size={20} aria-hidden="true" />
         <span>
-          Hệ thống chưa có vị trí của bạn — bạn sẽ không nhận được ca gấp gần bạn và không hiện khi khách tìm điều dưỡng.{' '}
+          Hệ thống chưa có vị trí của bạn — Bảng việc chỉ hiện ca trong bán kính 10 km quanh bạn, nên bạn sẽ không thấy ca nào, không nhận được ca gấp và không hiện khi khách tìm điều dưỡng.{' '}
           {message}
         </span>
       </div>
