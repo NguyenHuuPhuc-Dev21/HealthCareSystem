@@ -5,8 +5,8 @@
 export const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
-/** Tâm mặc định khi chưa có điểm nào: trung tâm TP.HCM. */
-export const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009];
+/** Tâm mặc định khi chưa có điểm nào: trung tâm TP. Đà Nẵng. */
+export const DEFAULT_CENTER: [number, number] = [16.0544, 108.2022];
 
 export const MAP_COLORS = {
   /** Điều dưỡng — vị trí đang cập nhật. */

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MapPin, Navigation } from 'lucide-react';
 import { haversineDistanceMeters } from '@healthcare-system/shared';
 import { LiveMap } from '../../../components/LiveMap';
@@ -37,6 +37,13 @@ export function LiveLocationCard({ bookingId, live }: { bookingId: string; live:
   const care = data?.care ?? null;
   // Đường đi thật (OSRM) — chỉ tính khi vị trí còn mới; vị trí cũ thì đường vẽ ra không còn đúng.
   const route = useRoute(live && nurse && !nurse.stale ? nurse : null, care);
+  const loaded = data !== null;
+  // Mở từ link "…#map" (vd. banner SOS) → cuộn tới bản đồ khi đã có dữ liệu.
+  useEffect(() => {
+    if (live && loaded && window.location.hash === '#map') {
+      document.getElementById('map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [live, loaded]);
   if (!live) return null;
   const km = nurse && care ? haversineDistanceMeters(nurse.lat, nurse.lng, care.lat, care.lng) / 1000 : null;
 
@@ -49,7 +56,7 @@ export function LiveLocationCard({ bookingId, live }: { bookingId: string; live:
   else status = `Cập nhật lúc ${clock(nurse.updatedAt)}${km !== null ? ` · cách nơi chăm sóc khoảng ${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`} (đường chim bay)` : ''}`;
 
   return (
-    <section className="card step-card bt-card" aria-labelledby="bt-loc-title">
+    <section id="map" className="card step-card bt-card" aria-labelledby="bt-loc-title">
       <h3 id="bt-loc-title" className="step-card__title">
         <Navigation size={18} aria-hidden="true" /> Vị trí điều dưỡng
       </h3>

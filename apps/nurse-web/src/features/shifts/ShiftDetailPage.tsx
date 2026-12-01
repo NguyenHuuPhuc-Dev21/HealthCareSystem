@@ -13,7 +13,6 @@ import {
   Lock,
   Check,
   Copy,
-  Navigation,
   Scale,
   ShieldAlert,
 } from 'lucide-react';
@@ -144,6 +143,13 @@ export const ShiftDetailPage: React.FC = () => {
       ? { lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude }
       : null;
   const routeToPatient = useRoute(myPosition, patientPoint);
+  const hasPatientPoint = patientPoint !== null;
+  // Mở từ nút "Xem đường đi" (…#map) ở trang chủ → cuộn tới bản đồ khi đã có toạ độ nhà bệnh nhân.
+  useEffect(() => {
+    if (hasPatientPoint && window.location.hash === '#map') {
+      document.getElementById('map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [hasPatientPoint]);
   const cancelModalTitleId = useId();
   const cancelBaseId = useId();
 
@@ -685,7 +691,7 @@ export const ShiftDetailPage: React.FC = () => {
               )}
 
               {shiftExecState?.patientLatitude && shiftExecState?.patientLongitude ? (
-                <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border-hairline)' }}>
+                <div id="map" style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border-hairline)', scrollMarginTop: 96 }}>
                   <LiveMap
                     care={{ lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude, label: `Nhà ${job.patientName}` }}
                     nurse={myPosition ? { lat: myPosition.lat, lng: myPosition.lng, label: 'Bạn' } : null}
@@ -722,18 +728,6 @@ export const ShiftDetailPage: React.FC = () => {
 
               {job.fullAddress || job.district ? (
                 <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      job.fullAddress || job.district
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-secondary btn-block"
-                    style={{ minHeight: 48, width: '100%', justifyContent: 'center' }}
-                  >
-                    <Navigation size={16} aria-hidden="true" style={{ marginRight: 6, flexShrink: 0 }} />
-                    <span>Chỉ đường (Google Maps)</span>
-                  </a>
                   {job.fullAddress && (
                     <button
                       type="button"
