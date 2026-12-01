@@ -7,6 +7,7 @@ import { formatPhoneInput, normalizeVnPhone } from '../../lib/phone';
 import { requestOtp } from './auth.api';
 import { getAuthErrorMessage } from './auth.messages';
 import type { AuthMessage } from './auth.messages';
+import { AuthErrorCode } from './auth.types';
 import { AuthLayout, BrandMark } from './components/AuthLayout';
 import { buildPending, loadPending, savePending } from './otp-pending';
 
@@ -44,6 +45,19 @@ export function LoginPhonePage() {
     setLoading(false);
 
     if (!res.success) {
+      // Mã vừa gửi cho số này vẫn còn hiệu lực (ví dụ bấm "Đổi số" rồi nhập lại) → vào thẳng SH2
+      if (res.error?.code === AuthErrorCode.OTP_RESEND_TOO_SOON) {
+        const prev = loadPending();
+        const details = res.error.details as { retryAfterSeconds?: number } | undefined;
+        const wait = Math.max(Number(details?.retryAfterSeconds) || 60, 1);
+        savePending(
+          prev && prev.phone === normalized
+            ? { ...prev, resendAt: Date.now() + wait * 1000 }
+            : buildPending(normalized, { expires_in_sec: 300, resend_after_sec: wait, is_new_user: false })
+        );
+        navigate('/login/otp', { state: location.state });
+        return;
+      }
       setError(getAuthErrorMessage(res.error));
       return;
     }
