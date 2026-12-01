@@ -127,3 +127,27 @@ export async function resolveHold(db: Queryable, bookingId: string, adminId: str
   );
   return (rowCount ?? 0) > 0;
 }
+
+/** bookings.urgent_bonus_amount: what was promised to whoever takes over a shift given back late (row 7). */
+export async function urgentBonusPromised(db: Queryable, bookingId: string): Promise<number> {
+  const { rows } = await db.query<{ amount: string }>(`SELECT urgent_bonus_amount::text AS amount FROM bookings WHERE id = $1`, [bookingId]);
+  return Number(rows[0]?.amount ?? 0);
+}
+
+/**
+ * Late-cancel fines (NURSE_LATE_CANCEL) the platform collected on this booking from OTHER nurses and still keeps:
+ * a PENALTY_DEDUCT not reversed by an upheld appeal (PENALTY_REVERSAL whose details point back at it).
+ */
+export async function standingLateCancelFines(db: Queryable, bookingId: string, excludeNurseId: string): Promise<number> {
+  const { rows } = await db.query<{ total: string }>(
+    `SELECT COALESCE(sum(t.amount), 0)::text AS total
+       FROM wallet_transactions t
+       JOIN wallets w ON w.id = t.wallet_id
+       JOIN deposit_penalty_details d ON d.transaction_id = t.id
+      WHERE t.booking_id = $1 AND t.tx_type = 'PENALTY_DEDUCT' AND t.status = 'COMPLETED'
+        AND d.reason = 'NURSE_LATE_CANCEL' AND w.user_id <> $2
+        AND NOT EXISTS (SELECT 1 FROM deposit_penalty_details r WHERE r.reverses_transaction_id = t.id)`,
+    [bookingId, excludeNurseId],
+  );
+  return Number(rows[0].total);
+}

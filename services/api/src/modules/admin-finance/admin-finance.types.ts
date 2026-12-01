@@ -52,6 +52,8 @@ export interface FinancialReconDto {
   deposit_penalties: number;
   deposit_penalty_reversals: number;
   deposit_refunds_paid: number;
+  /** URGENT_BONUS credited to replacement nurses, funded by the late-cancel fines (SRS §5.2 row 7). */
+  urgent_bonuses_paid: number;
   /** Outstanding nurse debts (FR-ADMIN-01): deposits below zero + cash commissions not yet paid. */
   nurse_deposit_debt: number;
   cash_commission_unpaid: number;

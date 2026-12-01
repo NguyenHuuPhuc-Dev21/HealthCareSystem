@@ -119,7 +119,10 @@ export function penaltyAppealResolved(nurseId: string, a: { disputeId: string; b
 
 // ---- settlements / deposits / withdrawals / commission (FR-PAY-02..04, ADR-0004) --------------
 
-export function settlementDone(nurseId: string, s: { bookingId: string; bookingCode: string; payout: number; withheld: number }): Notice[] {
+export function settlementDone(
+  nurseId: string,
+  s: { bookingId: string; bookingCode: string; payout: number; withheld: number; urgentBonus?: number },
+): Notice[] {
   const data = { bookingId: s.bookingId, bookingCode: s.bookingCode };
   const out: Notice[] = [
     nurse({
@@ -143,7 +146,20 @@ export function settlementDone(nurseId: string, s: { bookingId: string; bookingC
       }),
     );
   }
+  if (s.urgentBonus && s.urgentBonus > 0) out.push(urgentBonusPaid(nurseId, { bookingId: s.bookingId, bookingCode: s.bookingCode, amount: s.urgentBonus }));
   return out;
+}
+
+/** The replacement of a late-cancelled shift got the urgent bonus (SRS §5.2 row 7) — settlement or cash commission paid. */
+export function urgentBonusPaid(nurseId: string, s: { bookingId: string; bookingCode: string; amount: number }): Notice {
+  return nurse({
+    userId: nurseId,
+    bookingId: s.bookingId,
+    type: 'URGENT_BONUS_PAID',
+    title: `Thưởng ca gấp ${vnd(s.amount)}`,
+    body: `Cảm ơn bạn đã nhận thay ca ${s.bookingCode}. Tiền thưởng đã vào số dư khả dụng.`,
+    data: { bookingId: s.bookingId, bookingCode: s.bookingCode, amount: String(s.amount) },
+  });
 }
 
 export function withdrawalUpdate(nurseId: string, w: { withdrawalId: string; amount: number; status: 'WITHDRAWN' | 'REJECTED'; reason?: string | null }): Notice {

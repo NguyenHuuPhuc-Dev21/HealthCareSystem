@@ -5,10 +5,12 @@
  * The nurse transfers from her own bank account to the platform: ONE COMMISSION_PAYMENT ledger row records it
  * (external_ref = gateway reference) WITHOUT moving any wallet balance — the commission is never taken from
  * deposit_balance or available_balance (FR-PAY-02, BR-05). Then the booking is SETTLED and a COMMISSION_OVERDUE
- * suspension is lifted when nothing overdue is left.
+ * suspension is lifted when nothing overdue is left. A cash shift taken over from a late cancellation also pays its
+ * urgent bonus now (settlements.bonus — only out of the late-cancel fines collected, SRS §5.2 row 7).
  */
 import { BalanceType, TxType } from '@healthcare-system/shared';
 import type { Queryable } from '../../core/database';
+import { payUrgentBonus } from '../settlements/settlements.bonus';
 import { lockNurseWallet } from '../wallets-ledger/wallets-ledger.ledger';
 import * as repo from './cash-commission.repo';
 import type { CommissionPayment, CommissionResult } from './cash-commission.types';
@@ -36,5 +38,6 @@ export async function confirmCommissionPayment(db: Queryable, p: CommissionPayme
   const at = new Date(nowMs);
   await repo.markPaid(db, c.booking_id, { providerRef: p.providerRef, transactionId: rows[0].id, at });
   await repo.reactivateIfCleared(db, c.nurse_id, at);
-  return { outcome: 'COMMISSION_PAID', bookingId: c.booking_id };
+  const urgentBonus = await payUrgentBonus(db, c.booking_id, c.nurse_id);
+  return { outcome: 'COMMISSION_PAID', bookingId: c.booking_id, urgentBonus };
 }

@@ -25,6 +25,7 @@ Vietnam calendar days, both inclusive; default = this month up to today; at most
 | `pending_withdrawals_count` | | now |
 | `deposits_held` | Σ positive deposits (custody partner) | now |
 | `deposit_penalties` / `deposit_penalty_reversals` / `deposit_refunds_paid` | | period |
+| `urgent_bonuses_paid` | `URGENT_BONUS` credited to replacement nurses, paid out of the late-cancel fines (`deposit_penalties`, SRS §5.2 row 7) | period |
 | `nurse_deposit_debt` | Σ deposits below zero | now |
 | `cash_commission_unpaid` / `cash_commission_overdue` | cash commissions not yet paid / past due | now |
 | `pending_deposit_refunds`, `open_settlement_holds` | queue sizes | now |
