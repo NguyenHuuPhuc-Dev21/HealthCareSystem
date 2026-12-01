@@ -1,5 +1,6 @@
 import type { NurseSearchFilters, NurseTier, NurseGender } from '../nurse-search.types';
-import { DISTRICTS, EMPTY_FILTERS, SERVICE_CATEGORIES, SHIFT_HOURS } from '../nurse-search.types';
+import { DISTRICTS, EMPTY_FILTERS, SHIFT_HOURS } from '../nurse-search.types';
+import { findService, useServiceCatalog } from '../../service-catalog/service-catalog';
 
 interface NurseFiltersProps {
   value: NurseSearchFilters;
@@ -34,7 +35,10 @@ export function timeSlotHint(f: NurseSearchFilters): string | null {
 /** Bộ lọc FR-SEARCH-01: dịch vụ · khu vực · khung giờ · Tier · giới tính. */
 export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
   const set = <K extends keyof NurseSearchFilters>(key: K, v: NurseSearchFilters[K]) => onChange({ ...value, [key]: v });
-  const service = SERVICE_CATEGORIES.find((s) => s.code === value.service);
+  const { services, loading } = useServiceCatalog();
+  const service = findService(services, value.service);
+  /** Gói ca cố định (vd. Ca 4 giờ) chỉ có đúng một độ dài; còn lại chọn 4/8/12/24 giờ. */
+  const durations: readonly number[] = service?.shiftHours ? [service.shiftHours] : SHIFT_HOURS;
   const invasive = service?.group === 'INVASIVE';
   const hint = timeSlotHint(value);
 
@@ -47,20 +51,25 @@ export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
           className="input"
           value={value.service}
           onChange={(e) => {
-            const next = SERVICE_CATEGORIES.find((s) => s.code === e.target.value);
+            const next = findService(services, e.target.value);
             // Dịch vụ xâm lấn chỉ Tier 2 làm được (BR-15) → bỏ lọc Cấp 1 nếu đang chọn
-            onChange({ ...value, service: e.target.value, tier: next?.group === 'INVASIVE' && value.tier === 'TIER_1_BASIC' ? '' : value.tier });
+            const tier = next?.group === 'INVASIVE' && value.tier === 'TIER_1_BASIC' ? '' : value.tier;
+            // Gói ca cố định → độ dài ca theo gói
+            const durationHours = next?.shiftHours
+              ? value.durationHours === null ? null : next.shiftHours
+              : value.durationHours;
+            onChange({ ...value, service: e.target.value, tier, durationHours });
           }}
           disabled={disabled}
         >
-          <option value="">Tất cả dịch vụ</option>
+          <option value="">{loading ? 'Đang tải dịch vụ…' : 'Tất cả dịch vụ'}</option>
           <optgroup label="Chăm sóc cơ bản">
-            {SERVICE_CATEGORIES.filter((s) => s.group === 'NON_INVASIVE').map((s) => (
+            {services.filter((s) => s.group === 'NON_INVASIVE').map((s) => (
               <option key={s.code} value={s.code}>{s.label}</option>
             ))}
           </optgroup>
           <optgroup label="Thủ thuật y tế (cần y lệnh)">
-            {SERVICE_CATEGORIES.filter((s) => s.group === 'INVASIVE').map((s) => (
+            {services.filter((s) => s.group === 'INVASIVE').map((s) => (
               <option key={s.code} value={s.code}>{s.label}</option>
             ))}
           </optgroup>
@@ -98,7 +107,7 @@ export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
           />
         </div>
         <div className="chip-select" role="group" aria-label="Độ dài ca">
-          {SHIFT_HOURS.map((h) => (
+          {durations.map((h) => (
             <button
               key={h}
               type="button"

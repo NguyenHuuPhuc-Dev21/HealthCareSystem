@@ -59,7 +59,7 @@ const num = (v: string | number | null): number => Number(v ?? 0);
 const SLOT_MESSAGES = {
   START_IN_PAST: 'The start time must be in the future',
   END_BEFORE_START: 'The end time must be after the start time',
-  INVALID_DURATION: 'Shifts last 4, 8, 12 or 24 hours; a single procedure lasts at most 4 hours',
+  INVALID_DURATION: 'Shifts last 4, 8, 12 or 24 hours (a shift package lasts exactly its own length); a single procedure lasts at most 4 hours',
 } as const;
 
 const PRESCRIPTION_MESSAGES = {
@@ -85,7 +85,7 @@ export class BookingsService {
     if (!service.is_active) throw badRequest('SERVICE_NOT_AVAILABLE', 'This service is not available at the moment');
     const start = new Date(body.startAt);
     const end = new Date(body.endAt);
-    const problem = slotProblem(service.unit, start, end, this.nowMs());
+    const problem = slotProblem(service.unit, start, end, this.nowMs(), service.shift_hours ?? null);
     if (problem) throw badRequest(problem, SLOT_MESSAGES[problem]);
     return { service, start, end };
   }

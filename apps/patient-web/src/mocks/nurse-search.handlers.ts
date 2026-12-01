@@ -12,8 +12,8 @@ import { userIdFromHeaders } from './mock-db';
 
 export type MockNurse = NurseSummary & { busy: Array<{ from: string; to: string }> };
 
-const BASIC = ['BEDSIDE_CARE', 'HYGIENE_FEEDING', 'VITAL_SIGNS'];
-const ADVANCED = [...BASIC, 'INJECTION', 'IV_INFUSION', 'WOUND_DRESSING', 'CATHETER_CARE'];
+const BASIC = SERVICE_CATEGORIES.filter((s) => s.group === 'NON_INVASIVE').map((s) => s.code);
+const ADVANCED = SERVICE_CATEGORIES.map((s) => s.code);
 
 export const NURSES: MockNurse[] = [
   {
@@ -58,6 +58,21 @@ export const NURSES: MockNurse[] = [
 const strip = ({ busy: _busy, ...pub }: MockNurse): NurseSummary => pub;
 
 export const nurseSearchHandlers: Record<string, MockHandler> = {
+  /** GET /services — danh mục công khai (không cần đăng nhập), cùng hình dạng backend admin-catalog. */
+  'GET /api/v1/services': () =>
+    ok({
+      items: SERVICE_CATEGORIES.map((s) => ({
+        code: s.code,
+        name: s.label,
+        serviceType: s.unit === 'PER_TIME' ? 'TASK_BASED' : 'SHIFT_BASED',
+        isInvasive: s.group === 'INVASIVE',
+        requiredTier: s.requiredTier,
+        basePrice: s.basePrice,
+        unit: s.unit,
+        shiftHours: s.shiftHours,
+      })),
+    }),
+
   'GET /api/v1/nurses/search': (_body, { headers, query }) => {
     if (!userIdFromHeaders(headers)) return fail(401, 'UNAUTHORIZED', 'Phiên đăng nhập đã hết hạn');
 

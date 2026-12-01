@@ -34,3 +34,23 @@ To hide a service: `{ "isActive": false }` (there is no DELETE — bookings keep
 
 New prices apply to bookings priced afterwards; existing bookings keep their amounts.
 Audit: `UPDATE_SERVICE_CATALOG` — create: `new_value` = full row; change: only the changed columns, old and new (plus `code`).
+
+---
+
+## GET /services → `{ items: PublicService[] }` (public, no sign-in)
+
+The catalog the patient app books from. `code` is the value `POST /bookings/quote` and `POST /bookings` take as `serviceCode`,
+and `GET /nurses/search` as `serviceCode`. Only bookable services: `is_active = true` and `is_prohibited = false`.
+Order: `serviceType`, non-invasive first, `shiftHours`, `basePrice`, `code`. `Cache-Control: public, max-age=60`.
+
+```json
+{
+  "code": "SRV_SHIFT_4H", "name": "Ca chăm sóc phục hồi 4 giờ ban ngày", "serviceType": "SHIFT_BASED",
+  "isInvasive": false, "requiredTier": "TIER_1_BASIC", "basePrice": 400000, "unit": "PER_SHIFT", "shiftHours": 4
+}
+```
+
+`shiftHours` (migration `0035_service_shift_hours.sql`): fixed length of a shift package — 4, 8, 12 or 24 — or `null`
+(task-based, or a shift that may last any of 4/8/12/24 hours). When it is set, a booking for that service must last
+exactly that long, otherwise `400 INVALID_DURATION` (a `PER_SHIFT` price is flat for the whole shift).
+Seeded: `SRV_SHIFT_4H` = 4, `SRV_SHIFT_8H` = 8. Admin endpoints above do not edit it yet (set it with SQL for a new package).

@@ -16,7 +16,7 @@ import type {
   PricingQuote,
 } from '../features/booking/booking.types';
 import { PRESCRIPTION_MAX_AGE_DAYS } from '../features/booking/booking.types';
-import { SERVICE_CATEGORIES } from '../features/nurse-search/nurse-search.types';
+import { SERVICE_CATEGORIES, allowedDurations } from '../features/nurse-search/nurse-search.types';
 import { initialKyc } from './ekyc.handlers';
 import type { MockEkycStatus } from './ekyc.handlers';
 import { fail, ok } from './mock-fetch';
@@ -28,15 +28,8 @@ import { loadMockProfiles } from './patient-profiles.handlers';
 
 /* ----- Cấu hình giá giả lập (backend thật đọc từ service_categories + system_configs) ----- */
 
-const BASE_RATE: Record<string, number> = {
-  BEDSIDE_CARE: 50_000, // / giờ
-  HYGIENE_FEEDING: 45_000, // / giờ
-  VITAL_SIGNS: 120_000, // / lượt
-  INJECTION: 150_000,
-  IV_INFUSION: 250_000,
-  WOUND_DRESSING: 180_000,
-  CATHETER_CARE: 200_000,
-};
+/** Giá gốc lấy từ danh mục (cùng số với seed service_categories). */
+const BASE_RATE: Record<string, number> = Object.fromEntries(SERVICE_CATEGORIES.map((s) => [s.code, s.basePrice]));
 
 const SURCHARGE_NIGHT = 0.2;
 const SURCHARGE_HOLIDAY_MAJOR = 3.0;
@@ -120,24 +113,24 @@ const SAMPLE_BASE = {
 
 const SAMPLE: Booking[] = [
   {
-    ...SAMPLE_BASE, id: 'b-1050', code: 'HC-2026-1050', serviceCode: 'BEDSIDE_CARE', serviceLabel: 'Chăm sóc tại giường (ca 4–24 giờ)',
+    ...SAMPLE_BASE, id: 'b-1050', code: 'HC-2026-1050', serviceCode: 'SRV_SHIFT_8H', serviceLabel: 'Ca chăm sóc toàn diện 8 giờ',
     startAt: '2026-11-14T13:00:00Z', endAt: '2026-11-14T21:00:00Z', paymentMethod: 'BANK_TRANSFER', pricing: sampleQuote(400_000),
     executionStatus: 'CONFIRMED', paymentStatus: 'ESCROW_HELD', disputeStatus: 'NONE', matchingMode: 'DIRECT_REQUEST',
     invitedNurse: { nurseId: 'n-mai', fullName: 'Trần Thị Mai', respondBy: null }, createdAt: '2026-11-13T02:00:00Z',
   },
   {
-    ...SAMPLE_BASE, id: 'b-1042', code: 'HC-2026-1042', serviceCode: 'WOUND_DRESSING', serviceLabel: 'Thay băng, cắt chỉ', isInvasive: true,
+    ...SAMPLE_BASE, id: 'b-1042', code: 'HC-2026-1042', serviceCode: 'SRV_IV_INJECTION', serviceLabel: 'Tiêm dưới da / Tiêm bắp theo đơn (insulin, thuốc duy trì)', isInvasive: true,
     startAt: '2026-11-10T02:00:00Z', endAt: '2026-11-10T03:00:00Z', paymentMethod: 'BANK_TRANSFER', pricing: sampleQuote(180_000),
     executionStatus: 'COMPLETED', paymentStatus: 'ESCROW_HELD', disputeStatus: 'OPEN', matchingMode: 'JOB_BOARD',
     prescriptionReview: 'APPROVED', createdAt: '2026-11-08T02:00:00Z',
   },
   {
-    ...SAMPLE_BASE, id: 'b-1031', code: 'HC-2026-1031', serviceCode: 'HYGIENE_FEEDING', serviceLabel: 'Vệ sinh, hỗ trợ ăn uống',
+    ...SAMPLE_BASE, id: 'b-1031', code: 'HC-2026-1031', serviceCode: 'SRV_ELDER_BATHING', serviceLabel: 'Tắm gội & Vệ sinh toàn thân người cao tuổi',
     startAt: '2026-11-02T01:00:00Z', endAt: '2026-11-02T05:00:00Z', paymentMethod: 'BANK_TRANSFER', pricing: sampleQuote(180_000),
     executionStatus: 'COMPLETED', paymentStatus: 'SETTLED', disputeStatus: 'NONE', matchingMode: 'JOB_BOARD', createdAt: '2026-10-30T02:00:00Z',
   },
   {
-    ...SAMPLE_BASE, id: 'b-1020', code: 'HC-2026-1020', serviceCode: 'VITAL_SIGNS', serviceLabel: 'Theo dõi sinh hiệu',
+    ...SAMPLE_BASE, id: 'b-1020', code: 'HC-2026-1020', serviceCode: 'SRV_WOUND_CARE', serviceLabel: 'Thay băng & Chăm sóc vết thương cơ bản',
     startAt: '2026-10-25T02:00:00Z', endAt: '2026-10-25T03:00:00Z', paymentMethod: 'BANK_TRANSFER', pricing: sampleQuote(120_000),
     executionStatus: 'EXPIRED', paymentStatus: 'UNPAID', disputeStatus: 'NONE', matchingMode: null, createdAt: '2026-10-24T02:00:00Z',
   },
@@ -147,7 +140,7 @@ const SAMPLE: Booking[] = [
 const liveSample = (): Booking => {
   const now = Date.now();
   return {
-    ...SAMPLE_BASE, id: 'b-live', code: 'HC-2026-1060', serviceCode: 'BEDSIDE_CARE', serviceLabel: 'Chăm sóc tại giường (ca 4–24 giờ)',
+    ...SAMPLE_BASE, id: 'b-live', code: 'HC-2026-1060', serviceCode: 'SRV_SHIFT_8H', serviceLabel: 'Ca chăm sóc toàn diện 8 giờ',
     startAt: new Date(now - 155 * 60_000).toISOString(), endAt: new Date(now + 25 * 60_000).toISOString(),
     paymentMethod: 'BANK_TRANSFER', pricing: { ...sampleQuote(150_000), hours: 3 },
     executionStatus: 'IN_PROGRESS', paymentStatus: 'ESCROW_HELD', disputeStatus: 'NONE', matchingMode: 'DIRECT_REQUEST',
@@ -159,7 +152,7 @@ const liveSample = (): Booking => {
 const doneSample = (): Booking => {
   const now = Date.now();
   return {
-    ...SAMPLE_BASE, id: 'b-done', code: 'HC-2026-1058', serviceCode: 'HYGIENE_FEEDING', serviceLabel: 'Vệ sinh, hỗ trợ ăn uống',
+    ...SAMPLE_BASE, id: 'b-done', code: 'HC-2026-1058', serviceCode: 'SRV_ELDER_BATHING', serviceLabel: 'Tắm gội & Vệ sinh toàn thân người cao tuổi',
     startAt: new Date(now - 7 * 3_600_000).toISOString(), endAt: new Date(now - 3 * 3_600_000).toISOString(),
     paymentMethod: 'BANK_TRANSFER', pricing: { ...sampleQuote(180_000), hours: 4 },
     executionStatus: 'COMPLETED', paymentStatus: 'ESCROW_HELD', disputeStatus: 'NONE', matchingMode: 'JOB_BOARD',
@@ -227,6 +220,9 @@ function validateBase(userId: string, body: Partial<CreateBookingRequest>) {
   if (!body.startAt || !body.endAt || Date.parse(body.endAt) <= Date.parse(body.startAt)) {
     return { error: fail(400, 'VALIDATION_ERROR', 'Khung giờ không hợp lệ.') };
   }
+  const hours = (Date.parse(body.endAt) - Date.parse(body.startAt)) / 3_600_000;
+  const okLength = service.unit === 'PER_TIME' ? hours <= 4 : allowedDurations(service).includes(hours);
+  if (!okLength) return { error: fail(400, 'INVALID_DURATION', 'Độ dài ca không hợp lệ cho dịch vụ này.') };
   const profile = profileOf(userId, body.patientProfileId ?? '');
   if (!profile) return { error: fail(403, 'FORBIDDEN', 'Không có quyền truy cập hồ sơ này.') };
   return { service, profile };
