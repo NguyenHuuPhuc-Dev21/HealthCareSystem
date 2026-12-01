@@ -80,13 +80,20 @@ Newest first, every `PENALTY_DEDUCT` with its explanation:
 
 `appealDeadline = null` → not appealable (`DISPUTE_UPHELD`). `reversed = true` → a `PENALTY_REVERSAL` credited it back.
 
+## POST `/wallets/me/deposit/penalties/:txId/evidence-upload-urls`
+
+Body `{ "file_names": ["tin-nhan.png", "giay-kham.pdf"] }` (1–5; JPG / PNG / WebP / PDF) → `PresignedUploadUrlDto[]`
+(`uploadUrl` to PUT the file, `fileId` = `publicUrl` = the key to send as evidence). Only for her own penalty that can
+still be appealed (same 404 / 409 as below); `400 UNSUPPORTED_FILE_TYPE`.
+
 ## POST `/wallets/me/deposit/penalties/:txId/appeal`
 
-Body `{ "reason": "≥ 20 characters", "evidenceKeys": ["dispute-evidence/…"] }` (≤ 5 keys uploaded via presigned URL).
+Body `{ "reason": "≥ 20 characters", "evidenceKeys": ["dispute-evidence/…"] }` (≤ 5 keys from `…/evidence-upload-urls`).
 Creates a dispute with `reason_code = PENALTY_APPEAL` (decided in `disputes`, Phase 6; upheld → `PENALTY_REVERSAL`).
 
 | HTTP | code | When |
 |---|---|---|
+| 400 | `INVALID_EVIDENCE` | a key that is not her own `dispute-evidence/<nurseId>/…` upload (another user's file is never signed for the Admin) |
 | 404 | `PENALTY_NOT_FOUND` | not this nurse's penalty |
 | 409 | `NOT_APPEALABLE` | decided by a dispute, or no booking |
 | 409 | `APPEAL_WINDOW_CLOSED` | after `appealDeadline` (`PENALTY_APPEAL_DAYS`) |
@@ -112,6 +119,10 @@ once, then daily (02:15):
 
 `PUT /nurse/bank-account` body `{ "bankName": "Vietcombank", "accountNumber": "0071006899", "accountHolder": "NGUYEN THI LAN" }`
 (account number: 6–30 digits). `GET` → `{ "bankName", "accountMasked": "•••• 6899", "accountHolder" }` or `null`.
+`bankName` must be the `shortName` of an active bank (case-insensitive, stored as listed) → otherwise `400 INVALID_BANK`.
+
+`GET /banks` (public) → `[{ "code": "VCB", "bin": "970436", "shortName": "Vietcombank", "name": "Ngân hàng TMCP Ngoại thương Việt Nam" }, …]`
+— the Napas / VietQR list of migration `0034_vietnam_banks.sql`, in display order.
 
 ## Profile suspension on a deposit shortfall (BE-2 · migration 0025)
 

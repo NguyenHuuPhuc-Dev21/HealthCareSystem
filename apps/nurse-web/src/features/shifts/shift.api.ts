@@ -154,7 +154,8 @@ export async function addVitalSigns(
 
   const res = await apiClient<ShiftExecutionState>(`/bookings/${payload.bookingId}/vitals`, {
     method: 'POST',
-    body: JSON.stringify(payload.vitals),
+    // Backend shift-logs (BE-2): body `{ vitals: VitalSignRecord }` — schema strict, gửi thẳng object chỉ số sẽ bị 400
+    body: JSON.stringify({ vitals: payload.vitals }),
   });
 
   return {

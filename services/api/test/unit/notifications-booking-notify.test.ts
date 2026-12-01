@@ -37,6 +37,22 @@ describe('notifications — bookingNotify (BE-1 modules)', () => {
     ]);
   });
 
+  it('priority per role: HIGH for the nurse offered an urgent shift, NORMAL for the family', async () => {
+    const got: Notice[] = [];
+    const notify = bookingNotify(
+      { NURSE: 'RADAR_URGENT', PATIENT: 'BOOKING_MATCHED' },
+      { notify: async (n) => void got.push(n), roleOf, priority: { NURSE: NotificationPriority.HIGH, PATIENT: NotificationPriority.NORMAL } },
+    );
+    await notify({ userId: NURSE, bookingId: 'b4', title: 'Có ca khẩn cấp gần bạn', body: '…' });
+    await notify({ userId: FAMILY, bookingId: 'b4', title: 'Đã có điều dưỡng nhận đơn', body: '…' });
+    await notify({ userId: ADMIN, bookingId: 'b4', title: 'T', body: 'B' });
+    expect(got.map((n) => [n.type, n.priority])).toEqual([
+      ['RADAR_URGENT', NotificationPriority.HIGH],
+      ['BOOKING_MATCHED', NotificationPriority.NORMAL],
+      ['SYSTEM', undefined],
+    ]);
+  });
+
   it('a failing notifier rejects — the BE-1 modules catch it, so the business change is never undone', async () => {
     const notify = bookingNotify({ NURSE: 'BOOKING_CANCELLED' }, { notify: async () => { throw new Error('down'); }, roleOf });
     await expect(notify({ userId: NURSE, bookingId: 'b3', title: 'T', body: 'B' })).rejects.toThrow('down');

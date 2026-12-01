@@ -16,7 +16,8 @@ export type CustomerNotificationType =
   | 'DISPUTE_RESOLVED'
   | 'BOOKING_EXPIRED'
   | 'BOOKING_CANCELLED' // prescription-rejection (BE-1) — via bookingNotify
-  | 'BOOKING_NURSE_CANCELLED' // cancellation-policy nurse cancel (BE-1)
+  | 'BOOKING_NURSE_CANCELLED' // cancellation-policy nurse cancel (BE-1), tier-lifecycle re-dispatch (BE-2)
+  | 'BOOKING_MATCHED' // matching-radar / job board: a nurse took the booking (BE-2)
   | 'EXTENSION_UPDATE'; // shift-extend (BE-1): the nurse answered / the extension applied — via bookingNotify
 
 export function vnd(amount: number): string {

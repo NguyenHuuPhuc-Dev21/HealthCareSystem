@@ -35,7 +35,7 @@ import { writeAuditLog } from '../../core/audit';
 import { getConfigNumber } from '../../core/config';
 import { query, withTransaction, type Queryable } from '../../core/database';
 import { AppError, badRequest, conflict, notFound } from '../../core/errors';
-import { buildObjectKey, createUploadUrl } from '../../core/storage';
+import { buildObjectKey, createUploadUrl, objectKeyBelongsTo } from '../../core/storage';
 import { signData, vietQrImageUrl } from '../gateway-webhooks/gateway-webhooks.policy';
 import { getGatewayWebhooksService, simulatorEnabled } from '../gateway-webhooks/gateway-webhooks.service';
 import type { ReceivingAccount } from '../gateway-webhooks/gateway-webhooks.types';
@@ -239,6 +239,13 @@ export class DepositsService {
 
   async appealPenalty(nurseId: string, transactionId: string, body: AppealPenaltyRequest): Promise<{ disputeId: string }> {
     const nowMs = this.nowMs();
+    // Only her own uploads (evidenceUploadUrls): a key of another user's file would otherwise be signed for the Admin
+    // reviewing the appeal — same rule as disputes.open (SEC-02 object ownership).
+    const keys = body.evidenceKeys ?? [];
+    if (keys.length > MAX_APPEAL_EVIDENCE) throw badRequest('VALIDATION_ERROR', `At most ${MAX_APPEAL_EVIDENCE} evidence files`);
+    if (keys.some((k) => !k.startsWith('dispute-evidence/') || !objectKeyBelongsTo(k, nurseId))) {
+      throw badRequest('INVALID_EVIDENCE', 'Evidence must be files you uploaded for this appeal');
+    }
     try {
       return await this.deps.withTx(async (db) => {
         const p = await repo.findPenalty(db, nurseId, transactionId);

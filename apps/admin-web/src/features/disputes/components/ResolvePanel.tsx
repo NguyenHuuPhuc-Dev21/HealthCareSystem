@@ -78,7 +78,9 @@ export function ResolvePanel({ dispute, onResolved }: ResolvePanelProps) {
           Quyết định đã được ghi vào nhật ký kiểm toán (RESOLVE_DISPUTE) và hai bên đã được thông báo.
         </Alert>
         <dl className="dsp-summary">
-          {SUMMARY.filter(([k]) => Number(result[k]) > 0).map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{formatVND(Number(result[k]))}</dd></div>)}
+          {SUMMARY.filter(([k]) => Number(result[k]) > 0).map(([k, label]) => (
+            <div key={k}><dt>{label}</dt><dd>{typeof result[k] === 'boolean' ? 'Đã thực hiện' : formatVND(Number(result[k]))}</dd></div>
+          ))}
           {result.trustScoreDelta !== 0 && <div><dt>TrustScore điều dưỡng</dt><dd>{result.trustScoreDelta}</dd></div>}
         </dl>
         <Button onClick={onResolved}>Xong</Button>

@@ -41,6 +41,7 @@ import { holdEscrow, ledgerEntryExists, ledgerKeys, refundEscrow } from '../gate
 import { vietQrImageUrl } from '../gateway-webhooks/gateway-webhooks.policy';
 import { receivingAccountFromEnv } from '../gateway-webhooks/gateway-webhooks.service';
 import { notifyUser } from '../notifications/notifications.service';
+import { emergencyForBooking } from '../sos/sos.service';
 import { assertRecordAccess } from '../privacy-consent/privacy-consent.service';
 import { loadRates, quotePrice } from '../pricing-engine/pricing-engine.service';
 import { toSnapshot } from '../pricing-engine/pricing-engine.policy';
@@ -187,17 +188,21 @@ export class ShiftLogsService {
     if (!UUID_RE.test(bookingId)) throw notFoundBooking();
     const row = await repo.findShift(this.deps.read, bookingId);
     if (!row || row.customer_id !== customerId) throw notFoundBooking();
-    const [selfieUrl, extensions, surcharge] = await Promise.all([
+    const [selfieUrl, extensions, surcharge, emergency] = await Promise.all([
       row.checkin_selfie_url ? this.deps.selfieUrl(row.checkin_selfie_url) : Promise.resolve(null),
       this.deps.listExtensions ? this.deps.listExtensions({ id: customerId, role: UserRole.PATIENT }, bookingId) : Promise.resolve([]),
       repo.latestSurcharge(this.deps.read, bookingId),
+      emergencyForBooking(this.deps.read, bookingId), // BE-3 sos: the alert the family sees on the tracking screen
     ]);
-    return buildTracking(row, {
-      nowMs: this.nowMs(),
-      selfieUrl,
-      extensions,
-      surcharge: surcharge ? this.surchargeView(row, surcharge) : null,
-    });
+    return {
+      ...buildTracking(row, {
+        nowMs: this.nowMs(),
+        selfieUrl,
+        extensions,
+        surcharge: surcharge ? this.surchargeView(row, surcharge) : null,
+      }),
+      emergency,
+    };
   }
 
   /** ShiftExecutionState of a row (selfie link, surcharge, pending extension, check-out clocks, refusal travel support). */

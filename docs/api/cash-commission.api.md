@@ -18,6 +18,18 @@ then PAID newest first.
 `commissionAmount` = the booking's `platform_fee` (15%, priced in the app; tips are not included).
 `status`: `UNPAID` before `dueAt`, `OVERDUE` from `dueAt` on, `PAID` with `paidAt`.
 
+## GET `/wallets/me/pending-commission`
+
+The nurse-app wallet banner: the most urgent commission still to pay (OVERDUE first, then the nearest deadline).
+
+```json
+{ "hasPendingCommission": true, "bookingId": "…", "bookingCode": "HC-261121-ABC123", "amount": 75000,
+  "dueAt": "2026-11-25T10:00:00.000Z", "hoursRemaining": 6, "overdue": false,
+  "description": "Hoa hồng 15% ca tiền mặt HC-261121-ABC123 cần nộp trong 6 giờ." }
+```
+
+Nothing to pay → `{ "hasPendingCommission": false }`.
+
 ## POST `/bookings/:id/commission-payment-link`
 
 No body. The same booking always gets the same transfer content.

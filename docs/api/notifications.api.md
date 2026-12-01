@@ -69,6 +69,15 @@ Missing / invalid token → HTTP 401 before the upgrade. The server pings every 
 | `BOOKING_NURSE_CANCELLED` | customer | NORMAL | the nurse gave the shift back; re-matching (cancellation-policy nurse cancel) |
 | `DEPOSIT_PENALTY` / `BOOKING_CANCELLED` | nurse | NORMAL | her own cancellation: fine from the deposit (≤ 12 h) or TrustScore only |
 
+### Sent by BE-2 modules (same adapter)
+
+| Type | To | Priority | When |
+|---|---|---|---|
+| `RADAR_URGENT` | nurse | HIGH | an urgent booking is offered to her (matching-radar wave) — SMS after 60 s if unread |
+| `BOOKING_MATCHED` | customer | NORMAL | a nurse took the booking (radar claim) |
+| `GPHN_EXPIRING` | nurse | NORMAL | her GPHN expired: demoted to Tier 1, upload a new one (tier-lifecycle) |
+| `BOOKING_NURSE_CANCELLED` | customer | NORMAL | the nurse lost Tier 2: the booking goes back to matching (tier-lifecycle) |
+
 `data.bookingId` is always set so the apps open the booking. Other modules send through the same notifier
 (see `services/api/src/modules/notifications/README.md`).
 

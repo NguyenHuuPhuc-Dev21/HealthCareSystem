@@ -36,7 +36,11 @@ export function acknowledgeSos(alertId: string) {
 
 /** Chỉ dùng khi chạy mock: giả lập cổng thanh toán nhận tiền nạp thêm cho gia hạn. */
 export function simulateExtensionPaymentForMock(bookingId: string, extensionId: string) {
-  return apiClient<ShiftExtension>(`/mock/bookings/${bookingId}/extensions/${extensionId}/simulate-payment`, { method: 'POST' });
+  if (import.meta.env.VITE_USE_MOCK === 'true') {
+    return apiClient<ShiftExtension>(`/mock/bookings/${bookingId}/extensions/${extensionId}/simulate-payment`, { method: 'POST' });
+  }
+  // API thật ở local: route giả lập của shift-extend (backend bật PAYMENT_SIMULATOR_ENABLED=true)
+  return apiClient<ShiftExtension>(`/bookings/${bookingId}/extensions/${extensionId}/dev/simulate-payment`, { method: 'POST' });
 }
 
 /** Chỉ dùng khi chạy mock: giả lập Admin đóng cảnh báo SOS. */
