@@ -6,6 +6,7 @@
  */
 
 const TOKEN_KEY = 'access_token';
+const REFRESH_KEY = 'refresh_token';
 const USER_KEY = 'auth_user';
 
 export function getAccessToken(): string | null {
@@ -25,6 +26,35 @@ export function getStoredUser<T>(): T | null {
   }
 }
 
+/**
+ * Refresh token (POST /auth/refresh). Với Admin, backend cho refresh token sống `ADMIN_SESSION_IDLE_MINUTES`
+ * (mặc định 30 phút) và đổi token mới mỗi lần làm mới → phiên tồn tại chừng nào Admin còn thao tác.
+ */
+export function getRefreshToken(): string | null {
+  try {
+    return localStorage.getItem(REFRESH_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveRefreshToken(token: string): void {
+  try {
+    localStorage.setItem(REFRESH_KEY, token);
+  } catch {
+    /* bỏ qua */
+  }
+}
+
+/** Đổi access token mới (giữ nguyên user đang lưu). */
+export function saveAccessToken(token: string): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    /* bỏ qua */
+  }
+}
+
 export function saveSession(token: string, user: unknown): void {
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -32,6 +62,7 @@ export function saveSession(token: string, user: unknown): void {
 
 export function clearSession(): void {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(MFA_KEY);
 }

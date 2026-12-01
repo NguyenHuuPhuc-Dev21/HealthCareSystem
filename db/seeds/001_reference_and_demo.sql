@@ -13,10 +13,6 @@ VALUES
   ('50000000-0000-0000-0000-000000000004', 'SRV_SHIFT_8H', 'Ca chăm sóc toàn diện 8 giờ', 'SHIFT_BASED', FALSE, FALSE, 'TIER_1_BASIC', 750000, 'PER_SHIFT', TRUE)
 ON CONFLICT (code) DO NOTHING;
 
--- Shift packages have a fixed length (column from migration 0035; flat PER_SHIFT price for the whole shift)
-UPDATE service_categories SET shift_hours = 4 WHERE code = 'SRV_SHIFT_4H' AND shift_hours IS NULL;
-UPDATE service_categories SET shift_hours = 8 WHERE code = 'SRV_SHIFT_8H' AND shift_hours IS NULL;
-
 -- Group 2: Invasive with medical order (Tier 2 Specialist with valid GPHN only)
 INSERT INTO service_categories (id, code, name, service_type, is_invasive, is_prohibited, required_tier, base_price, unit, is_active)
 VALUES
