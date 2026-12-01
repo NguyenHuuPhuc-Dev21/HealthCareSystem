@@ -18,7 +18,8 @@ export type CustomerNotificationType =
   | 'BOOKING_CANCELLED' // prescription-rejection (BE-1) — via bookingNotify
   | 'BOOKING_NURSE_CANCELLED' // cancellation-policy nurse cancel (BE-1), tier-lifecycle re-dispatch (BE-2)
   | 'BOOKING_MATCHED' // matching-radar / job board: a nurse took the booking (BE-2)
-  | 'EXTENSION_UPDATE'; // shift-extend (BE-1): the nurse answered / the extension applied — via bookingNotify
+  | 'EXTENSION_UPDATE' // shift-extend (BE-1): the nurse answered / the extension applied — via bookingNotify
+  | 'PAYMENT_RECEIPT'; // gateway-webhooks (BE-3): biên lai — tiền ca / gia hạn / phụ phí đã vào escrow hoặc được hoàn
 
 export function vnd(amount: number): string {
   return `${Math.round(amount).toLocaleString('vi-VN')}đ`;
@@ -202,4 +203,73 @@ export function commissionOverdue(nurseId: string): Notice {
 
 export function bookingExpired(n: { userId: string; bookingId: string; title: string; body: string }): Notice {
   return customer({ userId: n.userId, bookingId: n.bookingId, type: 'BOOKING_EXPIRED', title: n.title, body: n.body, data: { bookingId: n.bookingId } });
+}
+
+// ---- biên lai thanh toán (gateway-webhooks, sau COMMIT) ----------------------------------------
+
+export type PaymentReceiptKind = 'BOOKING' | 'EXTENSION' | 'SURCHARGE' | 'DEPOSIT_TOPUP' | 'COMMISSION';
+
+/** dd/MM/yyyy HH:mm theo giờ Việt Nam. */
+function vnTime(d: Date): string {
+  return d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+/**
+ * Biên lai gửi ngay cho người chuyển khoản. `credited` = phần được ghi nhận (giữ trong escrow / cộng ký quỹ / nộp
+ * hoa hồng), `returned` = phần được trả lại. Tiền khách trả nằm trong tài khoản nền tảng (escrow) cho tới khi quyết toán.
+ */
+export function paymentReceipt(
+  userId: string,
+  r: {
+    kind: PaymentReceiptKind;
+    amount: number;
+    credited: number;
+    returned: number;
+    reference: string;
+    orderCode: string;
+    paidAt: Date;
+    bookingId?: string;
+    bookingCode?: string;
+    refId?: string;
+  },
+): Notice {
+  const label: Record<PaymentReceiptKind, string> = {
+    BOOKING: `tiền ca ${r.bookingCode ?? ''}`.trim(),
+    EXTENSION: `gia hạn ca ${r.bookingCode ?? ''}`.trim(),
+    SURCHARGE: `phụ phí ca ${r.bookingCode ?? ''}`.trim(),
+    DEPOSIT_TOPUP: 'nạp ký quỹ',
+    COMMISSION: `hoa hồng ca tiền mặt ${r.bookingCode ?? ''}`.trim(),
+  };
+  const where: Record<PaymentReceiptKind, string> = {
+    BOOKING: `CareNest đang giữ ${vnd(r.credited)} (escrow); tiền chỉ chuyển cho điều dưỡng khi ca hoàn tất và quyết toán.`,
+    EXTENSION: `CareNest đang giữ ${vnd(r.credited)} (escrow) cho phần gia hạn.`,
+    SURCHARGE: `CareNest đang giữ ${vnd(r.credited)} (escrow) cho phụ phí.`,
+    DEPOSIT_TOPUP: `Đã cộng ${vnd(r.credited)} vào ký quỹ.`,
+    COMMISSION: `Đã ghi nhận nộp hoa hồng ${vnd(r.credited)}.`,
+  };
+  const lines = [
+    r.credited > 0 ? where[r.kind] : null,
+    r.returned > 0 ? `Hoàn trả ${vnd(r.returned)} về tài khoản đã chuyển.` : null,
+    `Mã GD: ${r.reference} · Nội dung CK: ${r.orderCode} · ${vnTime(r.paidAt)}`,
+  ].filter(Boolean);
+  const notice: Notice = {
+    userId,
+    bookingId: r.bookingId ?? null,
+    type: 'PAYMENT_RECEIPT',
+    title: `Biên lai: đã nhận ${vnd(r.amount)} — ${label[r.kind]}`,
+    body: lines.join(' '),
+    data: {
+      kind: r.kind,
+      amount: String(r.amount),
+      credited: String(r.credited),
+      returned: String(r.returned),
+      reference: r.reference,
+      orderCode: r.orderCode,
+      paidAt: r.paidAt.toISOString(),
+      ...(r.bookingId ? { bookingId: r.bookingId } : {}),
+      ...(r.bookingCode ? { bookingCode: r.bookingCode } : {}),
+      ...(r.refId ? { topupId: r.refId } : {}),
+    },
+  };
+  return notice;
 }

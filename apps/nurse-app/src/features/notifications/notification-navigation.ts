@@ -107,6 +107,16 @@ export function resolveNotificationTarget(
     case 'DEPOSIT_REFUND_STATUS':
       return { routeName: 'AccountClosure' };
 
+    // Biên lai thanh toán: nạp ký quỹ → Ký quỹ; nộp hoa hồng → Nộp hoa hồng
+    case 'PAYMENT_RECEIPT':
+      if (data?.kind === 'COMMISSION') {
+        return {
+          routeName: 'CommissionPayment',
+          params: data?.bookingId ? { bookingId: String(data.bookingId) } : undefined,
+        };
+      }
+      return { routeName: 'Deposit' };
+
     case 'SETTLEMENT_DONE':
     case 'WITHDRAWAL_UPDATE':
       return {

@@ -37,6 +37,10 @@ export function getNotificationRoute(notif: NotificationDto): string {
     case 'DEPOSIT_REFUND_STATUS':
       return '/wallet/deposit';
 
+    // Biên lai: nạp ký quỹ → trang ký quỹ; nộp hoa hồng → trang hoa hồng
+    case 'PAYMENT_RECEIPT':
+      return data?.kind === 'COMMISSION' ? '/wallet/commission' : '/wallet/deposit';
+
     // 6. Quyết toán & Rút tiền (W01, W05)
     case 'SETTLEMENT_DONE':
     case 'WITHDRAWAL_UPDATE':
@@ -95,6 +99,7 @@ export function getNotificationCategory(type: NurseNotificationType): {
 
     case 'SETTLEMENT_DONE':
     case 'WITHDRAWAL_UPDATE':
+    case 'PAYMENT_RECEIPT':
       return { label: 'Ví & Rút tiền', tagClass: 'badge-green' };
 
     case 'CREDENTIAL_REVIEWED':
