@@ -58,7 +58,19 @@ Missing / invalid token → HTTP 401 before the upgrade. The server pings every 
 | `COMMISSION_OVERDUE` | nurse | HIGH | suspended for an overdue cash commission |
 | `BOOKING_EXPIRED` | customer | NORMAL | booking expired (booking-expiry) |
 
-Other modules send through the same notifier (see `services/api/src/modules/notifications/README.md`).
+### Sent by BE-1 modules (wired through `bookingNotify`, type chosen by the recipient's role)
+
+| Type | To | Priority | When |
+|---|---|---|---|
+| `EXTENSION_REQUEST` | nurse | NORMAL | the family asks to extend the shift (shift-extend) |
+| `EXTENSION_UPDATE` | customer | NORMAL | the nurse answered / the extension took effect (shift-extend) |
+| `BOOKING_CANCELLED` | nurse | NORMAL | the family cancelled her shift (cancellation-policy) |
+| `BOOKING_CANCELLED` | customer | NORMAL | shift cancelled on site for an invalid medical order, refunded (prescription-rejection) |
+| `BOOKING_NURSE_CANCELLED` | customer | NORMAL | the nurse gave the shift back; re-matching (cancellation-policy nurse cancel) |
+| `DEPOSIT_PENALTY` / `BOOKING_CANCELLED` | nurse | NORMAL | her own cancellation: fine from the deposit (≤ 12 h) or TrustScore only |
+
+`data.bookingId` is always set so the apps open the booking. Other modules send through the same notifier
+(see `services/api/src/modules/notifications/README.md`).
 
 ## 4. SMS fallback (TC-NFR-01)
 
