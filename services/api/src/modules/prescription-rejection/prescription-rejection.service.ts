@@ -15,6 +15,7 @@ import { getPool, withTransaction, type Queryable } from '../../core/database';
 import { AppError, badRequest, notFound } from '../../core/errors';
 import * as storage from '../../core/storage';
 import { refundEscrow } from '../gateway-webhooks/gateway-webhooks.ledger';
+import { bookingNotify } from '../notifications/notifications.service';
 import { refundDue, rejectionOpensAt, rejectionProblem } from './prescription-rejection.policy';
 import * as repo from './prescription-rejection.repo';
 import { EVIDENCE_CONTENT_TYPES } from './prescription-rejection.schema';
@@ -202,6 +203,8 @@ export function getPrescriptionRejectionService(): PrescriptionRejectionService 
       withTx: (fn) => withTransaction((client) => fn(client)),
       getNumber: getConfigNumber,
       maxUploadBytes: storage.MAX_UPLOAD_BYTES,
+      // notifications (BE-3): the family learns the shift was cancelled on site and refunded
+      notify: bookingNotify({ PATIENT: 'BOOKING_CANCELLED' }),
     });
   }
   return singleton;

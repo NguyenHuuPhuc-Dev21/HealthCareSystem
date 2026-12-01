@@ -21,6 +21,7 @@ import { AppError, badRequest, notFound } from '../../core/errors';
 import { holdEscrow, ledgerEntryExists, ledgerKeys, refundEscrow } from '../gateway-webhooks/gateway-webhooks.ledger';
 import { vietQrImageUrl } from '../gateway-webhooks/gateway-webhooks.policy';
 import { receivingAccountFromEnv } from '../gateway-webhooks/gateway-webhooks.service';
+import { bookingNotify } from '../notifications/notifications.service';
 import { loadRates, quotePrice } from '../pricing-engine/pricing-engine.service';
 import { toSnapshot } from '../pricing-engine/pricing-engine.policy';
 import { extensionPaymentCode, hourlyRate, hoursToMs, nextShiftConflict, requestProblem, viewStatus } from './shift-extend.policy';
@@ -371,6 +372,8 @@ export function getShiftExtendService(): ShiftExtendService {
       withTx: (fn) => withTransaction((client) => fn(client)),
       getNumber: getConfigNumber,
       receivingAccount: () => receivingAccountFromEnv(),
+      // notifications (BE-3): the nurse is asked to approve, the family hears the outcome
+      notify: bookingNotify({ NURSE: 'EXTENSION_REQUEST', PATIENT: 'EXTENSION_UPDATE' }),
     });
   }
   return singleton;

@@ -62,9 +62,11 @@ Use `loadSlaRules()` and the function of the row, then `insertOutcome` (repo) so
 
 ## Open items
 
-1. **Settlement of the held shares** (rows 2–3) — needs `settlements` / `wallets-ledger` (BE-3, Phase 5).
+1. **Settlement of the held shares** (rows 2–4) — done (BE-3): `settlements.sweep` pays `settlement_status = PENDING`
+   outcomes (`settleCancellationShare`) and marks them `DONE`.
 2. **TrustScore** — the engine returns the delta; applying it (and SUSPENDED below 60) is `reviews-trustscore` (BE-1, Phase 6).
-3. **Notifications** — optional `notify` dependency, wired when `core/notifications` exposes a shared service.
+3. **Notifications** — done (BE-3): customer cancel passes `bookingNotify({ NURSE: 'BOOKING_CANCELLED', PATIENT: 'BOOKING_CANCELLED' })`;
+   nurse cancel sends `BOOKING_NURSE_CANCELLED` / `DEPOSIT_PENALTY` / `BOOKING_CANCELLED` through `notifyUser`.
 4. **`GET /refunds` scenarios** — besides the 9 rows it can return `INVALID_PRESCRIPTION` (prescription-rejection) and
    `OTHER` (late or extra payment refunds); patient-web to add them to `RefundScenario`.
 
@@ -82,5 +84,7 @@ CONFIRMED booking, before its start. One transaction under the booking lock:
 After COMMIT: `matching-radar.redispatch` (key `redispatch:<booking>:<nurse>`, released nurse excluded) and notices
 (customer `BOOKING_NURSE_CANCELLED`, nurse `DEPOSIT_PENALTY` / `BOOKING_CANCELLED`).
 
-**Open (BE-3):** paying `bookings.urgent_bonus_amount` to the replacement nurse at settlement (`TxType.URGENT_BONUS`) —
-settlements does not do it yet.
+**Urgent bonus — done (BE-3, `settlements.bonus`):** the nurse who works the shift receives `URGENT_BONUS`
+= min(`urgent_bonus_amount`, the `NURSE_LATE_CANCEL` fines still standing on the booking), with the settlement of a
+transfer shift or the commission payment of a cash shift. A fine reversed by an upheld appeal before the payout is
+not paid out; after it, the platform bears it. See `docs/api/settlements.api.md`.

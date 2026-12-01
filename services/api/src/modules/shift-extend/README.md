@@ -75,6 +75,6 @@ Until this is wired, bank-transfer extensions stop at `AWAITING_PAYMENT` (the de
 3. **PO values** — 30-minute deadline and 4-hour maximum. Note the patient-web mock currently allows requests only in the
    *last* 30 minutes; this module follows the SRS wording (until 30 minutes before the end). FE-1 to align.
 4. **Per-hour price of shift/task services** — pro rata of the catalogue price; to confirm with the PO.
-5. **Notifications** — optional `notify` dependency (nurse on request, customer on answer), wired when `core/notifications`
-   exposes a shared service, like booking-expiry.
+5. **Notifications** — done (BE-3): the singleton passes `bookingNotify({ NURSE: 'EXTENSION_REQUEST', PATIENT: 'EXTENSION_UPDATE' })`
+   (in-app + WebSocket + push).
 6. **Realtime** — the apps poll `GET /bookings/:id/extensions`; WebSocket push is part of the shared realtime work.

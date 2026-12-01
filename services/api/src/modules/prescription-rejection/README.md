@@ -48,13 +48,12 @@ after accepting must still be able to refuse an invalid order on site.
 
 ## Open items
 
-1. **Travel support payout** — recorded as owed (`PENDING`), not paid. `wallets-ledger` (BE-3, Phase 5) needs a way to
-   pay from the operations fund (a ledger type and a platform wallet), then sets `travel_support_status = PAID` and
-   `travel_support_paid_at`. `idx_prescription_rejections_unpaid` lists what is due.
+1. **Travel support payout** — done (BE-3): the `wallets-ledger.travel-support-sweep` job pays each `PENDING` row
+   (`TRAVEL_SUPPORT` ledger row into the nurse's available balance, migration 0016) and sets
+   `travel_support_status = PAID`, `travel_support_paid_at`.
 2. **Time window** — `PRESCRIPTION_REJECTION_WINDOW_MINUTES = 60` is a proposed value (PO). When `check-in` (BE-2) exists,
    the rule should become "after check-in", so the nurse is provably on site.
-3. **Customer notice** — sent through an optional `notify` dependency, like `booking-expiry` and `matching-radar`;
-   wired when `core/notifications` exposes a shared service.
+3. **Customer notice** — done (BE-3): the singleton passes `bookingNotify({ PATIENT: 'BOOKING_CANCELLED' })`.
 4. **FE contract** — `RejectPrescriptionRequest` in `packages/shared` sends the photo as base64. This API takes a
    presigned upload instead (files never go through the API, body limit 1 MB); FE-2 to switch.
 5. **Admin review** of rejections (to catch abuse) is not specified in SRS v2.0.

@@ -10,7 +10,14 @@ import { NotificationPriority, type NurseNotificationType } from '@healthcare-sy
 import type { Notice } from './notifications.types';
 
 /** Customer-side types (patient-web). */
-export type CustomerNotificationType = 'DISPUTE_OPENED' | 'DISPUTE_UPDATED' | 'DISPUTE_RESOLVED' | 'BOOKING_EXPIRED';
+export type CustomerNotificationType =
+  | 'DISPUTE_OPENED'
+  | 'DISPUTE_UPDATED'
+  | 'DISPUTE_RESOLVED'
+  | 'BOOKING_EXPIRED'
+  | 'BOOKING_CANCELLED' // prescription-rejection (BE-1) — via bookingNotify
+  | 'BOOKING_NURSE_CANCELLED' // cancellation-policy nurse cancel (BE-1)
+  | 'EXTENSION_UPDATE'; // shift-extend (BE-1): the nurse answered / the extension applied — via bookingNotify
 
 export function vnd(amount: number): string {
   return `${Math.round(amount).toLocaleString('vi-VN')}đ`;
