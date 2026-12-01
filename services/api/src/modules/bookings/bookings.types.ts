@@ -30,6 +30,8 @@ export type ServiceRow = {
   base_price: string | number;
   unit: ServiceUnit;
   is_active: boolean;
+  /** Fixed shift length in hours for a shift package (0035); null = any of 4/8/12/24. */
+  shift_hours?: number | null;
 };
 
 export type BookingRow = {

@@ -16,7 +16,7 @@ import { badRequest, conflict, notFound } from '../../core/errors';
 import { catalogProblem, changedFields } from './admin-catalog.policy';
 import * as repo from './admin-catalog.repo';
 import { toColumns, type CreateServiceBody, type UpdateServiceBody } from './admin-catalog.schema';
-import type { EditableFields, ServiceCategoryDto, ServiceCategoryRow } from './admin-catalog.types';
+import type { EditableFields, PublicServiceDto, ServiceCategoryDto, ServiceCategoryRow } from './admin-catalog.types';
 
 export interface AdminCatalogDeps {
   read: Queryable;
@@ -64,6 +64,26 @@ export class AdminCatalogService {
   /** GET /admin/services/categories → { items } — every service, hidden and prohibited ones included. */
   async list(): Promise<{ items: ServiceCategoryDto[] }> {
     return { items: (await repo.listServices(this.deps.read)).map(toDto) };
+  }
+
+  /**
+   * GET /services → { items } — the public catalog patient-web books from (codes match POST /bookings).
+   * Hidden (is_active = false) and prohibited services never appear.
+   */
+  async listPublic(): Promise<{ items: PublicServiceDto[] }> {
+    const rows = await repo.listPublicServices(this.deps.read);
+    return {
+      items: rows.map((r) => ({
+        code: r.code,
+        name: r.name,
+        serviceType: r.service_type,
+        isInvasive: r.is_invasive,
+        requiredTier: r.required_tier,
+        basePrice: Number(r.base_price),
+        unit: r.unit,
+        shiftHours: r.shift_hours === null ? null : Number(r.shift_hours),
+      })),
+    };
   }
 
   /** POST /admin/services/categories */

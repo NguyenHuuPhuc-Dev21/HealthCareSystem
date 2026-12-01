@@ -5,7 +5,8 @@ import { getErrorMessage } from '../../lib/errors';
 import { useAuth } from '../auth';
 import { searchNurses, toTimeWindow } from './nurse-search.api';
 import { Link } from 'react-router-dom';
-import { EMPTY_FILTERS, SERVICE_CATEGORIES } from './nurse-search.types';
+import { EMPTY_FILTERS } from './nurse-search.types';
+import { findService, useServiceCatalog } from '../service-catalog/service-catalog';
 import type { NurseSearchFilters, NurseSummary } from './nurse-search.types';
 import { NurseCard } from './components/NurseCard';
 import { NurseFilters } from './components/NurseFilters';
@@ -18,6 +19,7 @@ type Status = 'loading' | 'ready' | 'error';
  */
 export function NurseSearchPage() {
   const { user, signOut } = useAuth();
+  const catalog = useServiceCatalog();
   const [filters, setFilters] = useState<NurseSearchFilters>(EMPTY_FILTERS);
   const [items, setItems] = useState<NurseSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -64,7 +66,7 @@ export function NurseSearchPage() {
     setTotal(res.data.total);
   };
 
-  const invasiveSelected = SERVICE_CATEGORIES.find((s) => s.code === filters.service)?.group === 'INVASIVE';
+  const invasiveSelected = findService(catalog.services, filters.service)?.group === 'INVASIVE';
 
   /** Mời trực tiếp: mang theo dịch vụ/khung giờ đang lọc sang luồng đặt ca để khách khỏi nhập lại. */
   const inviteHref = (n: NurseSummary) => {
