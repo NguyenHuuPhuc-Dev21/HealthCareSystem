@@ -19,6 +19,7 @@ import { CareLog } from './components/CareLog';
 import { CheckInCard } from './components/CheckInCard';
 import { ExtendModal } from './components/ExtendModal';
 import { ExtensionsCard } from './components/ExtensionsCard';
+import { LiveLocationCard } from './components/LiveLocationCard';
 import { SurchargeCard } from './components/SurchargeCard';
 import { VitalsPanel } from './components/VitalsPanel';
 
@@ -163,6 +164,9 @@ export function ShiftTrackingPage() {
           )}
           {data.nurse && <p className="bt-sub">Điều dưỡng: <b>{data.nurse.fullName}</b> · {data.nurse.tier === 'TIER_2_SPECIALIST' ? 'Cấp 2' : 'Cấp 1'}</p>}
         </section>
+
+        {/* Bản đồ vị trí điều dưỡng (chỉ khi ca đã xác nhận hoặc đang thực hiện) */}
+        <LiveLocationCard bookingId={data.bookingId} live={data.executionStatus === 'CONFIRMED' || data.executionStatus === 'IN_PROGRESS'} />
 
         {/* Khẩn cấp + gia hạn (chỉ khi ca đang thực hiện) */}
         {data.executionStatus === 'IN_PROGRESS' && (

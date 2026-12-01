@@ -31,6 +31,8 @@ import { ShiftExecutionState } from './shift.types';
 import { useAuth } from '../auth/AuthContext';
 import { USE_MOCK_AUTH } from '../../lib/mock-flags';
 import { Modal, ModalCloseButton } from '../../components';
+import { LiveMap } from '../../components/LiveMap';
+import { subscribeLiveLocation, type NursePosition } from '../../lib/location';
 import { ChatPanel } from '../chat/ChatPanel';
 import { useConversation } from '../chat/useConversation';
 import {
@@ -132,6 +134,9 @@ export const ShiftDetailPage: React.FC = () => {
   const [showOpenDisputeModal, setShowOpenDisputeModal] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [liveDistanceKm, setLiveDistanceKm] = useState<number | null>(null);
+  // Vị trí của chính điều dưỡng (GPS trình duyệt, cập nhật liên tục) để vẽ trên bản đồ cùng nhà bệnh nhân.
+  const [myPosition, setMyPosition] = useState<NursePosition | null>(null);
+  useEffect(() => subscribeLiveLocation(setMyPosition), []);
   const cancelModalTitleId = useId();
   const cancelBaseId = useId();
 
@@ -674,17 +679,11 @@ export const ShiftDetailPage: React.FC = () => {
 
               {shiftExecState?.patientLatitude && shiftExecState?.patientLongitude ? (
                 <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border-hairline)' }}>
-                  <iframe
-                    title={`Bản đồ vị trí ${job.patientName}`}
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${
-                      shiftExecState.patientLongitude - 0.004
-                    },${shiftExecState.patientLatitude - 0.004},${
-                      shiftExecState.patientLongitude + 0.004
-                    },${shiftExecState.patientLatitude + 0.004}&layer=mapnik&marker=${
-                      shiftExecState.patientLatitude
-                    },${shiftExecState.patientLongitude}`}
-                    style={{ width: '100%', height: 220, border: 0, display: 'block' }}
-                    loading="lazy"
+                  <LiveMap
+                    care={{ lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude, label: `Nhà ${job.patientName}` }}
+                    nurse={myPosition ? { lat: myPosition.lat, lng: myPosition.lng, label: 'Bạn' } : null}
+                    height={220}
+                    ariaLabel={`Bản đồ vị trí của bạn và nhà ${job.patientName}`}
                   />
                   {((job.distanceKm > 0 ? job.distanceKm : liveDistanceKm) ?? 0) > 0 && (
                     <span className="gps-chip" style={{ position: 'absolute', top: 10, left: 10 }}>
