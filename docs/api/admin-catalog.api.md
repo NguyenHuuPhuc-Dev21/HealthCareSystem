@@ -50,7 +50,7 @@ Order: `serviceType`, non-invasive first, `shiftHours`, `basePrice`, `code`. `Ca
 }
 ```
 
-`shiftHours` (migration `0035_service_shift_hours.sql`): fixed length of a shift package — 4, 8, 12 or 24 — or `null`
+`shiftHours` (migration `0035_service_shift_hours.sql`, seed `006_service_shift_hours.sql`): fixed length of a shift package — 4, 8, 12 or 24 — or `null`
 (task-based, or a shift that may last any of 4/8/12/24 hours). When it is set, a booking for that service must last
 exactly that long, otherwise `400 INVALID_DURATION` (a `PER_SHIFT` price is flat for the whole shift).
 Seeded: `SRV_SHIFT_4H` = 4, `SRV_SHIFT_8H` = 8. Admin endpoints above do not edit it yet (set it with SQL for a new package).
