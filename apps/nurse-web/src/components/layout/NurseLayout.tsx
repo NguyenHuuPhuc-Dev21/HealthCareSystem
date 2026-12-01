@@ -20,6 +20,7 @@ import { maskPhone } from '../../lib/formatters';
 import { startLiveLocation } from '../../lib/location';
 import { DepositWarningBanner } from '../DepositWarningBanner';
 import { CommissionOverdueBanner } from '../CommissionOverdueBanner';
+import { LocationBanner } from '../LocationBanner';
 
 export function LogoMark({ size = 33 }: { size?: number }) {
   return (
@@ -474,6 +475,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
       <CommissionOverdueBanner />
       <DepositWarningBanner />
+      <LocationBanner />
 
       {mobileNavOpen && (
         <nav
