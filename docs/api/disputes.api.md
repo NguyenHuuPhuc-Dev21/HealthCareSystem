@@ -146,6 +146,7 @@ Additional endpoints and the exact rules as implemented:
 | Method | Path | Role | Data |
 |---|---|---|---|
 | POST | `/disputes/:id/evidence-upload-urls` `{ "file_names": ["a.jpg"] }` | party | `PresignedUploadUrlDto[]` — `fileId` = `publicUrl` = storage key to send back as evidence |
+| POST | `/bookings/:id/disputes/evidence-upload-urls` `{ "file_names": ["a.jpg"] }` | party of the booking | same, **before** opening: upload, then `POST /bookings/:id/disputes` with the keys. Same checks as opening (403 not a party, 409 `DISPUTE_EXISTS` / `DISPUTE_WINDOW_CLOSED` / `NOT_DISPUTABLE`) |
 | GET | `/patient/disputes` | PATIENT | `DisputeDto[]` (booking disputes on her bookings) |
 | GET | `/admin/disputes?status=` | ADMIN | `DisputeDto[]`, open ones first (oldest first) |
 | PATCH | `/admin/disputes/:id/resolve` `{ "resolution", "notes", "depositDeduction"? }` | ADMIN | `{ updated, outcome, refunded, released, trustScoreDelta, depositDeducted, penaltyReversed }` |

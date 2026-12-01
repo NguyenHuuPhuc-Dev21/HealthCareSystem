@@ -3,6 +3,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Modal } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { submitOnboarding } from './onboarding.api';
+import {
+    GPHN_AUTHORITY_OPTIONS,
+    GPHN_SCOPE_OPTIONS,
+    gphnDateErrors,
+    localTodayIso,
+    nextDayIso,
+} from '../../lib/gphn-fields';
 
 const DRAFT_KEY = 'onboarding_draft_v1';
 
@@ -46,33 +53,67 @@ const CameraCapture: React.FC<{ file: File | null; onCapture: (f: File | null) =
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
     const [running, setRunning] = useState(false);
+    const [ready, setReady] = useState(false);
     const [camError, setCamError] = useState('');
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const start = async () => {
         setCamError('');
+        setReady(false);
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false,
+            });
             streamRef.current = stream;
-            if (videoRef.current) videoRef.current.srcObject = stream;
-            setRunning(true);
+            setRunning(true); // <video> chỉ được render sau bước này → gắn stream trong useEffect bên dưới
         } catch {
-            setCamError('Không mở được camera. Vui lòng cho phép quyền camera rồi thử lại.');
+            setCamError('Không mở được camera. Vui lòng cho phép quyền camera (biểu tượng ổ khoá cạnh địa chỉ trang) rồi thử lại.');
         }
     };
+
+    // Gắn stream vào <video> sau khi phần tử đã có trên trang. Trước đây gán srcObject lúc videoRef còn null
+    // (video chưa render) nên khung hình đen và ảnh chụp ra cũng đen.
+    useEffect(() => {
+        const video = videoRef.current;
+        const stream = streamRef.current;
+        if (!running || !video || !stream) return;
+        video.srcObject = stream;
+        video.onloadedmetadata = () => {
+            void video.play().catch(() => undefined);
+            setReady(true);
+        };
+    }, [running]);
 
     const stop = () => {
         streamRef.current?.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
+        if (videoRef.current) videoRef.current.srcObject = null;
         setRunning(false);
+        setReady(false);
     };
+
+    // Ảnh xem trước của ảnh đã chụp
+    useEffect(() => {
+        if (!file) {
+            setPreviewUrl(null);
+            return;
+        }
+        const url = URL.createObjectURL(file);
+        setPreviewUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [file]);
 
     const capture = () => {
         const video = videoRef.current;
-        if (!video) return;
+        if (!video || !ready || video.videoWidth === 0) {
+            setCamError('Camera chưa sẵn sàng, đợi một chút rồi bấm chụp lại.');
+            return;
+        }
         const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth || 640;
-        canvas.height = video.videoHeight || 480;
-        canvas.getContext('2d')?.drawImage(video, 0, 0);
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((blob) => {
             if (blob) onCapture(new File([blob], `chan-dung-${Date.now()}.jpg`, { type: 'image/jpeg' }));
             stop();
@@ -83,7 +124,18 @@ const CameraCapture: React.FC<{ file: File | null; onCapture: (f: File | null) =
 
     return (
         <div className="camera-box">
-            {file && <div className="alert-info">Đã chụp: {file.name} — chụp lại nếu ảnh chưa rõ mặt.</div>}
+            {file && !running && (
+                <>
+                    {previewUrl && (
+                        <img
+                            src={previewUrl}
+                            alt="Ảnh chân dung vừa chụp"
+                            style={{ width: '100%', maxWidth: 480, borderRadius: 12, display: 'block', marginBottom: 8 }}
+                        />
+                    )}
+                    <div className="alert-info">Đã chụp ảnh chân dung — chụp lại nếu ảnh chưa rõ mặt.</div>
+                </>
+            )}
             {!running && (
                 <Button type="button" variant="secondary" onClick={start}>
                     {file ? 'Mở camera chụp lại' : 'Mở camera để chụp'}
@@ -93,8 +145,8 @@ const CameraCapture: React.FC<{ file: File | null; onCapture: (f: File | null) =
                 <>
                     <video ref={videoRef} autoPlay playsInline muted />
                     <div className="actions-row">
-                        <Button type="button" onClick={capture}>
-                            Chụp ảnh chân dung
+                        <Button type="button" onClick={capture} disabled={!ready}>
+                            {ready ? 'Chụp ảnh chân dung' : 'Đang mở camera…'}
                         </Button>
                         <Button type="button" variant="secondary" onClick={stop}>
                             Tắt camera
@@ -171,7 +223,8 @@ export const OnboardingWizard: React.FC = () => {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, text }));
     }, [step, text]);
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localTodayIso();
+    const gphnErr = gphnDateErrors(text.gphnIssuedDate, text.gphnExpiryDate, today);
     const canNext = (): boolean => {
         switch (step) {
             case 0:
@@ -187,10 +240,11 @@ export const OnboardingWizard: React.FC = () => {
                     !!text.gphnNumber &&
                     !!text.gphnIssuedDate &&
                     !!text.gphnExpiryDate &&
-                    text.gphnExpiryDate > today &&
-                    text.gphnExpiryDate > text.gphnIssuedDate &&
-                    !!text.gphnAuthority &&
-                    !!text.scopeOfPractice
+                    !gphnErr.issued &&
+                    !gphnErr.expiry &&
+                    !!text.gphnNumber.trim() &&
+                    !!text.gphnAuthority.trim() &&
+                    !!text.scopeOfPractice.trim()
                 );
             default:
                 return true;
@@ -328,38 +382,62 @@ export const OnboardingWizard: React.FC = () => {
                                     <input
                                         id="gphn-issued"
                                         type="date"
+                                        max={today}
                                         value={text.gphnIssuedDate}
                                         onChange={(e) => setField('gphnIssuedDate', e.target.value)}
+                                        aria-invalid={!!gphnErr.issued}
                                     />
+                                    {gphnErr.issued && <div className="alert-error" role="alert">{gphnErr.issued}</div>}
                                 </div>
                                 <div className="field">
                                     <label htmlFor="gphn-authority">Cơ quan cấp GPHN *</label>
                                     <input
                                         id="gphn-authority"
                                         type="text"
-                                        placeholder="Sở Y tế TP. Đà Nẵng"
+                                        list="gphn-authority-options"
+                                        autoComplete="off"
+                                        placeholder="Gõ hoặc chọn, vd. Sở Y tế TP. Đà Nẵng"
                                         value={text.gphnAuthority}
                                         onChange={(e) => setField('gphnAuthority', e.target.value)}
                                     />
+                                    <datalist id="gphn-authority-options">
+                                        {GPHN_AUTHORITY_OPTIONS.map((o) => (
+                                            <option key={o} value={o} />
+                                        ))}
+                                    </datalist>
                                 </div>
                                 <div className="field">
                                     <label htmlFor="gphn-scope">Phạm vi hành nghề *</label>
                                     <input
                                         id="gphn-scope"
                                         type="text"
-                                        placeholder="Điều dưỡng đa khoa"
+                                        list="gphn-scope-options"
+                                        autoComplete="off"
+                                        placeholder="Gõ hoặc chọn, vd. Điều dưỡng đa khoa"
                                         value={text.scopeOfPractice}
                                         onChange={(e) => setField('scopeOfPractice', e.target.value)}
                                     />
+                                    <datalist id="gphn-scope-options">
+                                        {GPHN_SCOPE_OPTIONS.map((o) => (
+                                            <option key={o} value={o} />
+                                        ))}
+                                    </datalist>
                                 </div>
                                 <div className="field">
                                     <label htmlFor="gphn-exp">Ngày hết hạn của GPHN *</label>
                                     <input
                                         id="gphn-exp"
                                         type="date"
+                                        min={nextDayIso(
+                                            text.gphnIssuedDate && text.gphnIssuedDate > today ? text.gphnIssuedDate : today
+                                        )}
                                         value={text.gphnExpiryDate}
                                         onChange={(e) => setField('gphnExpiryDate', e.target.value)}
+                                        aria-invalid={!!gphnErr.expiry}
                                     />
+                                    {gphnErr.expiry && gphnErr.expiry.startsWith('Ngày hết hạn phải sau ngày cấp') && (
+                                        <div className="alert-error" role="alert">{gphnErr.expiry}</div>
+                                    )}
                                 </div>
                                 {text.gphnExpiryDate && text.gphnExpiryDate <= today && (
                                     <div className="alert-error">

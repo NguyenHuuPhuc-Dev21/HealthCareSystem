@@ -25,6 +25,8 @@ import { JobItem } from '../job-board/job-board.types';
 import { CheckInModal } from './components/CheckInModal';
 import { InvalidPrescriptionModal } from './components/InvalidPrescriptionModal';
 import { getMyShifts, getShiftExecutionState } from './shift.api';
+import { cancelShiftAsNurse, getNurseCancelPreview } from './nurse-cancel.api';
+import type { NurseCancelPreview } from './nurse-cancel.api';
 import { ShiftExecutionState } from './shift.types';
 import { useAuth } from '../auth/AuthContext';
 import { USE_MOCK_AUTH } from '../../lib/mock-flags';
@@ -123,6 +125,9 @@ export const ShiftDetailPage: React.FC = () => {
   const [cancelReason, setCancelReason] = useState('Lý do sức khỏe / việc gia đình đột xuất');
   const [cancelNote, setCancelNote] = useState('');
   const [cancelNotice, setCancelNotice] = useState<string | null>(null);
+  const [cancelPreview, setCancelPreview] = useState<NurseCancelPreview | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [existingDispute, setExistingDispute] = useState<DisputeDto | null>(null);
   const [showOpenDisputeModal, setShowOpenDisputeModal] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState(false);
@@ -837,7 +842,8 @@ export const ShiftDetailPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Cancellation Rule */}
+            {/* Cancellation Rule — chỉ huỷ được ca đã nhận, chưa bắt đầu (cancellation-policy) */}
+            {job.status === 'CONFIRMED' && shiftExecState?.executionStatus !== 'IN_PROGRESS' && (
             <div className="card" style={{ padding: '20px 24px', borderColor: '#F3C2C2' }}>
               <h3 style={{ color: 'var(--red)', fontSize: 'var(--text-body-lg)', marginBottom: 5 }}>Hủy ca này</h3>
               <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', margin: 0 }}>
@@ -854,12 +860,21 @@ export const ShiftDetailPage: React.FC = () => {
                   className="btn btn-secondary"
                   type="button"
                   style={{ minHeight: 48, color: 'var(--red)', borderColor: '#F3C2C2', marginTop: 12 }}
-                  onClick={() => setShowCancelModal(true)}
+                  onClick={() => {
+                    setShowCancelModal(true);
+                    setCancelError(null);
+                    setCancelPreview(null);
+                    void getNurseCancelPreview(job.id).then((r) => {
+                      if (r.success) setCancelPreview(r.data);
+                      else setCancelError(r.message);
+                    });
+                  }}
                 >
-                  Yêu cầu hủy ca
+                  Hủy ca này
                 </button>
               )}
             </div>
+            )}
           </div>
         </div>
 
@@ -867,7 +882,7 @@ export const ShiftDetailPage: React.FC = () => {
         <Modal open={showCancelModal} onClose={() => setShowCancelModal(false)} titleId={cancelModalTitleId} maxWidth={500}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <h2 id={cancelModalTitleId} style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--red)', fontWeight: 800 }}>
-              Xác nhận yêu cầu hủy ca
+              Xác nhận hủy ca
             </h2>
             <ModalCloseButton onClick={() => setShowCancelModal(false)} />
           </div>
@@ -884,14 +899,48 @@ export const ShiftDetailPage: React.FC = () => {
               lineHeight: 1.5,
             }}
           >
-            Hủy ca sau khi đã xác nhận sẽ ảnh hưởng tới <strong>Điểm uy tín (−{TRUST_CANCEL_EARLY} đến −{TRUST_CANCEL_LATE} điểm)</strong> và có thể bị trừ <strong>{penaltyPercent}% ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> nếu hủy trong vòng 12 giờ trước giờ hẹn.
+            {cancelPreview ? (
+              <>
+                Còn khoảng <strong>{Math.max(0, Math.floor(cancelPreview.hoursBeforeStart))} giờ</strong> tới giờ hẹn. Hủy bây giờ:{' '}
+                <strong>{cancelPreview.trustScoreDelta} điểm uy tín</strong>
+                {cancelPreview.fine > 0 ? (
+                  <>
+                    {' '}và bị trừ <strong>{cancelPreview.finePercent}% ({cancelPreview.fine.toLocaleString('vi-VN')}đ)</strong> từ ký quỹ.
+                  </>
+                ) : (
+                  <>, <strong>không phạt tiền</strong> (hủy trước {cancelPreview.freeHours} giờ).</>
+                )}
+              </>
+            ) : (
+              <>
+                Hủy ca sau khi đã xác nhận sẽ ảnh hưởng tới <strong>Điểm uy tín (−{TRUST_CANCEL_EARLY} đến −{TRUST_CANCEL_LATE} điểm)</strong> và có thể bị trừ <strong>{penaltyPercent}% ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> nếu hủy trong vòng {CANCEL_FREE_HOURS} giờ trước giờ hẹn.
+              </>
+            )}
           </div>
+          {cancelError && (
+            <div className="alert-error" role="alert" style={{ marginBottom: 12 }}>
+              {cancelError}
+            </div>
+          )}
 
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
+              if (cancelBusy) return;
+              setCancelBusy(true);
+              setCancelError(null);
+              const reason = `${cancelReason}${cancelNote.trim() ? ` — ${cancelNote.trim()}` : ''}`;
+              const res = await cancelShiftAsNurse(job.id, reason);
+              setCancelBusy(false);
+              if (!res.success) {
+                setCancelError(res.message);
+                return;
+              }
+              const r = res.data;
               setCancelNotice(
-                `Đã ghi nhận yêu cầu hủy ca với lý do: "${cancelReason}"${cancelNote.trim() ? ` (${cancelNote.trim()})` : ''}. Đội ngũ điều phối sẽ liên hệ xác nhận.`
+                `Đã hủy ca ${r.bookingCode}. Điểm uy tín ${r.trustScoreDelta} (còn ${r.trustScore})` +
+                  (r.fine > 0 ? `, trừ ${r.fine.toLocaleString('vi-VN')}đ từ ký quỹ.` : ', không phạt tiền.') +
+                  (r.suspended ? ' Tài khoản tạm ngưng nhận ca vì điểm uy tín dưới ngưỡng — liên hệ CSKH.' : ' Hệ thống đang tìm điều dưỡng thay thế.')
               );
               setShowCancelModal(false);
             }}
@@ -947,8 +996,9 @@ export const ShiftDetailPage: React.FC = () => {
                 type="submit"
                 className="btn btn-danger"
                 style={{ flex: 1, minHeight: 48 }}
+                disabled={cancelBusy}
               >
-                Xác nhận gửi yêu cầu hủy
+                {cancelBusy ? 'Đang hủy…' : 'Xác nhận hủy ca'}
               </button>
             </div>
           </form>

@@ -13,6 +13,8 @@
  *   nurse wallet     ESCROW_RELEASE +payout (available) · DEPOSIT_WITHHOLD +withheld (deposit, ADR-0004 D2)
  *   grace counter    deposit_grace_shifts_used + 1 when the shift was worked with a short deposit
  *   settlements row  gross = commission + net, net = withheld + payout · booking SETTLED
+ *   urgent bonus     URGENT_BONUS +bonus (available) when the shift was worked and another nurse had given it back
+ *                    late — paid only out of the late-cancel fines collected (settlements.bonus, SRS §5.2 row 7)
  */
 import type { SystemConfigKey } from '@healthcare-system/shared';
 import { AuditAction, TxType } from '@healthcare-system/shared';
@@ -22,6 +24,7 @@ import { query, withTransaction, type Queryable } from '../../core/database';
 import { AppError, badRequest, conflict, forbidden } from '../../core/errors';
 import { ledgerKeys, releaseEscrow } from '../gateway-webhooks/gateway-webhooks.ledger';
 import { lockNurseWallet, postNurseEntry } from '../wallets-ledger/wallets-ledger.ledger';
+import { payUrgentBonus } from './settlements.bonus';
 import { cancellationGross, shiftSettleBlocker, splitSettlement } from './settlements.policy';
 import * as repo from './settlements.repo';
 import { settlementDone } from '../notifications/notifications.notices';
@@ -82,10 +85,12 @@ async function payOut(
     await postNurseEntry(db, { userId: b.nurse_id!, bookingId: b.id, txType: TxType.DEPOSIT_WITHHOLD, balance: 'DEPOSIT', delta: split.withheld, idempotencyKey: settlementKeys.withhold(b.id), externalRef: null });
   }
   if (split.graceShift) await repo.countGraceShift(db, wallet.id);
+  // The replacement of a late cancellation is rewarded for WORKING the shift (not for a cancellation share).
+  const urgentBonus = p.countsAsShift ? await payUrgentBonus(db, b.id, b.nurse_id!) : 0;
   const at = new Date(nowMs);
   await repo.insertSettlement(db, { bookingId: b.id, nurseId: b.nurse_id!, kind: p.kind, trigger: p.trigger, split, at });
   await repo.markBookingSettled(db, b.id, at);
-  return { settled: true, split, kind: p.kind };
+  return { settled: true, split, kind: p.kind, urgentBonus };
 }
 
 /** A worked bank-transfer shift. Runs in the caller's transaction; never settles twice (booking lock + settled_at). */
@@ -232,7 +237,10 @@ export class SettlementsService {
     );
     const b = rows[0];
     if (!b?.nurse_id) return;
-    await sendNotices(this.deps.notify, settlementDone(b.nurse_id, { bookingId, bookingCode: b.booking_code, payout: r.split.payout, withheld: r.split.withheld }));
+    await sendNotices(
+      this.deps.notify,
+      settlementDone(b.nurse_id, { bookingId, bookingCode: b.booking_code, payout: r.split.payout, withheld: r.split.withheld, urgentBonus: r.urgentBonus }),
+    );
   }
 }
 

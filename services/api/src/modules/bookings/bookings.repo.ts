@@ -7,7 +7,8 @@ import type { BookingRow, ServiceRow } from './bookings.types';
 
 export async function findServiceByCode(db: Queryable, code: string): Promise<ServiceRow | null> {
   const { rows } = await db.query<ServiceRow>(
-    `SELECT id, code, name, service_type, is_invasive, is_prohibited, required_tier, base_price, unit, is_active
+    `SELECT id, code, name, service_type, is_invasive, is_prohibited, required_tier, base_price, unit, is_active,
+            shift_hours
        FROM service_categories WHERE code = $1`,
     [code],
   );

@@ -14,13 +14,14 @@
  *
  * Every number (radii, delays, window, deposit, urgent lead) comes from system_configs.
  */
-import { ExecutionStatus, MatchingMode, PaymentMethod, PaymentStatus, type RadarJob } from '@healthcare-system/shared';
+import { ExecutionStatus, MatchingMode, NotificationPriority, PaymentMethod, PaymentStatus, type RadarJob } from '@healthcare-system/shared';
 import { getConfigNumber } from '../../core/config';
 import { query, withTransaction, type Queryable } from '../../core/database';
 import { AppError } from '../../core/errors';
 import { jobs } from '../../core/jobs';
 import { vnClock, vnDate } from '../availability-engine/availability-engine.policy';
 import { checkNurseAvailability, findAvailableNurses } from '../availability-engine/availability-engine.service';
+import { bookingNotify } from '../notifications/notifications.service';
 import type { RedispatchPayload } from '../tier-lifecycle/tier-lifecycle.types';
 import { boundingBox, distanceKm, eligibilityBlocker, routeMatchingMode, waveRadiusKm } from './matching-radar.policy';
 import * as repo from './matching-radar.repo';
@@ -169,6 +170,7 @@ export class MatchingRadarService {
         minDeposit: rule.minDeposit,
         excludeNurseIds: payload.excludeNurseIds ?? [],
         limit: MAX_CANDIDATES_PER_WAVE,
+        now: new Date(now), // grace window judged on the same clock as eligibilityBlocker below
       });
       const inRange = candidates.filter((n) => {
         const km = distanceKm(n, care);
@@ -370,6 +372,11 @@ export function getMatchingRadarService(): MatchingRadarService {
       read: { query },
       withTx: (fn) => withTransaction((client) => fn(client)),
       scheduler: jobs,
+      // notifications (BE-3): urgent offer to nearby nurses (HIGH → SMS after 60 s if unread), family told when claimed
+      notify: bookingNotify(
+        { NURSE: 'RADAR_URGENT', PATIENT: 'BOOKING_MATCHED' },
+        { priority: { NURSE: NotificationPriority.HIGH, PATIENT: NotificationPriority.NORMAL } },
+      ),
     });
   }
   return singleton;

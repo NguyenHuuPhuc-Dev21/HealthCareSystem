@@ -171,6 +171,45 @@ export function legacyNotify(type: string, notify: Notify = notifyUser): (n: Leg
   return (n) => notify({ userId: n.userId, bookingId: n.bookingId ?? null, type, title: n.title, body: n.body ?? '' });
 }
 
+/** Who receives a notice — picks its type in bookingNotify. */
+export type RecipientRole = 'NURSE' | 'PATIENT' | 'ADMIN';
+
+async function roleFromDb(userId: string): Promise<RecipientRole | null> {
+  const { rows } = await query<{ role: RecipientRole }>(`SELECT role::text AS role FROM users WHERE id = $1`, [userId]);
+  return rows[0]?.role ?? null;
+}
+
+/**
+ * Adapter for BE-1 / BE-2 modules whose notices carry no type (shift-extend, prescription-rejection, cancellation-policy):
+ * the type is chosen by the recipient's role (a module may notify both the nurse and the family), and
+ * data.bookingId is set so nurse-web / nurse-app / patient-web open the booking when the notice is tapped.
+ */
+export function bookingNotify(
+  types: Partial<Record<RecipientRole, string>>,
+  o: {
+    notify?: Notify;
+    roleOf?: (userId: string) => Promise<RecipientRole | null>;
+    /** One priority for everyone, or per role (e.g. HIGH only for the nurse offered an urgent shift). */
+    priority?: NotificationPriority | Partial<Record<RecipientRole, NotificationPriority>>;
+  } = {},
+): (n: LegacyNotice) => Promise<void> {
+  const notify = o.notify ?? notifyUser;
+  const roleOf = o.roleOf ?? roleFromDb;
+  return async (n) => {
+    const role = await roleOf(n.userId);
+    const priority = typeof o.priority === 'object' ? (role ? o.priority[role] : undefined) : o.priority;
+    await notify({
+      userId: n.userId,
+      bookingId: n.bookingId ?? null,
+      type: (role && types[role]) || UNTYPED_NOTIFICATION,
+      title: n.title,
+      body: n.body ?? '',
+      priority,
+      data: n.bookingId ? { bookingId: n.bookingId } : undefined,
+    });
+  };
+}
+
 /**
  * Sends after the business transaction committed. A notification failure never undoes or fails the
  * business change: it is logged and the rest are still sent.

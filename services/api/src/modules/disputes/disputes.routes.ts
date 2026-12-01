@@ -65,6 +65,16 @@ export function createDisputesRouter(service: DisputesService): Router {
   );
 
   router.post(
+    '/bookings/:id/disputes/evidence-upload-urls',
+    ...parties,
+    asyncHandler(async (req, res) => {
+      const { id } = parse(idParam, req.params);
+      const { file_names } = parse(uploadBody, req.body);
+      res.json({ success: true, data: await service.preOpenEvidenceUploadUrls(req.user!.id, id, file_names) });
+    }),
+  );
+
+  router.post(
     '/disputes/:id/evidence-upload-urls',
     ...parties,
     asyncHandler(async (req, res) => {

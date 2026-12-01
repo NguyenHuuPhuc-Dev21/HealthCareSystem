@@ -100,6 +100,10 @@ describe('cash-commission (integration)', () => {
       [later.code, 'UNPAID', 75_000, 500_000],
     ]);
 
+    // nurse-app wallet banner: the overdue one first
+    expect(await service.pendingNotice(nurse)).toMatchObject({ hasPendingCommission: true, bookingCode: late.code, amount: 75_000, overdue: true, hoursRemaining: 0 });
+    expect(await service.pendingNotice(await createNurse())).toEqual({ hasPendingCommission: false });
+
     const link = await service.createPaymentLink(nurse, later.id);
     expect(link).toMatchObject({ amount: 75_000, bankName: ACCOUNT.bankName, accountNumber: ACCOUNT.accountNumber });
     expect(link.transferContent).toMatch(/^HH[A-Z2-9]{12}$/);

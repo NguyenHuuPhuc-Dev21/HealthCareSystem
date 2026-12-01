@@ -4,7 +4,8 @@ import { registerPrivacyConsentJobs } from './modules/privacy-consent/privacy-co
 import { registerBookingExpiryJobs } from './modules/booking-expiry/booking-expiry.jobs';
 import { registerJobBoardJobs } from './modules/job-board/job-board.jobs';
 import { registerMatchingRadarJobs } from './modules/matching-radar/matching-radar.jobs';
-import { registerTierLifecycleJobs } from './modules/tier-lifecycle/tier-lifecycle.jobs';
+import { registerTierLifecycleJobs, setTierLifecycleNotifier } from './modules/tier-lifecycle/tier-lifecycle.jobs';
+import { bookingNotify } from './modules/notifications/notifications.service';
 import { registerReviewsTrustScoreJobs } from './modules/reviews-trustscore/reviews-trustscore.jobs';
 import { registerWalletsLedgerJobs } from './modules/wallets-ledger/wallets-ledger.jobs';
 import { registerDepositsJobs } from './modules/deposits/deposits.jobs';
@@ -21,6 +22,8 @@ async function main() {
   await jobs.scheduleRecurring('core.backlog-check', { every: 60_000 }, 'core.backlog-check');
 
   await registerPrivacyConsentJobs(jobs); // BE-3 · Phase 1 · privacy.retention-sweep (daily 03:00)
+  // notifications (BE-3): the demoted nurse (re-upload GPHN) and the families whose booking goes back to matching
+  setTierLifecycleNotifier(bookingNotify({ NURSE: 'GPHN_EXPIRING', PATIENT: 'BOOKING_NURSE_CANCELLED' }));
   await registerTierLifecycleJobs(jobs); // BE-2 · Phase 1 · tier-lifecycle.gphn-expiry-sweep (daily 00:05)
   registerMatchingRadarJobs(jobs); // BE-2 · Phase 3 · matching-radar.wave + matching-radar.redispatch
   await registerBookingExpiryJobs(jobs); // BE-3 · Phase 3 · booking-expiry.payment-timeout + booking-expiry.sweep (every minute)

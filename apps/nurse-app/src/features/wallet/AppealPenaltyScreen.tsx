@@ -73,9 +73,11 @@ export const AppealPenaltyScreen: React.FC<Props> = ({ route, navigation }) => {
 
     setSubmitting(true);
     try {
+      // TODO(FE-2): tải ảnh thật qua POST /wallets/me/deposit/penalties/:txId/evidence-upload-urls (như nurse-web
+      // uploadPenaltyAppealEvidence) rồi gửi objectKey. Backend chỉ nhận khóa file của chính điều dưỡng
+      // (INVALID_EVIDENCE) — không gửi tên file tự đặt, để kháng cáo vẫn đi được.
       const res = await appealPenalty(transactionId, {
         reason: reason.trim(),
-        evidenceKeys: evidenceUris.map((_, i) => `evidence-appeal-${transactionId}-${i + 1}.jpg`),
       });
 
       if (res.success && res.data) {

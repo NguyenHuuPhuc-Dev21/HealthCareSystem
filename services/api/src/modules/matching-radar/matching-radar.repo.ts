@@ -64,6 +64,8 @@ export async function findRadarCandidates(
     minDeposit: number;
     excludeNurseIds: string[];
     limit: number;
+    /** The service's clock (same instant as eligibilityBlocker) — never the database's now(). */
+    now: Date;
   },
 ): Promise<NurseGateRow[]> {
   const { rows } = await db.query<NurseGateRow>(
@@ -73,13 +75,17 @@ export async function findRadarCandidates(
         AND np.current_lat BETWEEN $3 AND $4
         AND np.current_lng BETWEEN $5 AND $6
         AND w.closure_requested_at IS NULL
-        AND (COALESCE(w.deposit_balance, 0) >= $7 OR (w.deposit_grace_expires_at > now() AND COALESCE(w.deposit_balance, 0) >= 0))
+        AND (COALESCE(w.deposit_balance, 0) >= $7 OR (w.deposit_grace_expires_at > $10::timestamptz AND COALESCE(w.deposit_balance, 0) >= 0))
         AND np.user_id <> $2
         AND np.user_id <> ALL($8::uuid[])
         AND NOT EXISTS (SELECT 1 FROM booking_offers o WHERE o.booking_id = $1 AND o.nurse_id = np.user_id)
-      ORDER BY np.user_id
+      -- Nearest first (distance to the box centre = the care address): with more nurses in the box than the limit, the
+      -- closest ones are never cut off (ordering by id kept an arbitrary 500). Newest profile breaks ties.
+      ORDER BY power(np.current_lat - ($3::float8 + $4::float8) / 2, 2)
+             + power((np.current_lng - ($5::float8 + $6::float8) / 2) * cos(radians(($3::float8 + $4::float8) / 2)), 2),
+               u.created_at DESC, np.user_id
       LIMIT $9`,
-    [p.bookingId, p.customerId, p.box.minLat, p.box.maxLat, p.box.minLng, p.box.maxLng, p.minDeposit, p.excludeNurseIds, p.limit],
+    [p.bookingId, p.customerId, p.box.minLat, p.box.maxLat, p.box.minLng, p.box.maxLng, p.minDeposit, p.excludeNurseIds, p.limit, p.now],
   );
   return rows;
 }

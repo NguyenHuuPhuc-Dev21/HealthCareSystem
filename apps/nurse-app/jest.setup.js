@@ -1,3 +1,19 @@
+// Cờ mock giờ mặc định TẮT (src/lib/env.ts — chỉ bật khi = 'true', để bản release không lỡ chạy mock).
+// Test đơn vị vẫn chạy trên dữ liệu mock như trước; test nào cần nhánh API thật tự đặt cờ = 'false'.
+for (const flag of [
+  'USE_MOCK_SHIFTS',
+  'USE_MOCK_AVAILABILITY',
+  'USE_MOCK_JOB_BOARD',
+  'USE_MOCK_WALLET',
+  'USE_MOCK_TRUST_SCORE',
+  'USE_MOCK_REVIEWS',
+  'USE_MOCK_DISPUTES',
+  'USE_MOCK_CHAT',
+  'USE_MOCK_NOTIFICATIONS',
+]) {
+  if (process.env[flag] === undefined) process.env[flag] = 'true';
+}
+
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js')
 );

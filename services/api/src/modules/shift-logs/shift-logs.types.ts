@@ -10,6 +10,7 @@ import type {
   PaymentStatus,
   ShiftRealtimeMessage,
 } from '@healthcare-system/shared';
+import type { SosAlertDto } from '../sos/sos.types';
 
 export type ShiftChange = ShiftRealtimeMessage['change'];
 
@@ -218,8 +219,8 @@ export interface BookingTrackingDto {
     note?: string | null;
   }[];
   activities: { id: string; at: string; text: string }[];
-  /** SOS is BE-3 (FR-SHIFT-05); null until that module exists. */
-  emergency: null;
+  /** The open (or last) SOS alert of this booking — BE-3 sos.emergencyForBooking (FR-SHIFT-05); null when none. */
+  emergency: SosAlertDto | null;
   extensions: unknown[];
   /** Condition-mismatch surcharge waiting for (or answered by) the family. Not in patient-web yet: FE-1 to add. */
   conditionSurcharge: unknown | null;

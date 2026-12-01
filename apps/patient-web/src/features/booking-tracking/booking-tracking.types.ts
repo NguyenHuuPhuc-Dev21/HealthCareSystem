@@ -79,6 +79,24 @@ export interface ShiftExtension {
   paymentExpiresAt: string | null;
 }
 
+export type ConditionSurchargeStatus = 'AWAITING_FAMILY' | 'AWAITING_PAYMENT' | 'IN_EFFECT' | 'DECLINED' | 'EXPIRED';
+
+/** Phụ phí do tình trạng thực tế nặng hơn khai báo (shared: ConditionSurchargeView). */
+export interface ConditionSurcharge {
+  id: string;
+  status: ConditionSurchargeStatus;
+  reason: string | null;
+  actualMobility: string | null;
+  amount: number;
+  paymentMethod: 'BANK_TRANSFER' | 'CASH' | string;
+  createdAt: string;
+  respondedAt: string | null;
+  paymentCode: string | null;
+  paymentExpiresAt: string | null;
+  bankTransfer: BankTransferInfo | null;
+  qrImageUrl: string | null;
+}
+
 export interface BookingTracking {
   bookingId: string;
   code: string;
@@ -97,6 +115,8 @@ export interface BookingTracking {
   activities: CareActivity[];
   emergency: SosAlert | null;
   extensions: ShiftExtension[];
+  /** Phụ phí gần nhất (nếu điều dưỡng báo tình trạng thực tế khác khai báo) */
+  conditionSurcharge?: ConditionSurcharge | null;
   /** Thời điểm server trả dữ liệu — dùng để tính độ lệch đồng hồ và hiển thị "cập nhật lúc" */
   serverTime: string;
 }

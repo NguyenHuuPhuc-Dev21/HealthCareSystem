@@ -17,6 +17,7 @@ import { getConfigNumber } from '../../core/config';
 import { getPool, withTransaction, type Queryable } from '../../core/database';
 import { AppError, notFound } from '../../core/errors';
 import { refundEscrow } from '../gateway-webhooks/gateway-webhooks.ledger';
+import { bookingNotify } from '../notifications/notifications.service';
 import { customerCancel } from './cancellation-policy.policy';
 import * as repo from './cancellation-policy.repo';
 import type {
@@ -261,6 +262,8 @@ export function getCancellationPolicyService(): CancellationPolicyService {
       read: getPool(),
       withTx: (fn) => withTransaction((client) => fn(client)),
       getNumber: getConfigNumber,
+      // notifications (BE-3): the assigned nurse learns the family cancelled (and whether she is compensated)
+      notify: bookingNotify({ NURSE: 'BOOKING_CANCELLED', PATIENT: 'BOOKING_CANCELLED' }),
     });
   }
   return singleton;

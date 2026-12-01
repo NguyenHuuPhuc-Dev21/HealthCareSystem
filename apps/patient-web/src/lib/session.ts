@@ -6,6 +6,7 @@
  */
 
 const TOKEN_KEY = 'access_token';
+const REFRESH_KEY = 'refresh_token';
 const USER_KEY = 'auth_user';
 
 export function getAccessToken(): string | null {
@@ -25,6 +26,20 @@ export function getStoredUser<T>(): T | null {
   }
 }
 
+export function getRefreshToken(): string | null {
+  try {
+    return localStorage.getItem(REFRESH_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Sau POST /auth/refresh: thay cặp token, giữ nguyên thông tin người dùng. */
+export function saveTokens(accessToken: string, refreshToken?: string): void {
+  localStorage.setItem(TOKEN_KEY, accessToken);
+  if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
+}
+
 export function saveSession(token: string, user: unknown): void {
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -32,6 +47,7 @@ export function saveSession(token: string, user: unknown): void {
 
 export function clearSession(): void {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(USER_KEY);
 }
 

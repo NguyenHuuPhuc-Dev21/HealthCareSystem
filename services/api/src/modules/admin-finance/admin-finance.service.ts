@@ -87,6 +87,7 @@ export class AdminFinanceService {
       deposit_penalties: f.penalties,
       deposit_penalty_reversals: f.reversals,
       deposit_refunds_paid: f.depositRefunds,
+      urgent_bonuses_paid: f.urgentBonuses,
       nurse_deposit_debt: s.depositDebt,
       cash_commission_unpaid: s.cashUnpaid,
       cash_commission_overdue: s.cashOverdue,

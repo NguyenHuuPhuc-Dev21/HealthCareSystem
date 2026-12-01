@@ -51,6 +51,7 @@ export function getNotificationCategoryLabel(type: NurseNotificationType): strin
       return 'Ký quỹ';
     case 'SETTLEMENT_DONE':
     case 'WITHDRAWAL_UPDATE':
+    case 'PAYMENT_RECEIPT':
       return 'Ví & Rút tiền';
     case 'CREDENTIAL_REVIEWED':
     case 'GPHN_EXPIRING':

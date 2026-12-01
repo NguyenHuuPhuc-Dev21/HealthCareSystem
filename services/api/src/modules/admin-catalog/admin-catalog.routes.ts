@@ -19,6 +19,15 @@ export function createAdminCatalogRouter(service: AdminCatalogService): Router {
   const router = Router();
   const adminOnly = [authGuard, roleGuard([UserRole.ADMIN])];
 
+  /** Public catalog — no sign-in needed (the patient app shows services before login too). */
+  router.get(
+    '/services',
+    asyncHandler(async (_req, res) => {
+      res.set('Cache-Control', 'public, max-age=60');
+      res.json({ success: true, data: await service.listPublic() });
+    }),
+  );
+
   router.get(
     '/admin/services/categories',
     ...adminOnly,

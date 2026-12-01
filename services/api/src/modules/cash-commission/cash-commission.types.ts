@@ -11,6 +11,18 @@ export const COMMISSION_SUSPENSION_REASON = 'COMMISSION_OVERDUE';
 
 export type CommissionStatus = 'UNPAID' | 'PAID' | 'OVERDUE';
 
+/** GET /wallets/me/pending-commission — nurse-app wallet banner (FE-2 wallet.api getPendingCommissionNotice). */
+export interface PendingCommissionNotice {
+  hasPendingCommission: boolean;
+  bookingId?: string;
+  bookingCode?: string;
+  amount?: number;
+  dueAt?: string;
+  hoursRemaining?: number;
+  overdue?: boolean;
+  description?: string;
+}
+
 export type DebtRow = {
   booking_id: string;
   booking_code: string;
@@ -52,6 +64,8 @@ export interface CommissionPayment {
 export interface CommissionResult {
   outcome: CommissionOutcome;
   bookingId: string | null;
+  /** COMMISSION_PAID only: URGENT_BONUS credited with it (settlements.bonus). */
+  urgentBonus?: number;
 }
 
 export interface OverdueSweepResult {

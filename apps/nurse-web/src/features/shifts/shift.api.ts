@@ -154,7 +154,8 @@ export async function addVitalSigns(
 
   const res = await apiClient<ShiftExecutionState>(`/bookings/${payload.bookingId}/vitals`, {
     method: 'POST',
-    body: JSON.stringify(payload.vitals),
+    // Backend shift-logs (BE-2): body `{ vitals: VitalSignRecord }` — schema strict, gửi thẳng object chỉ số sẽ bị 400
+    body: JSON.stringify({ vitals: payload.vitals }),
   });
 
   return {
@@ -265,6 +266,28 @@ export async function rejectInvalidPrescription(
   return {
     success: res.success,
     message: res.success ? 'Đã xử lý từ chối y lệnh' : (res.error?.message || 'Thất bại'),
+    data: res.data,
+  };
+}
+
+/**
+ * POST /bookings/:id/condition-mismatch/refuse — dừng ca không bị phạt sau khi đã báo tình trạng thực tế khác khai báo
+ * (gia đình từ chối phụ phí / quá hạn). Gia đình được hoàn 100%, điều dưỡng nhận hỗ trợ đi lại.
+ */
+export async function refuseAfterMismatch(
+  bookingId: string,
+  reason?: string
+): Promise<{ success: boolean; message: string; data?: ShiftExecutionState }> {
+  if (USE_MOCK_SHIFTS) {
+    return { success: true, message: 'Đã dừng ca (mock).' };
+  }
+  const res = await apiClient<ShiftExecutionState>(`/bookings/${bookingId}/condition-mismatch/refuse`, {
+    method: 'POST',
+    body: JSON.stringify(reason && reason.trim().length >= 5 ? { reason: reason.trim() } : {}),
+  });
+  return {
+    success: res.success,
+    message: res.success ? 'Đã dừng ca, không bị phạt.' : (res.error?.message || 'Dừng ca thất bại'),
     data: res.data,
   };
 }

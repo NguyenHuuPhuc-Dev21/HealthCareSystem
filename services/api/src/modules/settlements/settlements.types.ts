@@ -43,7 +43,7 @@ export interface SettlementSplit {
 }
 
 export type SettleOutcome =
-  | { settled: true; split: SettlementSplit; kind: SettlementKind }
+  | { settled: true; split: SettlementSplit; kind: SettlementKind; /** URGENT_BONUS credited now (settlements.bonus) */ urgentBonus: number }
   | { settled: false; reason: SettleSkipReason };
 
 export type SettleSkipReason =

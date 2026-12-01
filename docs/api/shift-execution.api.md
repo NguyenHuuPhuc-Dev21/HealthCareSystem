@@ -148,7 +148,7 @@ systolic, temperature 30–45 °C, SpO2 50–100, respiratory rate 4–60, gluco
 
 Matches patient-web `BookingTracking`: status, nurse, `checkIn { at, selfieUrl, distanceMeters, lat, lng, watermark }`,
 `checkOutAt`, `vitals[]` (newest first; `pulse`, `temperatureC`, `systolic`, `diastolic`, `spo2`), `activities[]`
-(notes + finished checklist items), `extensions[]` (shift-extend view), `emergency: null` (SOS is BE-3),
+(notes + finished checklist items), `extensions[]` (shift-extend view), `emergency` (the open or last SOS alert of the booking — BE-3 `sos`, same shape as `GET /bookings/:id/sos`, or null),
 **`conditionSurcharge`** (new — FE-1 to add), `serverTime`.
 
 ### `POST /bookings/:id/condition-surcharge/respond` — PATIENT

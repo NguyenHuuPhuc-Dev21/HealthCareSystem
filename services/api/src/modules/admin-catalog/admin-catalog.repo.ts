@@ -1,6 +1,6 @@
 /** SQL for admin-catalog. BE-1 · Phase 7 · FR-ADMIN-01. */
 import type { Queryable } from '../../core/database';
-import type { EditableFields, ServiceCategoryRow } from './admin-catalog.types';
+import type { EditableFields, PublicServiceRow, ServiceCategoryRow } from './admin-catalog.types';
 
 const COLUMNS = `id, code, name, service_type, is_invasive, is_prohibited, required_tier,
                  base_price::float8 AS base_price, unit, is_active, created_at, updated_at`;
@@ -18,6 +18,17 @@ const CASTS: Partial<Record<keyof EditableFields, string>> = {
 export async function listServices(db: Queryable): Promise<ServiceCategoryRow[]> {
   const { rows } = await db.query<ServiceCategoryRow>(
     `SELECT ${COLUMNS} FROM service_categories ORDER BY service_type, code`,
+  );
+  return rows;
+}
+
+/** Public catalog: only what can be booked (active, never prohibited). Task services first, then shifts by length. */
+export async function listPublicServices(db: Queryable): Promise<PublicServiceRow[]> {
+  const { rows } = await db.query<PublicServiceRow>(
+    `SELECT code, name, service_type, is_invasive, required_tier, base_price::float8 AS base_price, unit, shift_hours
+       FROM service_categories
+      WHERE is_active AND NOT is_prohibited
+      ORDER BY service_type, is_invasive, shift_hours NULLS FIRST, base_price, code`,
   );
   return rows;
 }

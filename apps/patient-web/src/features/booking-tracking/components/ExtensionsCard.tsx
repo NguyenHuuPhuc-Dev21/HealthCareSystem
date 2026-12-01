@@ -6,7 +6,9 @@ import { formatMmSs, useCountdown } from '../../auth/useCountdown';
 import { simulateExtensionPaymentForMock } from '../booking-tracking.api';
 import type { ExtensionStatus, ShiftExtension } from '../booking-tracking.types';
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
+/** Nút giả lập: khi chạy mock, hoặc chạy API thật ở local với VITE_ENABLE_PAYMENT_SIMULATOR=true (không bao giờ ở bản build production). */
+const USE_MOCK =
+  import.meta.env.VITE_USE_MOCK === 'true' || (import.meta.env.DEV && import.meta.env.VITE_ENABLE_PAYMENT_SIMULATOR === 'true');
 
 const STATUS: Record<ExtensionStatus, { text: string; tone: '' | 'teal' | 'amber' | 'red' }> = {
   AWAITING_PAYMENT: { text: 'Chờ nạp tiền', tone: 'amber' },

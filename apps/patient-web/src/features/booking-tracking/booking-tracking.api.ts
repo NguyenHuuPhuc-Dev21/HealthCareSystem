@@ -1,5 +1,5 @@
 import { apiClient } from '../../lib/api-client';
-import type { BookingTracking, ExtendQuote, ShiftExtension, SosAlert } from './booking-tracking.types';
+import type { BookingTracking, ConditionSurcharge, ExtendQuote, ShiftExtension, SosAlert } from './booking-tracking.types';
 
 /** GET /bookings/:id/tracking — trạng thái ca, selfie check-in, sinh hiệu, nhật ký chăm sóc, gia hạn, SOS. */
 export function getBookingTracking(bookingId: string) {
@@ -36,10 +36,22 @@ export function acknowledgeSos(alertId: string) {
 
 /** Chỉ dùng khi chạy mock: giả lập cổng thanh toán nhận tiền nạp thêm cho gia hạn. */
 export function simulateExtensionPaymentForMock(bookingId: string, extensionId: string) {
-  return apiClient<ShiftExtension>(`/mock/bookings/${bookingId}/extensions/${extensionId}/simulate-payment`, { method: 'POST' });
+  if (import.meta.env.VITE_USE_MOCK === 'true') {
+    return apiClient<ShiftExtension>(`/mock/bookings/${bookingId}/extensions/${extensionId}/simulate-payment`, { method: 'POST' });
+  }
+  // API thật ở local: route giả lập của shift-extend (backend bật PAYMENT_SIMULATOR_ENABLED=true)
+  return apiClient<ShiftExtension>(`/bookings/${bookingId}/extensions/${extensionId}/dev/simulate-payment`, { method: 'POST' });
 }
 
-/** Chỉ dùng khi chạy mock: giả lập Admin đóng cảnh báo SOS. */
-export function closeSosForMock(alertId: string) {
-  return apiClient<SosAlert>(`/mock/sos-alerts/${alertId}/close`, { method: 'POST' });
+/** POST /bookings/:id/condition-surcharge/respond — gia đình đồng ý / từ chối phụ phí (shift-logs, BE-2). */
+export function respondConditionSurcharge(bookingId: string, approved: boolean) {
+  return apiClient<ConditionSurcharge>(`/bookings/${bookingId}/condition-surcharge/respond`, {
+    method: 'POST',
+    body: JSON.stringify({ approved }),
+  });
+}
+
+/** Giả lập đã nhận tiền chuyển khoản phụ phí — chỉ có khi backend bật PAYMENT_SIMULATOR_ENABLED=true. */
+export function simulateSurchargePaymentForMock(bookingId: string) {
+  return apiClient<{ outcome: string }>(`/bookings/${bookingId}/condition-surcharge/dev/simulate-payment`, { method: 'POST' });
 }
