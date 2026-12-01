@@ -3,6 +3,7 @@ import { MapPin, Navigation } from 'lucide-react';
 import { haversineDistanceMeters } from '@healthcare-system/shared';
 import { LiveMap } from '../../../components/LiveMap';
 import { usePolling } from '../../../lib/usePolling';
+import { formatRoute, useRoute } from '../../../lib/route';
 import { getNurseLocation } from '../booking-tracking.api';
 import type { NurseLocation } from '../booking-tracking.types';
 
@@ -31,10 +32,12 @@ export function LiveLocationCard({ bookingId, live }: { bookingId: string; live:
   }, [bookingId]);
 
   usePolling(refresh, POLL_MS, live);
-  if (!live) return null;
 
   const nurse = data?.nurse ?? null;
   const care = data?.care ?? null;
+  // Đường đi thật (OSRM) — chỉ tính khi vị trí còn mới; vị trí cũ thì đường vẽ ra không còn đúng.
+  const route = useRoute(live && nurse && !nurse.stale ? nurse : null, care);
+  if (!live) return null;
   const km = nurse && care ? haversineDistanceMeters(nurse.lat, nurse.lng, care.lat, care.lng) / 1000 : null;
 
   let status: string;
@@ -42,7 +45,8 @@ export function LiveLocationCard({ bookingId, live }: { bookingId: string; live:
   else if (!data) status = 'Đang tải vị trí…';
   else if (!nurse) status = 'Điều dưỡng chưa chia sẻ vị trí. Vị trí sẽ hiện khi ứng dụng điều dưỡng đang mở.';
   else if (nurse.stale) status = `Vị trí cập nhật lần cuối lúc ${clock(nurse.updatedAt)} — có thể điều dưỡng đã tắt ứng dụng.`;
-  else status = `Cập nhật lúc ${clock(nurse.updatedAt)}${km !== null ? ` · cách nơi chăm sóc khoảng ${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}` : ''}`;
+  else if (route) status = `Cập nhật lúc ${clock(nurse.updatedAt)} · đường đi còn ${formatRoute(route)}`;
+  else status = `Cập nhật lúc ${clock(nurse.updatedAt)}${km !== null ? ` · cách nơi chăm sóc khoảng ${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`} (đường chim bay)` : ''}`;
 
   return (
     <section className="card step-card bt-card" aria-labelledby="bt-loc-title">
@@ -53,6 +57,7 @@ export function LiveLocationCard({ bookingId, live }: { bookingId: string; live:
       <LiveMap
         nurse={nurse ? { lat: nurse.lat, lng: nurse.lng, stale: nurse.stale, label: 'Điều dưỡng' } : null}
         care={care ? { lat: care.lat, lng: care.lng, label: 'Nơi chăm sóc' } : null}
+        route={route?.coords ?? null}
         ariaLabel="Bản đồ vị trí điều dưỡng và nơi chăm sóc"
       />
       {care?.addressText && (

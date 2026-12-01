@@ -14,6 +14,8 @@ interface LiveMapProps {
   nurse?: (MapPoint & { stale?: boolean }) | null;
   /** Nơi chăm sóc (nhà bệnh nhân / bệnh viện). */
   care?: MapPoint | null;
+  /** Đường đi [lat, lng] từ điều dưỡng tới nơi chăm sóc (OSRM); không có thì chỉ vẽ hai điểm. */
+  route?: [number, number][] | null;
   height?: number;
   ariaLabel?: string;
 }
@@ -22,7 +24,7 @@ interface LiveMapProps {
  * Bản đồ trực tiếp dùng Leaflet + OpenStreetMap. Lần đầu tự căn để thấy cả hai điểm; sau đó chỉ dời điểm
  * điều dưỡng (không giật khung nhìn khi người dùng đang tự kéo / phóng to).
  */
-export function LiveMap({ nurse, care, height = 260, ariaLabel = 'Bản đồ vị trí' }: LiveMapProps) {
+export function LiveMap({ nurse, care, route, height = 260, ariaLabel = 'Bản đồ vị trí' }: LiveMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -52,6 +54,10 @@ export function LiveMap({ nurse, care, height = 260, ariaLabel = 'Bản đồ v�
     g.clearLayers();
     const points: L.LatLngTuple[] = [];
 
+    if (route && route.length > 1) {
+      L.polyline(route, { color: MAP_COLORS.route, weight: 5, opacity: 0.75 }).addTo(g);
+      points.push(...route);
+    }
     if (care) {
       L.circleMarker([care.lat, care.lng], { radius: 9, color: MAP_COLORS.care, fillColor: MAP_COLORS.care, fillOpacity: 0.85, weight: 2 })
         .bindTooltip(care.label ?? 'Nơi chăm sóc', { permanent: true, direction: 'top', offset: [0, -8] })
@@ -74,7 +80,7 @@ export function LiveMap({ nurse, care, height = 260, ariaLabel = 'Bản đồ v�
     } else if (nurse && !m.getBounds().contains([nurse.lat, nurse.lng])) {
       m.panTo([nurse.lat, nurse.lng]);
     }
-  }, [nurse?.lat, nurse?.lng, nurse?.stale, nurse?.label, care?.lat, care?.lng, care?.label]);
+  }, [nurse?.lat, nurse?.lng, nurse?.stale, nurse?.label, care?.lat, care?.lng, care?.label, route]);
 
   return (
     <div
