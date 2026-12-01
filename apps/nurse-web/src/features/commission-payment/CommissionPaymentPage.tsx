@@ -563,6 +563,7 @@ export const CommissionPaymentPage: React.FC = () => {
             }}
             onRecreate={() => handleOpenPay(payingDebt)}
             onPollStatus={handlePollStatus}
+            allowOverdue
             onManualConfirm={
               USE_MOCK_WALLET || ENABLE_PAYMENT_SIMULATOR ? handleManualConfirm : undefined
             }

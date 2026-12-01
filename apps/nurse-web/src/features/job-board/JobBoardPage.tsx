@@ -57,9 +57,14 @@ export const JobBoardPage: React.FC = () => {
   const [depositAmount, setDepositAmount] = useState<number | null>(initialDeposit);
   const [userTier, setUserTier] = useState<1 | 2>(initialTier);
   const [loading, setLoading] = useState<boolean>(true);
-  const [walletSuspension, setWalletSuspension] = useState<{ isSuspended: boolean; reason: string | null }>({
+  const [walletSuspension, setWalletSuspension] = useState<{
+    isSuspended: boolean;
+    reason: string | null;
+    depositGraceActive: boolean;
+  }>({
     isSuspended: false,
     reason: null,
+    depositGraceActive: false,
   });
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -82,6 +87,7 @@ export const JobBoardPage: React.FC = () => {
         setWalletSuspension({
           isSuspended: !!walletRes.data.isSuspended,
           reason: walletRes.data.suspendedReason || null,
+          depositGraceActive: !!walletRes.data.depositGraceActive,
         });
       }
 
@@ -301,12 +307,20 @@ export const JobBoardPage: React.FC = () => {
                   ? 'Bạn có khoản hoa hồng ca tiền mặt đã quá hạn 24 giờ. Vui lòng thanh toán để gỡ khóa tài khoản.'
                   : walletSuspension.reason === 'TRUST_SCORE_LOW'
                   ? 'Điểm uy tín của bạn đang dưới ngưỡng an toàn 60 điểm. Vui lòng kiểm tra trang đánh giá.'
+                  : walletSuspension.reason === 'DEPOSIT_BELOW_MIN'
+                  ? `Số dư ký quỹ chưa đạt mức tối thiểu ${DEFAULT_MIN_NURSE_DEPOSIT_VND.toLocaleString('vi-VN')} đ (hết thời gian ân hạn). Vui lòng nạp ký quỹ để tiếp tục nhận ca.`
                   : 'Tài khoản đang bị tạm khóa nhận việc theo quy chuẩn an toàn nền tảng.'}
               </p>
             </div>
           </div>
           <Link
-            to={walletSuspension.reason === 'COMMISSION_OVERDUE' ? '/wallet/commission' : '/trust-score'}
+            to={
+              walletSuspension.reason === 'COMMISSION_OVERDUE'
+                ? '/wallet/commission'
+                : walletSuspension.reason === 'DEPOSIT_BELOW_MIN'
+                ? '/wallet/deposit'
+                : '/trust-score'
+            }
             className="btn btn-primary btn-sm"
             style={{
               padding: '8px 16px',
@@ -316,7 +330,11 @@ export const JobBoardPage: React.FC = () => {
               borderColor: 'var(--alert-crimson)',
             }}
           >
-            {walletSuspension.reason === 'COMMISSION_OVERDUE' ? 'Nộp hoa hồng gỡ khóa' : 'Xem điểm uy tín'}
+            {walletSuspension.reason === 'COMMISSION_OVERDUE'
+              ? 'Nộp hoa hồng gỡ khóa'
+              : walletSuspension.reason === 'DEPOSIT_BELOW_MIN'
+              ? 'Nạp ký quỹ ngay'
+              : 'Xem điểm uy tín'}
           </Link>
         </div>
       )}
@@ -349,7 +367,13 @@ export const JobBoardPage: React.FC = () => {
                 )}
               </strong>
               <p style={{ margin: '4px 0 0', fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
-                Bạn cần duy trì ký quỹ tối thiểu <span className="tabular-nums">{DEFAULT_MIN_NURSE_DEPOSIT_VND.toLocaleString('vi-VN')} đ</span> để nhận ca chăm sóc mới.
+                {walletSuspension.depositGraceActive
+                  ? `Đang trong thời gian ân hạn ký quỹ — bạn vẫn nhận được các ca thanh toán chuyển khoản. Cần nạp đủ ${DEFAULT_MIN_NURSE_DEPOSIT_VND.toLocaleString('vi-VN')} đ để mở khóa nhận ca tiền mặt.`
+                  : (
+                    <>
+                      Bạn cần duy trì ký quỹ tối thiểu <span className="tabular-nums">{DEFAULT_MIN_NURSE_DEPOSIT_VND.toLocaleString('vi-VN')} đ</span> để nhận ca chăm sóc mới.
+                    </>
+                  )}
               </p>
             </div>
           </div>

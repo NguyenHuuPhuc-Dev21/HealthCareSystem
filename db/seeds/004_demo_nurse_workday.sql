@@ -128,8 +128,8 @@ BEGIN
      ((d0 - 1) + time '13:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', t0 - interval '4 days'),
     -- B5: sáng nay, tiền mặt → hoa hồng 15% cần nộp trong 24 giờ sau ca (còn ~20 giờ)
     (b5, code_prefix || 'A05', c_hung, p_cuc, n_an, s_wound, 'JOB_BOARD', 'CASH',
-     t0 - interval '5 hours', t0 - interval '4 hours', 200000, 30000, 200000, 'COMPLETED', 'SETTLED',
-     NULL, NULL, FALSE, t0 + interval '20 hours', t0 - interval '4 hours', t0 - interval '3 days'),
+     t0 - interval '5 hours', t0 - interval '4 hours', 200000, 30000, 200000, 'COMPLETED', 'UNPAID',
+     NULL, NULL, FALSE, t0 + interval '20 hours', NULL, t0 - interval '3 days'),
     -- B6: 5 ngày trước — điều dưỡng chưa đánh giá khách
     (b6, code_prefix || 'A06', c_hung, p_cuc, n_an, s_bath, 'JOB_BOARD', 'BANK_TRANSFER',
      ((d0 - 5) + time '09:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', ((d0 - 5) + time '10:30') AT TIME ZONE 'Asia/Ho_Chi_Minh',

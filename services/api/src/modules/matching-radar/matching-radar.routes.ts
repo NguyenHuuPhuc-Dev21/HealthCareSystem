@@ -10,6 +10,12 @@ import { asyncHandler, authGuard, roleGuard } from '../../core/middleware';
 import type { MatchingRadarService } from './matching-radar.service';
 
 const idParam = z.object({ id: z.string().uuid() }).strict();
+const locationBody = z
+  .object({
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+  })
+  .strict();
 
 function bookingId(params: unknown): string {
   const r = idParam.safeParse(params);
@@ -20,6 +26,19 @@ function bookingId(params: unknown): string {
 export function createMatchingRadarRouter(service: MatchingRadarService): Router {
   const router = Router();
   const nurseOnly = [authGuard, roleGuard([UserRole.NURSE])];
+
+  router.put(
+    '/nurse/location',
+    ...nurseOnly,
+    asyncHandler(async (req, res) => {
+      const parsed = locationBody.safeParse(req.body);
+      if (!parsed.success) throw badRequest('VALIDATION_ERROR', 'Invalid coordinates', parsed.error.flatten());
+      res.json({
+        success: true,
+        data: await service.updateNurseLocation(req.user!.id, parsed.data.lat, parsed.data.lng),
+      });
+    }),
+  );
 
   router.get(
     '/nurse/radar',

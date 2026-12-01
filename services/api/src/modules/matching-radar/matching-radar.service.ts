@@ -286,6 +286,12 @@ export class MatchingRadarService {
     return { bookingId, bookingCode: claimed.booking_code };
   }
 
+  /** PUT /nurse/location — updates current_lat/lng for accurate Job Board & Radar distance. */
+  async updateNurseLocation(nurseId: string, lat: number, lng: number): Promise<{ lat: number; lng: number }> {
+    await repo.updateNurseLocation(this.deps.read, nurseId, lat, lng);
+    return { lat, lng };
+  }
+
   /** POST /bookings/:id/dismiss-radar — the nurse passes on this offer; it is not shown to her again. */
   async dismissRadar(nurseId: string, bookingId: string): Promise<{ dismissed: boolean }> {
     return { dismissed: await repo.declineOffer(this.deps.read, bookingId, nurseId, new Date(this.nowMs())) };

@@ -170,25 +170,31 @@ export function LoginPhonePage() {
               }}
               style={{ width: 18, height: 18, marginTop: 2, accentColor: 'var(--teal, #166b58)' }}
             />
-            <span>
+            <span style={{ textAlign: 'left' }}>
               Tôi đã đọc và đồng ý với{' '}
               <button
                 type="button"
-                onClick={() => setShowPolicyModal(true)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowPolicyModal(true);
+                }}
                 style={{
+                  display: 'inline',
                   border: 0,
                   background: 'transparent',
                   padding: 0,
+                  margin: 0,
                   color: 'var(--teal, #166b58)',
                   fontWeight: 700,
                   textDecoration: 'underline',
+                  textAlign: 'left',
                   cursor: 'pointer',
                   font: 'inherit',
+                  lineHeight: 'inherit',
                 }}
               >
-                Điều khoản sử dụng, Chính sách bảo mật (NĐ 13/2023) &amp; Quy tắc SLA
+                Điều khoản sử dụng, Chính sách bảo mật (NĐ 13/2023) &amp; Quy tắc SLA.
               </button>
-              .
             </span>
           </label>
         </div>
