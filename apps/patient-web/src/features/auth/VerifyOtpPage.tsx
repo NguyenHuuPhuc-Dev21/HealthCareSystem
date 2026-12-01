@@ -4,11 +4,11 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button } from '../../components';
 import { Home, Stethoscope } from 'lucide-react';
 import { maskPhone } from '../../lib/phone';
-import { requestOtp, verifyOtp } from './auth.api';
+import { completeRegistration, getDevOtp, requestOtp, verifyOtp } from './auth.api';
 import { getAuthErrorMessage } from './auth.messages';
 import type { AuthMessage } from './auth.messages';
 import { AuthErrorCode } from './auth.types';
-import type { SelfSignupRole } from './auth.types';
+import type { AuthUser, SelfSignupRole } from './auth.types';
 import { useAuth } from './AuthProvider';
 import { AuthLayout } from './components/AuthLayout';
 import { OtpInput } from './components/OtpInput';
@@ -34,13 +34,41 @@ export function VerifyOtpPage() {
   const [locked, setLocked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
+  // Backend thật: số mới chỉ biết được sau khi xác thực mã → nhận registrationToken, hỏi vai trò + họ tên
+  const [regToken, setRegToken] = useState<string | null>(null);
+  const [fullName, setFullName] = useState('');
+  // Mã OTP backend trả kèm khi chạy dev (OTP_DEV_ECHO=true) — chưa có SMS thật
+  const [devOtp, setDevOtp] = useState<string | null>(getDevOtp);
   const resendIn = useCountdown(pending?.resendAt ?? 0);
 
   if (!pending) return <Navigate to="/login" replace />;
 
-  const needsRole = pending.isNewUser;
+  const registering = regToken !== null;
+  const needsRole = pending.isNewUser || registering;
   const goesToNurseWeb = needsRole && role === 'NURSE';
-  const canSubmit = goesToNurseWeb || (otp.length === OTP_LENGTH && (!needsRole || role !== null) && !locked);
+  const canSubmit = registering
+    ? goesToNurseWeb || (role === 'PATIENT' && fullName.trim().length >= 2)
+    : goesToNurseWeb || (otp.length === OTP_LENGTH && (!needsRole || role !== null) && !locked);
+
+  const finishSignIn = (accessToken: string, user: AuthUser, isNew: boolean) => {
+    if (user.role !== 'PATIENT') {
+      setError({
+        title: 'Tài khoản này không dùng cho trang Khách hàng.',
+        detail:
+          user.role === 'NURSE'
+            ? 'Vui lòng đăng nhập tại trang dành cho Điều dưỡng.'
+            : 'Vui lòng đăng nhập tại Admin Portal.',
+      });
+      return;
+    }
+
+    clearPending();
+    signIn(accessToken, user);
+
+    // Người dùng mới → SH3 (eKYC + hồ sơ người bệnh). Người cũ → trang đang muốn vào.
+    const from = (location.state as { from?: string } | null)?.from;
+    navigate(isNew ? '/onboarding' : from || '/', { replace: true });
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -56,6 +84,23 @@ export function VerifyOtpPage() {
     setSubmitting(true);
     setError(null);
     setNotice(null);
+
+    // Bước 2 (backend thật, số mới): hoàn tất đăng ký Khách hàng với họ tên
+    if (regToken !== null) {
+      const reg = await completeRegistration(regToken, fullName);
+      setSubmitting(false);
+      if (!reg.success) {
+        if (reg.error?.code === AuthErrorCode.REGISTRATION_TOKEN_INVALID) {
+          setRegToken(null);
+          setLocked(true);
+        }
+        setError(getAuthErrorMessage(reg.error));
+        return;
+      }
+      finishSignIn(reg.data.access_token, reg.data.user, true);
+      return;
+    }
+
     const res = await verifyOtp({
       phone: pending.phone,
       otp,
@@ -65,7 +110,12 @@ export function VerifyOtpPage() {
 
     if (!res.success) {
       const code = res.error?.code;
-      if (code === AuthErrorCode.OTP_EXPIRED || code === AuthErrorCode.OTP_TOO_MANY_ATTEMPTS) {
+      if (
+        code === AuthErrorCode.OTP_EXPIRED ||
+        code === AuthErrorCode.OTP_TOO_MANY_ATTEMPTS ||
+        code === AuthErrorCode.OTP_ATTEMPTS_EXCEEDED ||
+        code === AuthErrorCode.OTP_LOCKED
+      ) {
         setLocked(true);
       }
       setError(getAuthErrorMessage(res.error));
@@ -73,25 +123,15 @@ export function VerifyOtpPage() {
       return;
     }
 
-    const { access_token, user } = res.data;
-
-    if (user.role !== 'PATIENT') {
-      setError({
-        title: 'Tài khoản này không dùng cho trang Khách hàng.',
-        detail:
-          user.role === 'NURSE'
-            ? 'Vui lòng đăng nhập tại trang dành cho Điều dưỡng.'
-            : 'Vui lòng đăng nhập tại Admin Portal.',
-      });
+    if (res.data.registration_token !== undefined) {
+      // Số mới: mã đã đúng → chọn vai trò & nhập họ tên để tạo tài khoản
+      setRegToken(res.data.registration_token);
+      setDevOtp(null);
+      setNotice('Mã đúng. Đây là lần đầu bạn dùng CareNest — chọn vai trò để tiếp tục.');
       return;
     }
 
-    clearPending();
-    signIn(access_token, user);
-
-    // Người dùng mới → SH3 (eKYC + hồ sơ người bệnh). Người cũ → trang đang muốn vào.
-    const from = (location.state as { from?: string } | null)?.from;
-    navigate(pending.isNewUser ? '/onboarding' : from || '/', { replace: true });
+    finishSignIn(res.data.access_token, res.data.user, pending.isNewUser);
   };
 
   const handleResend = async () => {
@@ -110,8 +150,10 @@ export function VerifyOtpPage() {
     const next = buildPending(pending.phone, res.data);
     savePending(next);
     setPending(next);
+    setDevOtp(getDevOtp());
     setOtp('');
     setLocked(false);
+    setRegToken(null);
     setNotice(`Đã gửi mã mới tới ${maskPhone(pending.phone)}.`);
   };
 
@@ -128,6 +170,11 @@ export function VerifyOtpPage() {
           Nhập mã <b>123456</b> để xác thực.
         </Alert>
       )}
+      {import.meta.env.DEV && devOtp && !registering && (
+        <Alert tone="info" title="Môi trường dev:">
+          Mã OTP là <b>{devOtp}</b> (backend đang bật OTP_DEV_ECHO, chưa gửi SMS thật).
+        </Alert>
+      )}
 
       <form onSubmit={handleSubmit} noValidate>
         <OtpInput
@@ -135,7 +182,7 @@ export function VerifyOtpPage() {
           // Giữ thông báo "còn N lần thử" trong lúc nhập lại (theo SH2); xoá khi bấm xác thực
           onChange={setOtp}
           length={OTP_LENGTH}
-          disabled={locked || submitting || goesToNurseWeb}
+          disabled={locked || submitting || goesToNurseWeb || registering}
           invalid={!!error && !locked}
           autoFocus
         />
@@ -143,7 +190,7 @@ export function VerifyOtpPage() {
         {error && <Alert title={error.title}>{error.detail}</Alert>}
         {notice && !error && <Alert tone="success">{notice}</Alert>}
 
-        <p className="resend-line">
+        {!registering && <p className="resend-line">
           {resendIn > 0 ? (
             <>Gửi lại mã sau <b className="text-navy">{formatMmSs(resendIn)}</b></>
           ) : (
@@ -151,7 +198,7 @@ export function VerifyOtpPage() {
               {resending ? 'Đang gửi lại…' : 'Gửi lại mã'}
             </button>
           )}
-        </p>
+        </p>}
 
         {needsRole && (
           <>
@@ -177,6 +224,21 @@ export function VerifyOtpPage() {
                 onSelect={() => setRole('NURSE')}
               />
             </div>
+            {registering && role === 'PATIENT' && (
+              <div className="field">
+                <label htmlFor="reg-full-name">Họ và tên</label>
+                <input
+                  id="reg-full-name"
+                  className="input"
+                  autoComplete="name"
+                  placeholder="Nguyễn Văn A"
+                  maxLength={150}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  autoFocus
+                />
+              </div>
+            )}
             {goesToNurseWeb && (
               <Alert tone="info">
                 Hồ sơ điều dưỡng được nộp trên trang CareNest dành cho Điều dưỡng. Bạn sẽ đăng nhập lại
@@ -187,7 +249,11 @@ export function VerifyOtpPage() {
         )}
 
         <Button type="submit" size="lg" block disabled={!canSubmit} loading={submitting}>
-          {goesToNurseWeb ? 'Chuyển sang trang Điều dưỡng →' : submitting ? 'Đang xác thực…' : 'Xác thực & tiếp tục'}
+          {goesToNurseWeb
+            ? 'Chuyển sang trang Điều dưỡng →'
+            : registering
+              ? submitting ? 'Đang tạo tài khoản…' : 'Tạo tài khoản & tiếp tục'
+              : submitting ? 'Đang xác thực…' : 'Xác thực & tiếp tục'}
         </Button>
       </form>
     </AuthLayout>

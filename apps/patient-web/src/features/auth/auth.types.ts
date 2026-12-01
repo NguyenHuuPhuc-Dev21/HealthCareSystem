@@ -40,7 +40,17 @@ export interface VerifyOtpRequest {
   role?: SelfSignupRole; // chỉ gửi khi is_new_user = true
 }
 
-export interface VerifyOtpResponse {
+/**
+ * Kết quả xác thực OTP:
+ * - số đã có tài khoản → `access_token` + `user`;
+ * - số mới → `registration_token` (hoàn tất đăng ký ở POST /auth/complete-registration, cần họ tên).
+ */
+export type VerifyOtpResponse =
+  | { access_token: string; user: AuthUser; registration_token?: undefined }
+  | { registration_token: string; access_token?: undefined; user?: undefined };
+
+/** Kết quả đăng nhập xong (verify-otp với số cũ, hoặc complete-registration). */
+export interface SignedInResponse {
   access_token: string;
   user: AuthUser;
 }
@@ -53,4 +63,15 @@ export const AuthErrorCode = {
   OTP_EXPIRED: 'OTP_EXPIRED',
   OTP_TOO_MANY_ATTEMPTS: 'OTP_TOO_MANY_ATTEMPTS',
   NETWORK_ERROR: 'NETWORK_ERROR',
+  // Mã lỗi thật của backend accounts-otp (BE-1)
+  OTP_RESEND_TOO_SOON: 'OTP_RESEND_TOO_SOON', // 429, details: { retryAfterSeconds }
+  OTP_INVALID_OR_EXPIRED: 'OTP_INVALID_OR_EXPIRED', // details: { attemptsRemaining }
+  OTP_ATTEMPTS_EXCEEDED: 'OTP_ATTEMPTS_EXCEEDED',
+  OTP_LOCKED: 'OTP_LOCKED', // 429, details: { retryAfterSeconds }
+  OTP_DELIVERY_FAILED: 'OTP_DELIVERY_FAILED',
+  ACCOUNT_BANNED: 'ACCOUNT_BANNED',
+  REGISTRATION_TOKEN_INVALID: 'REGISTRATION_TOKEN_INVALID',
+  PHONE_ALREADY_REGISTERED: 'PHONE_ALREADY_REGISTERED',
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+  WRONG_PORTAL_ADMIN: 'WRONG_PORTAL_ADMIN',
 } as const;
