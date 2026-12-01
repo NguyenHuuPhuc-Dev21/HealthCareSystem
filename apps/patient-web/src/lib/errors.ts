@@ -8,6 +8,8 @@ const MESSAGES: Record<string, string> = {
   INVALID_DURATION: 'Độ dài ca không hợp lệ: ca 4/8/12/24 giờ (gói ca cố định phải đúng độ dài của gói), dịch vụ theo lượt tối đa 4 giờ.',
   START_IN_PAST: 'Giờ bắt đầu phải ở tương lai.',
   END_BEFORE_START: 'Giờ kết thúc phải sau giờ bắt đầu.',
+  SERVICE_NOT_BOOKABLE: 'Dịch vụ này hiện không đặt được.',
+  INVALID_SLOT: 'Khung giờ không hợp lệ: giờ bắt đầu phải ở tương lai và ca dài tối đa 48 giờ.',
 };
 
 /** Câu thông báo lỗi chung cho các API không có bảng mã lỗi riêng. */

@@ -1,8 +1,7 @@
 /**
  * Tìm kiếm điều dưỡng (FR-SEARCH-01 · BR-13 §2 · BR-21 · BR-01 §2.3).
- *
- * ⚠️ Backend `nurse-search` (BE-3) chưa có tài liệu contract — hình dạng dưới đây là ĐỀ XUẤT,
- * viết theo camelCase như các module BE đã có; cần BE-3 xác nhận trước khi nối backend thật.
+ * Contract backend: docs/api/nurse-search.api.md (BE-3) — GET /nurses/search bắt buộc
+ * serviceCode + start + end + lat/lng (vị trí chăm sóc), phân trang page/pageSize.
  */
 
 export type NurseTier = 'TIER_1_BASIC' | 'TIER_2_SPECIALIST';
@@ -44,7 +43,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
 ];
 
 /** Quận/huyện — TODO: lấy từ API khi có danh mục địa bàn phục vụ. */
-export const DISTRICTS = ['Hải Châu', 'Thanh Khê', 'Sơn Trà', 'Ngũ Hành Sơn', 'Liên Chiểu', 'Cẩm Lệ', 'Hòa Vang'];
+export const DISTRICTS = ['Hải Châu', 'Thanh Khê', 'Sơn Trà', 'Ngũ Hành Sơn', 'Liên Chiểu', 'Cẩm Lệ', 'Hòa Vang']; // chỉ mock dùng
 
 /** Ca làm việc chuẩn (BR-03 §2.1). */
 export const SHIFT_HOURS = [4, 8, 12, 24] as const;
@@ -73,9 +72,10 @@ export function serviceUnitHint(s: ServiceCategory): string {
 }
 
 export interface NurseSearchFilters {
-  /** Mã dịch vụ — chọn dịch vụ xâm lấn thì chỉ còn Tier 2 phù hợp (BR-15). */
+  /** Mã dịch vụ — chọn dịch vụ xâm lấn thì chỉ còn Tier 2 phù hợp (BR-15). Bắt buộc khi tìm. */
   service: string;
-  district: string;
+  /** Hồ sơ người được chăm sóc — lấy toạ độ địa chỉ chăm sóc (lat/lng) để tìm theo bán kính. Bắt buộc. */
+  profileId: string;
   /** YYYY-MM-DD */
   date: string;
   /** HH:mm */
@@ -87,7 +87,7 @@ export interface NurseSearchFilters {
 
 export const EMPTY_FILTERS: NurseSearchFilters = {
   service: '',
-  district: '',
+  profileId: '',
   date: '',
   startTime: '',
   durationHours: null,
@@ -95,31 +95,64 @@ export const EMPTY_FILTERS: NurseSearchFilters = {
   gender: '',
 };
 
-/** Một dòng kết quả — thông tin công khai, KHÔNG gồm số điện thoại/CCCD/GPHN. */
+/** Thẻ điều dưỡng như backend trả (GET /nurses/search · NurseCardDto). */
+export interface NurseCardDto {
+  nurseId: string;
+  fullName: string;
+  avatarUrl: string | null;
+  gender: NurseGender | 'OTHER' | null;
+  tier: NurseTier;
+  isRetiredMedicalStaff: boolean;
+  yearsOfExperience: number;
+  ratingAvg: number;
+  reviewCount: number;
+  distanceKm: number;
+  cashAllowed: boolean;
+}
+
+/** Một dòng kết quả hiển thị — thông tin công khai, KHÔNG gồm số điện thoại/CCCD/GPHN/vị trí chính xác. */
 export interface NurseSummary {
   nurseId: string;
   fullName: string;
   avatarUrl: string | null;
-  gender: NurseGender;
+  gender: NurseGender | 'OTHER' | null;
+  /** Tier có hiệu lực vào ngày của ca (Tier 2 chỉ khi GPHN còn hạn hôm đó). */
   tier: NurseTier;
-  /** 0–100, khởi điểm 100; dưới 60 thì bị tạm khoá nên không hiển thị ở đây. */
-  trustScore: number;
   ratingAvg: number | null;
   ratingCount: number;
-  completedShifts: number;
   yearsExperience: number;
   /** Huy hiệu "Chuyên gia hưu trí giàu kinh nghiệm" (BR-21) — không liên quan đến Tier. */
   isRetiredStaff: boolean;
-  districts: string[];
-  services: string[];
-  bio: string;
-  /** Khoảng cách tới địa chỉ khách (km), có khi khách đã chọn hồ sơ có toạ độ. */
-  distanceKm?: number | null;
+  /** Khoảng cách tới địa chỉ chăm sóc (km). */
+  distanceKm: number | null;
+  /** false = điều dưỡng đang trong thời gian ân hạn ký quỹ → chỉ nhận ca chuyển khoản (ADR-0004). */
+  cashAllowed: boolean;
+  /* Các trường dưới đây backend không trả (chỉ mock có) — thẻ tự ẩn khi thiếu. */
+  trustScore?: number;
+  completedShifts?: number;
+  districts?: string[];
+  bio?: string;
+}
+
+export function toNurseSummary(d: NurseCardDto): NurseSummary {
+  return {
+    nurseId: d.nurseId,
+    fullName: d.fullName,
+    avatarUrl: d.avatarUrl,
+    gender: d.gender,
+    tier: d.tier,
+    ratingAvg: d.reviewCount > 0 ? Number(d.ratingAvg) : null,
+    ratingCount: d.reviewCount,
+    yearsExperience: d.yearsOfExperience,
+    isRetiredStaff: d.isRetiredMedicalStaff,
+    distanceKm: d.distanceKm ?? null,
+    cashAllowed: d.cashAllowed,
+  };
 }
 
 export interface NurseSearchResult {
   items: NurseSummary[];
   total: number;
-  limit: number;
-  offset: number;
+  page: number;
+  pageSize: number;
 }

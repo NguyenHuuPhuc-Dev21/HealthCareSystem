@@ -1,16 +1,21 @@
 /**
- * Mock GET /nurses/search (FR-SEARCH-01) — contract đề xuất, xem features/nurse-search/nurse-search.types.ts.
- * Lọc theo dịch vụ (dịch vụ xâm lấn → chỉ Tier 2), quận, Tier, giới tính, khung giờ.
+ * Mock GET /nurses/search (FR-SEARCH-01) — cùng contract backend (docs/api/nurse-search.api.md):
+ * bắt buộc serviceCode + start + end + lat/lng; page/pageSize; trả NurseCardDto.
+ * Lọc theo dịch vụ (dịch vụ xâm lấn → chỉ Tier 2), Tier, giới tính, khung giờ.
  * Khung giờ: điều dưỡng có `busy` trùng khoảng yêu cầu thì bị loại (giả lập time-off / ca đã nhận).
  */
 
-import type { NurseSummary } from '../features/nurse-search/nurse-search.types';
+import type { NurseCardDto, NurseSummary } from '../features/nurse-search/nurse-search.types';
 import { SERVICE_CATEGORIES } from '../features/nurse-search/nurse-search.types';
 import { fail, ok } from './mock-fetch';
 import type { MockHandler } from './mock-fetch';
 import { userIdFromHeaders } from './mock-db';
 
-export type MockNurse = NurseSummary & { busy: Array<{ from: string; to: string }> };
+export type MockNurse = Omit<NurseSummary, 'cashAllowed'> & {
+  services: string[];
+  districts: string[];
+  busy: Array<{ from: string; to: string }>;
+};
 
 const BASIC = SERVICE_CATEGORIES.filter((s) => s.group === 'NON_INVASIVE').map((s) => s.code);
 const ADVANCED = SERVICE_CATEGORIES.map((s) => s.code);
@@ -55,7 +60,19 @@ export const NURSES: MockNurse[] = [
   },
 ];
 
-const strip = ({ busy: _busy, ...pub }: MockNurse): NurseSummary => pub;
+const toDto = (n: MockNurse): NurseCardDto => ({
+  nurseId: n.nurseId,
+  fullName: n.fullName,
+  avatarUrl: n.avatarUrl,
+  gender: n.gender,
+  tier: n.tier,
+  isRetiredMedicalStaff: n.isRetiredStaff,
+  yearsOfExperience: n.yearsExperience,
+  ratingAvg: n.ratingAvg ?? 0,
+  reviewCount: n.ratingCount,
+  distanceKm: n.distanceKm ?? 0,
+  cashAllowed: true,
+});
 
 export const nurseSearchHandlers: Record<string, MockHandler> = {
   /** GET /services — danh mục công khai (không cần đăng nhập), cùng hình dạng backend admin-catalog. */
@@ -77,35 +94,36 @@ export const nurseSearchHandlers: Record<string, MockHandler> = {
     if (!userIdFromHeaders(headers)) return fail(401, 'UNAUTHORIZED', 'Phiên đăng nhập đã hết hạn');
 
     const service = query.get('serviceCode');
-    const district = query.get('district');
     const tier = query.get('tier');
     const gender = query.get('gender');
-    const startAt = query.get('startAt');
-    const endAt = query.get('endAt');
-    const limit = Math.min(Number(query.get('limit')) || 12, 100);
-    const offset = Number(query.get('offset')) || 0;
+    const startAt = query.get('start');
+    const endAt = query.get('end');
+    const lat = query.get('lat');
+    const lng = query.get('lng');
+    const pageSize = Math.min(Number(query.get('pageSize')) || 20, 50);
+    const page = Math.max(Number(query.get('page')) || 1, 1);
 
-    if (service && !SERVICE_CATEGORIES.some((s) => s.code === service)) {
-      return fail(400, 'VALIDATION_ERROR', 'Dịch vụ không hợp lệ.');
+    if (!service || !startAt || !endAt || !lat || !lng) {
+      return fail(400, 'VALIDATION_ERROR', 'Search query is invalid');
     }
-    if ((startAt && !endAt) || (!startAt && endAt) || (startAt && endAt && endAt <= startAt)) {
-      return fail(400, 'VALIDATION_ERROR', 'Khung giờ không hợp lệ.');
+    if (!SERVICE_CATEGORIES.some((s) => s.code === service)) {
+      return fail(400, 'SERVICE_NOT_BOOKABLE', 'Dịch vụ không hợp lệ.');
     }
+    if (endAt <= startAt) return fail(400, 'INVALID_SLOT', 'Khung giờ không hợp lệ.');
 
     const result = NURSES.filter((n) => {
-      if (service && !n.services.includes(service)) return false;
-      if (district && !n.districts.includes(district)) return false;
+      if (!n.services.includes(service)) return false;
       if (tier && n.tier !== tier) return false;
       if (gender && n.gender !== gender) return false;
-      if (startAt && endAt && n.busy.some((b) => b.from < endAt && b.to > startAt)) return false;
+      if (n.busy.some((b) => b.from < endAt && b.to > startAt)) return false;
       return true;
     }).sort((a, b) => (a.distanceKm ?? 99) - (b.distanceKm ?? 99));
 
     return ok({
-      items: result.slice(offset, offset + limit).map(strip),
+      items: result.slice((page - 1) * pageSize, page * pageSize).map(toDto),
+      page,
+      pageSize,
       total: result.length,
-      limit,
-      offset,
     });
   },
 };

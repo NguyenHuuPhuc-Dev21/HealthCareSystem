@@ -69,6 +69,9 @@ export interface PatientProfileDto {
   booking_count?: number;
   /** Đã gửi yêu cầu xoá/ẩn danh hoá (NĐ 13) — hồ sơ chuyển sang chỉ đọc */
   deletion_requested_at?: string | null;
+  /** Toạ độ địa chỉ chăm sóc — tìm điều dưỡng theo bán kính (GET /nurses/search). */
+  lat?: number | null;
+  lng?: number | null;
 }
 
 /** Bản chi tiết (GET /patients/profiles/:id) — chỉ tải khi mở form sửa. */

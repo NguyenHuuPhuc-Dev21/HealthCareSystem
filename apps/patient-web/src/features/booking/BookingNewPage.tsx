@@ -45,7 +45,7 @@ export function BookingNewPage() {
     const wanted = Number(params.get('duration')) || 0;
     return {
       serviceCode: params.get('service') ?? '',
-      patientProfileId: '',
+      patientProfileId: params.get('profileId') ?? '',
       slot: {
         date: params.get('date') ?? '',
         startTime: params.get('startTime') ?? '',
