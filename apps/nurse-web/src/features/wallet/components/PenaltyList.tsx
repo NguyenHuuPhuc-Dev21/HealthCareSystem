@@ -36,7 +36,7 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
             Lịch sử khấu trừ &amp; Quyền khiếu nại
           </h3>
           <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '4px 0 0' }}>
-            Minh bạch mọi khoản trừ SLA · Quyền khiếu nại trong vòng 3 ngày làm việc (ADR-0004 D3)
+            Minh bạch mọi khoản trừ · Quyền khiếu nại trong vòng 3 ngày làm việc
           </p>
         </div>
       </div>

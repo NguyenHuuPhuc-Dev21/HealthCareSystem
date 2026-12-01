@@ -104,7 +104,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
             Ngừng hợp tác &amp; Hoàn trả ký quỹ
           </h3>
           <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '4px 0 0' }}>
-            Quy trình minh bạch khi bạn muốn dừng công việc điều dưỡng trên nền tảng (ADR-0004 D3)
+            Quy trình minh bạch khi bạn muốn dừng công việc điều dưỡng trên nền tảng
           </p>
         </div>
 

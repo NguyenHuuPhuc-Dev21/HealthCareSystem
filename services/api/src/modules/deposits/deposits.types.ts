@@ -56,6 +56,9 @@ export interface TopupResult {
 
 export type BankAccountRow = { bank_name: string; account_no: string; account_holder: string };
 
+export type BankRow = { code: string; bin: string; short_name: string; name: string };
+export type BankOptionDto = { code: string; bin: string; shortName: string; name: string };
+
 export type PenaltyRow = {
   transaction_id: string;
   amount: string | number;

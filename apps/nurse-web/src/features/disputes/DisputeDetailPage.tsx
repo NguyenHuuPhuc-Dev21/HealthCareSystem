@@ -20,6 +20,7 @@ import { getDispute } from './disputes.api';
 import { DisputeTimeline } from './components/DisputeTimeline';
 import { RebuttalForm } from './components/RebuttalForm';
 import { formatDateTime } from '../../lib/formatters';
+import { NET_PERCENT } from '../../lib/policy-text';
 
 export const DisputeDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -187,7 +188,7 @@ export const DisputeDetailPage: React.FC = () => {
             )}
             <h1 style={{ margin: 0, fontSize: 'var(--text-headline)' }}>
               {isPenaltyAppeal
-                ? 'Khiếu nại khoản trừ ký quỹ (ADR-0004 D3)'
+                ? 'Khiếu nại khoản trừ ký quỹ'
                 : `Khiếu nại ca trực · Đơn ${dispute.bookingCode}`}
             </h1>
           </div>
@@ -457,13 +458,13 @@ export const DisputeDetailPage: React.FC = () => {
                 <div style={{ fontSize: 'var(--text-body)', color: 'var(--brand-jade)', fontWeight: 600 }}>
                   {isPenaltyAppeal
                     ? `✓ Khoản phạt ${dispute.penaltyAmount?.toLocaleString('vi-VN')} đ đã được hoàn trả lại vào ví ký quỹ (giao dịch PENALTY_REVERSAL).`
-                    : '✓ Lệnh đóng băng thù lao đã được gỡ bỏ. 85% thù lao ca trực đã được giải phóng vào ví của bạn.'}
+                    : `✓ Lệnh đóng băng thù lao đã được gỡ bỏ. ${NET_PERCENT}% thù lao ca trực đã được giải phóng vào ví của bạn.`}
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {dispute.resolution.trustScoreDelta && (
                     <div style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', fontWeight: 700 }}>
-                      ⚠️ Trừ {Math.abs(dispute.resolution.trustScoreDelta)} điểm uy tín của bạn theo quy định FR-RATE-01.
+                      ⚠️ Trừ {Math.abs(dispute.resolution.trustScoreDelta)} điểm uy tín của bạn theo quy định.
                     </div>
                   )}
                   {dispute.resolution.depositDeducted && (
@@ -505,7 +506,7 @@ export const DisputeDetailPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <Lock size={16} color="var(--brand-jade)" aria-hidden="true" />
               <h4 style={{ margin: 0, fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--ink-primary)' }}>
-                Quy định đóng băng quỹ (FR-DISP-01)
+                Quy định đóng băng quỹ
               </h4>
             </div>
             <p style={{ margin: 0, fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>

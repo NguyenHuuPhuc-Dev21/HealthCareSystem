@@ -3,7 +3,30 @@
  */
 import type { DepositRefundPendingReason, PenaltyReason } from '@healthcare-system/shared';
 import type { Queryable } from '../../core/database';
-import type { BankAccountRow, PenaltyRow, RefundFacts, RefundRequestRow, TopupRow, TopupStatus } from './deposits.types';
+import type { BankAccountRow, BankRow, PenaltyRow, RefundFacts, RefundRequestRow, TopupRow, TopupStatus } from './deposits.types';
+
+// ---- banks -----------------------------------------------------------------
+
+export async function listActiveBanks(db: Queryable): Promise<BankRow[]> {
+  const { rows } = await db.query<BankRow>(
+    `SELECT code, bin, short_name, name
+       FROM banks
+      WHERE is_active = TRUE
+      ORDER BY sort_order ASC, short_name ASC`,
+  );
+  return rows;
+}
+
+export async function findActiveBankByShortName(db: Queryable, shortName: string): Promise<BankRow | null> {
+  const { rows } = await db.query<BankRow>(
+    `SELECT code, bin, short_name, name
+       FROM banks
+      WHERE is_active = TRUE AND lower(short_name) = lower($1)
+      LIMIT 1`,
+    [shortName.trim()],
+  );
+  return rows[0] ?? null;
+}
 
 // ---- bank account ----------------------------------------------------------
 

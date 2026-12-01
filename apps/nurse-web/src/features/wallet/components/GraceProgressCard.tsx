@@ -70,7 +70,7 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--info)' }}>
           <Sparkles size={22} aria-hidden="true" />
           <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 800, color: 'var(--info)' }}>
-            Giai đoạn làm quen (Ân hạn ký quỹ — ADR-0004)
+            Giai đoạn làm quen (Ân hạn ký quỹ)
           </h3>
         </div>
 

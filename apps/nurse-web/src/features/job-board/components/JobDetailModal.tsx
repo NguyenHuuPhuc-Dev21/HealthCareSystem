@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { formatIsoDate } from '../../../lib/formatters';
+import { mobilityLabel } from '../../../lib/clinical-labels';
 import {
   Clock,
   MapPin,
@@ -19,23 +20,13 @@ import {
 } from '@healthcare-system/shared';
 import { Modal, ModalCloseButton } from '../../../components';
 import { InvalidPrescriptionModal } from '../../shifts/components/InvalidPrescriptionModal';
+import { CANCEL_FREE_HOURS, TRUST_CANCEL_EARLY, TRUST_CANCEL_LATE } from '../../../lib/policy-text';
 
 interface JobDetailModalProps {
   job: JobItem;
   onClose: () => void;
   onAccept?: (jobId: string) => Promise<boolean | void> | void;
   isAccepting?: boolean;
-}
-
-const MOBILITY_LABELS: Record<string, string> = {
-  NORMAL: 'Tự đi lại',
-  PARTIAL: 'Cần hỗ trợ một phần',
-  BEDRIDDEN: 'Nằm tại giường',
-};
-
-function mobilityLabel(value?: string | null): string {
-  if (!value) return 'Chưa cập nhật';
-  return MOBILITY_LABELS[value] ?? value;
 }
 
 export const JobDetailModal: React.FC<JobDetailModalProps> = ({
@@ -320,7 +311,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                   }}
                 >
                   <Lock size={13} aria-hidden="true" />
-                  <span>Kênh nhắn tin &amp; gọi thoại sẽ mở sau khi bạn nhận ca (FR-CHAT-01).</span>
+                  <span>Kênh nhắn tin &amp; gọi thoại sẽ mở sau khi bạn nhận ca.</span>
                 </div>
               </div>
             </div>
@@ -368,8 +359,8 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                 Chính sách cam kết & Hủy ca
               </h4>
               <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', margin: 0, lineHeight: 1.45 }}>
-                • Hủy trước ca &gt; 12 giờ: <strong>−5 điểm uy tín</strong>, không phạt tiền.<br />
-                • Hủy gấp trong vòng 12 giờ: <strong>−20 điểm uy tín</strong> và <strong>phạt {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> trích từ ví ký quỹ để bù thưởng nóng cho điều dưỡng thay thế.
+                • Hủy trước ca &gt; {CANCEL_FREE_HOURS} giờ: <strong>−{TRUST_CANCEL_EARLY} điểm uy tín</strong>, không phạt tiền.<br />
+                • Hủy gấp trong vòng {CANCEL_FREE_HOURS} giờ: <strong>−{TRUST_CANCEL_LATE} điểm uy tín</strong> và <strong>phạt {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> trích từ ví ký quỹ để bù thưởng nóng cho điều dưỡng thay thế.
               </p>
             </div>
           </div>

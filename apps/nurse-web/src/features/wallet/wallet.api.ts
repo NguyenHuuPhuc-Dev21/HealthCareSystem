@@ -102,6 +102,33 @@ export async function getBankAccount(): Promise<ApiResponse<BankAccountDto | nul
   return apiClient<BankAccountDto | null>('/nurse/bank-account');
 }
 
+export interface BankOptionDto {
+  code: string;
+  bin: string;
+  shortName: string;
+  name: string;
+}
+
+const MOCK_BANKS: BankOptionDto[] = [
+  { code: 'VCB', bin: '970436', shortName: 'Vietcombank', name: 'Ngân hàng TMCP Ngoại thương Việt Nam' },
+  { code: 'ICB', bin: '970415', shortName: 'VietinBank', name: 'Ngân hàng TMCP Công thương Việt Nam' },
+  { code: 'BIDV', bin: '970418', shortName: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển Việt Nam' },
+  { code: 'VBA', bin: '970405', shortName: 'Agribank', name: 'Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam' },
+  { code: 'TCB', bin: '970407', shortName: 'Techcombank', name: 'Ngân hàng TMCP Kỹ thương Việt Nam' },
+  { code: 'MB', bin: '970422', shortName: 'MBBank', name: 'Ngân hàng TMCP Quân đội' },
+  { code: 'ACB', bin: '970416', shortName: 'ACB', name: 'Ngân hàng TMCP Á Châu' },
+  { code: 'VPB', bin: '970432', shortName: 'VPBank', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng' },
+  { code: 'TPB', bin: '970423', shortName: 'TPBank', name: 'Ngân hàng TMCP Tiên Phong' },
+  { code: 'STB', bin: '970403', shortName: 'Sacombank', name: 'Ngân hàng TMCP Sài Gòn Thương Tín' },
+];
+
+export async function getBanks(): Promise<ApiResponse<BankOptionDto[]>> {
+  if (USE_MOCK_WALLET) {
+    return { success: true, data: MOCK_BANKS };
+  }
+  return apiClient<BankOptionDto[]>('/banks');
+}
+
 export interface UpsertBankAccountInput {
   bankName: string;
   accountNumber: string;

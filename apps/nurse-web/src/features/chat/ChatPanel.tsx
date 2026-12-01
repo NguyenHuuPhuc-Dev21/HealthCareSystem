@@ -325,7 +325,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
               <div className="chat-disclaimer">
                 <Lock size={12} aria-hidden="true" />
-                <span>Lịch sử chat được lưu trữ đối soát bảo vệ quyền lợi hai bên (FR-CHAT-01)</span>
+                <span>Lịch sử chat được lưu trữ đối soát bảo vệ quyền lợi hai bên</span>
               </div>
             </form>
           )}

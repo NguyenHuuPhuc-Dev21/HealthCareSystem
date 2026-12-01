@@ -181,7 +181,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                   >
                     <EyeOff size={14} style={{ flexShrink: 0 }} aria-hidden="true" />
                     <span>
-                      Đang ẩn theo quy định 2 chiều (FR-RATE-01). Sẽ công khai khi khách đánh giá hoặc sau 7 ngày.
+                      Đang ẩn theo quy định 2 chiều. Sẽ công khai khi khách đánh giá hoặc sau 7 ngày.
                     </span>
                   </div>
                 )}

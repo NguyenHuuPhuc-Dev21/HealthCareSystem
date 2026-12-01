@@ -14,6 +14,7 @@ import {
 import { ExecutionStatus } from '@healthcare-system/shared';
 import { formatClock } from '../../../lib/formatters';
 import type { ShiftExecutionState } from '../../shifts/shift.types';
+import { TRAVEL_BUFFER_MINUTES } from '../../../lib/policy-text';
 
 export interface DailyTimelineProps {
   shifts: ShiftExecutionState[];
@@ -289,7 +290,7 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                   <div className="timeline-buffer" role="note" aria-label="Khoảng đệm di chuyển">
                     <Car size={18} style={{ flexShrink: 0 }} aria-hidden="true" />
                     <div>
-                      <b>Khoảng đệm di chuyển 60 phút (SRS §5.1)</b> — Nghỉ ngơi, chuẩn bị vô khuẩn
+                      <b>Khoảng đệm di chuyển {TRAVEL_BUFFER_MINUTES} phút</b> — Nghỉ ngơi, chuẩn bị vô khuẩn
                       và di chuyển an toàn giữa 2 ca trực.
                     </div>
                   </div>

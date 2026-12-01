@@ -327,7 +327,7 @@ export const RateCustomerModal: React.FC<RateCustomerModalProps> = ({
         >
           <Lock size={16} style={{ color: 'var(--brand-jade)', flexShrink: 0 }} aria-hidden="true" />
           <span>
-            <b>Đánh giá hai chiều (FR-RATE-01):</b> Đánh giá của bạn sẽ được ẩn cho đến khi khách
+            <b>Đánh giá hai chiều:</b> Đánh giá của bạn sẽ được ẩn cho đến khi khách
             hàng cũng gửi đánh giá, hoặc sau 7 ngày để đảm bảo tính khách quan.
           </span>
         </div>

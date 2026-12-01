@@ -1,4 +1,6 @@
 import React, { useId, useState, useEffect } from 'react';
+import { mobilityLabel } from '../../lib/clinical-labels';
+import { formatIsoDate } from '../../lib/formatters';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -36,6 +38,7 @@ import {
   DEFAULT_SETTLEMENT_COOLING_HOURS,
   ExecutionStatus,
 } from '@healthcare-system/shared';
+import { CANCEL_FREE_HOURS, TRUST_CANCEL_EARLY, TRUST_CANCEL_LATE } from '../../lib/policy-text';
 
 export const ShiftDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -290,7 +293,7 @@ export const ShiftDetailPage: React.FC = () => {
               <div>
                 <b style={{ fontSize: 'var(--text-body)' }}>Ca trực đang có khiếu nại ({existingDispute.id})</b>
                 <div style={{ fontSize: 'var(--text-caption)', marginTop: 2 }}>
-                  Theo quy định FR-DISP-01, việc quyết toán thù lao ca trực đang được{' '}
+                  Theo quy định, việc quyết toán thù lao ca trực đang được{' '}
                   <b>tạm dừng đóng băng</b> cho đến khi Ban quản trị hoàn tất thẩm tra.
                 </div>
               </div>
@@ -453,28 +456,32 @@ export const ShiftDetailPage: React.FC = () => {
                     {job.patientName} · {job.patientAge} tuổi
                   </h3>
                   <p style={{ color: 'var(--slate)', margin: '3px 0 0 0' }}>
-                    Vận động: <strong style={{ color: 'var(--navy)' }}>{job.mobilityStatus || 'Hỗ trợ di chuyển'}</strong>
+                    Vận động: <strong style={{ color: 'var(--navy)' }}>{mobilityLabel(job.mobilityStatus)}</strong>
                     {job.patientWeight ? ` · Cân nặng ${job.patientWeight} kg` : ''}
                   </p>
                 </div>
               </div>
 
-              <div className="kv">
-                <span>Tình trạng</span>
-                <b>{job.medicalCondition || job.note || 'Cần chăm sóc y tế tại nhà'}</b>
-              </div>
-              <div className="kv">
-                <span>Tiền sử</span>
-                <b>{job.medicalHistory || 'Chưa ghi nhận bệnh nền đặc biệt'}</b>
-              </div>
-              <div className="kv">
-                <span>Dị ứng</span>
-                <b style={{ color: 'var(--red)' }}>{job.allergies || 'Không có dị ứng ghi nhận'}</b>
-              </div>
-              <div className="kv">
-                <span>Nguy cơ truyền nhiễm</span>
-                <b>{job.contagionRisk || 'Không có'}</b>
-              </div>
+              {/* Không điền chữ mẫu cho dữ liệu y tế ("Không có dị ứng ghi nhận"…): thiếu thì nói là chưa có. */}
+              {(
+                [
+                  ['Tình trạng', job.medicalCondition || job.note],
+                  ['Tiền sử', job.medicalHistory],
+                  ['Dị ứng', job.allergies],
+                  ['Nguy cơ truyền nhiễm', job.contagionRisk],
+                ] as Array<[string, string | undefined]>
+              ).map(([label, value]) => (
+                <div className="kv" key={label}>
+                  <span>{label}</span>
+                  {value ? (
+                    <b style={label === 'Dị ứng' ? { color: 'var(--red)' } : undefined}>{value}</b>
+                  ) : (
+                    <span style={{ color: 'var(--ink-secondary)' }}>
+                      {isConfirmedOrInProgress ? 'Chưa có thông tin — hỏi người nhà khi tới nơi' : 'Hiển thị sau khi nhận ca'}
+                    </span>
+                  )}
+                </div>
+              ))}
 
               <p style={{ marginTop: 14, marginBottom: 0 }}>
                 <span className="chip amber" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -484,7 +491,8 @@ export const ShiftDetailPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Doctor Prescription */}
+            {/* Doctor Prescription — chỉ khi ca thật sự có y lệnh */}
+            {job.hasPrescription ? (
             <div className="card" style={{ padding: '22px 24px' }}>
               <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <FileText size={18} color="var(--blue)" />
@@ -500,13 +508,16 @@ export const ShiftDetailPage: React.FC = () => {
                 </div>
                 <div style={{ flex: 1 }}>
                   <h4 style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--navy)' }}>
-                    {job.prescriptionFileName || `ylenh_${job.code.toLowerCase()}.jpg`}
+                    {job.prescriptionFileName || 'Ảnh y lệnh người nhà tải lên'}
                   </h4>
                   <p style={{ margin: '2px 0 0 0', fontSize: 'var(--text-caption)', color: 'var(--slate)' }}>
-                    Ngày kê đơn: {job.prescriptionPrescribedDate || '26/10/2026'} · Còn trong hạn {job.prescriptionExpiryDays || 7} ngày
+                    {job.prescriptionPrescribedDate
+                      ? `Ngày kê đơn: ${formatIsoDate(job.prescriptionPrescribedDate)}`
+                      : 'Chưa có ngày kê đơn'}
+                    {job.prescriptionExpiryDays ? ` · Còn trong hạn ${job.prescriptionExpiryDays} ngày` : ''}
                   </p>
                 </div>
-                <span className="chip teal" style={{ marginLeft: 'auto' }}>Đã đối chiếu sơ bộ ✓</span>
+                <span className="chip amber" style={{ marginLeft: 'auto' }}>Đối chiếu tại chỗ</span>
               </div>
 
               <div style={{ marginTop: 16 }}>
@@ -549,6 +560,7 @@ export const ShiftDetailPage: React.FC = () => {
                 Nếu y lệnh giả mạo, hết hạn hoặc thuốc không khớp: ca hủy ngay, bạn <b>không bị phạt</b> và được hỗ trợ chi phí đi lại.
               </p>
             </div>
+            ) : null}
           </div>
 
           {/* Right Column: Address, Map, Financials & Cancel Policy */}
@@ -559,11 +571,17 @@ export const ShiftDetailPage: React.FC = () => {
                 <MapPin size={18} color="var(--teal)" />
                 Địa chỉ làm ca
               </h3>
-              <p style={{ fontSize: 'var(--text-body-lg)', margin: '0 0 12px 0' }}>
-                <strong style={{ color: 'var(--navy)' }}>
-                  {job.fullAddress || `Số 25 Quang Trung, Hải Châu 1, Hải Châu, Đà Nẵng`}
-                </strong>
-              </p>
+              {job.fullAddress ? (
+                <p style={{ fontSize: 'var(--text-body-lg)', margin: '0 0 12px 0' }}>
+                  <strong style={{ color: 'var(--navy)' }}>{job.fullAddress}</strong>
+                </p>
+              ) : (
+                <p style={{ fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', margin: '0 0 12px 0' }}>
+                  {isConfirmedOrInProgress
+                    ? 'Chưa có địa chỉ chi tiết — liên hệ người nhà qua tin nhắn trong ca.'
+                    : 'Địa chỉ đầy đủ được bảo mật và hiển thị sau khi bạn nhận ca.'}
+                </p>
+              )}
 
               <div className="map-ph" style={{ height: 180 }}>
                 <span className="gps-chip">
@@ -576,6 +594,7 @@ export const ShiftDetailPage: React.FC = () => {
                 <div className="pin-label">Nhà bệnh nhân {job.patientName}</div>
               </div>
 
+              {job.fullAddress || job.district ? (
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                   job.fullAddress || job.district
@@ -588,6 +607,7 @@ export const ShiftDetailPage: React.FC = () => {
                 <Navigation size={16} aria-hidden="true" style={{ marginRight: 6 }} />
                 Chỉ đường (Google Maps)
               </a>
+              ) : null}
 
               <div className="contact-person-card">
                 <div className="contact-person-card__info">
@@ -600,7 +620,7 @@ export const ShiftDetailPage: React.FC = () => {
                     </strong>
                     <span style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', display: 'block', marginTop: 2 }}>
                       {isConfirmedOrInProgress
-                        ? `Người đặt ca · SĐT: ${job.customerPhoneMasked || '0905 ••• 123'}`
+                        ? `Người đặt ca · SĐT: ${job.customerPhoneMasked || '•••• ••• •••'}`
                         : 'Người đặt ca · SĐT được bảo mật cho tới khi nhận ca'}
                     </span>
                   </div>
@@ -640,7 +660,7 @@ export const ShiftDetailPage: React.FC = () => {
                     }}
                   >
                     <Lock size={13} aria-hidden="true" />
-                    <span>Kênh nhắn tin &amp; gọi thoại sẽ mở sau khi bạn nhận ca (FR-CHAT-01).</span>
+                    <span>Kênh nhắn tin &amp; gọi thoại sẽ mở sau khi bạn nhận ca.</span>
                   </div>
                 )}
               </div>
@@ -685,9 +705,9 @@ export const ShiftDetailPage: React.FC = () => {
             <div className="card" style={{ padding: '20px 24px', borderColor: '#F3C2C2' }}>
               <h3 style={{ color: 'var(--red)', fontSize: 'var(--text-body-lg)', marginBottom: 5 }}>Hủy ca này</h3>
               <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', margin: 0 }}>
-                Hủy bây giờ (trước giờ hẹn trên 12 giờ): <b style={{ color: 'var(--navy)' }}>−5 điểm uy tín</b>, không phạt tiền.
+                Hủy bây giờ (trước giờ hẹn trên {CANCEL_FREE_HOURS} giờ): <b style={{ color: 'var(--navy)' }}>−{TRUST_CANCEL_EARLY} điểm uy tín</b>, không phạt tiền.
                 <br />
-                Hủy trong vòng 12 giờ trước ca: <b style={{ color: 'var(--navy)' }}>−20 điểm uy tín, trừ {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ) từ ký quỹ</b> — khoản phạt chuyển thành thưởng nóng cho điều dưỡng thay thế.
+                Hủy trong vòng {CANCEL_FREE_HOURS} giờ trước ca: <b style={{ color: 'var(--navy)' }}>−{TRUST_CANCEL_LATE} điểm uy tín, trừ {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ) từ ký quỹ</b> — khoản phạt chuyển thành thưởng nóng cho điều dưỡng thay thế.
               </p>
               {cancelNotice ? (
                 <div className="alert-info" style={{ marginTop: 12, marginBottom: 0 }}>
@@ -728,7 +748,7 @@ export const ShiftDetailPage: React.FC = () => {
               lineHeight: 1.5,
             }}
           >
-            Hủy ca sau khi đã xác nhận sẽ ảnh hưởng tới <strong>Điểm uy tín (−5 đến −20 điểm)</strong> và có thể bị trừ <strong>{penaltyPercent}% ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> nếu hủy trong vòng 12 giờ trước giờ hẹn.
+            Hủy ca sau khi đã xác nhận sẽ ảnh hưởng tới <strong>Điểm uy tín (−{TRUST_CANCEL_EARLY} đến −{TRUST_CANCEL_LATE} điểm)</strong> và có thể bị trừ <strong>{penaltyPercent}% ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> nếu hủy trong vòng 12 giờ trước giờ hẹn.
           </div>
 
           <form

@@ -129,7 +129,7 @@ export const DisputeListPage: React.FC = () => {
             <h1 style={{ margin: 0 }}>Khiếu nại &amp; Phản hồi</h1>
           </div>
           <p style={{ margin: '4px 0 0' }}>
-            Theo dõi phân xử ca trực (FR-DISP-01) và khiếu nại các khoản trừ ký quỹ (ADR-0004 D3)
+            Theo dõi phân xử ca trực và khiếu nại các khoản trừ ký quỹ
           </p>
         </div>
         <button

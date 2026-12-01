@@ -134,7 +134,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
               Điểm Danh Bắt Đầu Ca (Check-In)
             </h2>
             <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 'var(--text-body)' }}>
-              Đơn {shift.bookingCode} · Bán kính quy định ≤ {CHECKIN_MAX_RADIUS_METERS}m (BR-07)
+              Đơn {shift.bookingCode} · Bán kính quy định ≤ {CHECKIN_MAX_RADIUS_METERS}m
             </p>
           </div>
           <ModalCloseButton onClick={onClose} />
@@ -248,7 +248,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
             Chụp ảnh selfie trực tiếp tại chỗ (Camera thiết bị):
           </label>
           <p style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', margin: '0 0 10px 0' }}>
-            Trên điện thoại hệ thống ưu tiên mở camera trước trực tiếp. Ảnh sẽ được gắn dấu GPS + thời gian để gửi người nhà đối chiếu (BR-07 §2.1).
+            Trên điện thoại hệ thống ưu tiên mở camera trước trực tiếp. Ảnh sẽ được gắn dấu GPS + thời gian để gửi người nhà đối chiếu.
           </p>
 
           {/* Hidden camera capture input */}

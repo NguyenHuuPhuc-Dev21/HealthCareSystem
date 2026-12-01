@@ -130,7 +130,7 @@ export const NotificationsPage: React.FC = () => {
         <div>
           <h1 className="notifications-title">Trung tâm thông báo</h1>
           <p className="notifications-subtitle">
-            Cập nhật tức thời về ca trực, điều phối, hoa hồng nộp chậm, biến động ký quỹ (ADR-0004) và giải quyết khiếu nại.
+            Cập nhật tức thời về ca trực, điều phối, hoa hồng nộp chậm, biến động ký quỹ và giải quyết khiếu nại.
           </p>
         </div>
 

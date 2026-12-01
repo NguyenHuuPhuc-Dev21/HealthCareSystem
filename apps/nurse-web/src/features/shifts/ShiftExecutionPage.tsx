@@ -468,7 +468,7 @@ export const ShiftExecutionPage: React.FC = () => {
                 <span>Liên lạc &amp; an toàn</span>
               </h4>
               <p style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', margin: '0 0 12px 0', lineHeight: 1.4 }}>
-                Kênh nhắn tin và gọi thoại ẩn danh với người nhà trong suốt ca trực (FR-CHAT-01).
+                Kênh nhắn tin và gọi thoại ẩn danh với người nhà trong suốt ca trực.
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button

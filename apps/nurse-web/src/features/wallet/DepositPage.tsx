@@ -205,7 +205,7 @@ export const DepositPage: React.FC = () => {
               Ký quỹ điều dưỡng &amp; Quyền lợi
             </h1>
             <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '6px 0 0' }}>
-              Quy chuẩn ký quỹ {MIN_DEPOSIT_TEXT}đ theo ADR-0004 · Lưu ký độc lập · Giai đoạn ân hạn · Hoàn tiền minh bạch
+              Quy chuẩn ký quỹ {MIN_DEPOSIT_TEXT}đ · Lưu ký độc lập · Giai đoạn ân hạn · Hoàn tiền minh bạch
             </p>
           </div>
 
@@ -417,7 +417,7 @@ export const DepositPage: React.FC = () => {
                 }}
               >
                 <HelpCircle size={18} color="var(--brand-jade, #166B58)" />
-                <span>Quy tắc vận hành ký quỹ theo chuẩn ADR-0004</span>
+                <span>Quy tắc vận hành ký quỹ</span>
               </h4>
 
               <ul

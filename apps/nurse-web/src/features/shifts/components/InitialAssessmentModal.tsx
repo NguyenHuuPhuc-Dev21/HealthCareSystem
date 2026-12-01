@@ -86,7 +86,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
               Đánh Giá Ban Đầu &amp; Đối Soát Tình Trạng
             </h2>
             <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 'var(--text-caption)' }}>
-              Nhiệm vụ bắt buộc trong 30 phút đầu sau check-in (FR-SHIFT-02, BR-07 §2.2)
+              Nhiệm vụ bắt buộc trong 30 phút đầu sau check-in
             </p>
           </div>
           <ModalCloseButton onClick={onClose} />
@@ -283,7 +283,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
             {hasMismatch && (
               <div style={{ marginTop: 12 }}>
                 <p style={{ fontSize: 'var(--text-caption)', color: 'var(--accent-ochre-dark)', margin: '0 0 8px 0' }}>
-                  Nếu bệnh nhân nặng hơn khai báo (ví dụ liệt giường ≥ 80kg chưa tính phụ phí), bạn có quyền yêu cầu phụ phí hoặc dừng ca không phạt (BR-16 §2.3).
+                  Nếu bệnh nhân nặng hơn khai báo (ví dụ liệt giường ≥ 80kg chưa tính phụ phí), bạn có quyền yêu cầu phụ phí hoặc dừng ca không phạt.
                 </p>
 
                 <div style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>

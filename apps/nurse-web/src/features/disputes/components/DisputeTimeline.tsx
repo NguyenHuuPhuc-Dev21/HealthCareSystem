@@ -90,7 +90,7 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
               }}
             >
               Hệ thống tự động tạm dừng giải phóng quyết toán thù lao cho đơn {dispute.bookingCode} để
-              đảm bảo nguyên tắc bảo toàn quỹ (FR-DISP-01).
+              đảm bảo nguyên tắc bảo toàn quỹ.
             </div>
           </div>
         </div>

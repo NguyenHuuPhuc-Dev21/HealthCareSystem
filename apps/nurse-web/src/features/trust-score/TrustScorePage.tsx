@@ -23,6 +23,7 @@ import { ScoreHistory } from './components/ScoreHistory';
 import { ReceivedReviews } from './components/ReceivedReviews';
 import { mockSetScoreForTesting } from './trust-score.mock';
 import { USE_MOCK_TRUST_SCORE } from '../../lib/mock-flags';
+import { TRUST_CANCEL_EARLY, TRUST_CANCEL_LATE } from '../../lib/policy-text';
 
 export const TrustScorePage: React.FC = () => {
   const [trustScoreData, setTrustScoreData] = useState<TrustScoreDto | null>(null);
@@ -281,11 +282,11 @@ export const TrustScorePage: React.FC = () => {
               </div>
               <div className="kv">
                 <span>Hủy ca trước giờ hẹn trên 12 giờ</span>
-                <b style={{ color: 'var(--accent-ochre)' }}>−5 điểm</b>
+                <b style={{ color: 'var(--accent-ochre)' }}>−{TRUST_CANCEL_EARLY} điểm</b>
               </div>
               <div className="kv">
                 <span>Hủy ca gấp (trong vòng 12 giờ)</span>
-                <b style={{ color: 'var(--alert-crimson)' }}>−20 điểm</b>
+                <b style={{ color: 'var(--alert-crimson)' }}>−{TRUST_CANCEL_LATE} điểm</b>
               </div>
               <div className="kv">
                 <span>Khiếu nại của khách được xác nhận đúng</span>
@@ -367,7 +368,7 @@ export const TrustScorePage: React.FC = () => {
           onSuccess={() => {
             setActiveRateModal(null);
             setToastMessage(
-              'Đánh giá đã được gửi thành công! Theo quy định đánh giá 2 chiều (FR-RATE-01), nội dung sẽ hiển thị khi khách hàng hoàn tất đánh giá hoặc sau 7 ngày.'
+              'Đánh giá đã được gửi thành công! Theo quy định đánh giá 2 chiều, nội dung sẽ hiển thị khi khách hàng hoàn tất đánh giá hoặc sau 7 ngày.'
             );
             setTimeout(() => setToastMessage(null), 6000);
             loadData();

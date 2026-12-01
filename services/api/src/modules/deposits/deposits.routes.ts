@@ -132,6 +132,13 @@ export function createDepositsRouter(service: DepositsService, opts: { simulator
   );
 
   router.get(
+    '/banks',
+    asyncHandler(async (_req, res) => {
+      res.json({ success: true, data: await service.listBanks() });
+    }),
+  );
+
+  router.get(
     '/nurse/bank-account',
     ...nurseOnly,
     asyncHandler(async (req, res) => {

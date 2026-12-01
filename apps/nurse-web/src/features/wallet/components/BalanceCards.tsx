@@ -108,7 +108,7 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
                 Đang làm quen — chỉ nhận ca chuyển khoản
               </p>
               <p style={{ fontSize: 'var(--text-caption)', marginTop: 4, color: 'var(--info)' }}>
-                Đang ân hạn (ADR-0004): Hệ thống tự trích 30% mỗi ca chuyển khoản cho đến khi đủ {formatVND(minDeposit)}.
+                Đang ân hạn: Hệ thống tự trích 30% mỗi ca chuyển khoản cho đến khi đủ {formatVND(minDeposit)}.
               </p>
             </div>
           )}

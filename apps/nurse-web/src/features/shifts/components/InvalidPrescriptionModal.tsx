@@ -78,7 +78,7 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
               Từ Chối Ca Do Y Lệnh Không Hợp Lệ
             </h2>
             <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 'var(--text-caption)' }}>
-              Đơn {bookingCode} · Cổng bảo vệ điều dưỡng (FR-BOOK-02, BR-15 §2.2)
+              Đơn {bookingCode} · Cổng bảo vệ điều dưỡng
             </p>
           </div>
           <ModalCloseButton onClick={onClose} />

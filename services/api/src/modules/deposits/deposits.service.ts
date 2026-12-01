@@ -62,6 +62,7 @@ import {
   MAX_RECONCILIATION_DETAILS,
   PENALTY_APPEAL_REASON_CODE,
   type BankAccountRow,
+  type BankOptionDto,
   type ReconciliationResult,
   type RefundRequestRow,
   type RefundSweepResult,
@@ -262,14 +263,26 @@ export class DepositsService {
 
   // ---- bank account --------------------------------------------------------------
 
+  async listBanks(): Promise<BankOptionDto[]> {
+    const rows = await repo.listActiveBanks(this.deps.read);
+    return rows.map((r) => ({ code: r.code, bin: r.bin, shortName: r.short_name, name: r.name }));
+  }
+
   async getBankAccount(nurseId: string): Promise<BankAccountDto | null> {
     const a = await repo.findBankAccount(this.deps.read, nurseId);
     return a ? toBankDto(a) : null;
   }
 
   async setBankAccount(nurseId: string, a: BankAccountRow): Promise<BankAccountDto> {
-    await repo.upsertBankAccount(this.deps.read, nurseId, a);
-    return toBankDto(a);
+    const bank = await repo.findActiveBankByShortName(this.deps.read, a.bank_name);
+    if (!bank) throw badRequest('INVALID_BANK', 'Ngân hàng không nằm trong danh sách hỗ trợ');
+    const normalized: BankAccountRow = {
+      bank_name: bank.short_name,
+      account_no: a.account_no,
+      account_holder: a.account_holder,
+    };
+    await repo.upsertBankAccount(this.deps.read, nurseId, normalized);
+    return toBankDto(normalized);
   }
 
   // ---- closure → refund ------------------------------------------------------------
