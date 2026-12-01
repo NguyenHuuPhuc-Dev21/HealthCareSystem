@@ -35,6 +35,7 @@ import { CommissionDebtItem } from './components/CommissionDebtItem';
 import { VietQrSheet, type GenericVietQrLink } from '../wallet/components/VietQrSheet';
 import { cancelCommissionReminder, syncAllCommissionReminders } from '../../lib/local-reminders';
 import { env } from '../../lib/env';
+import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../lib/policy-text';
 
 type Props = NativeStackScreenProps<ActiveStackParamList, 'CommissionPayment'>;
 
@@ -94,9 +95,9 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
           id: debt.bookingId,
           amount: linkData.amount || debt.commissionAmount,
           qrImageUrl: linkData.qrCode,
-          bankName: linkData.bankName || 'Ngân hàng TMCP Quân Đội (MB Bank)',
-          accountNumber: linkData.accountNumber || '0388998899',
-          transferContent: linkData.transferContent || `HOAHONG ${debt.bookingCode}`,
+          bankName: linkData.bankName ?? '',
+          accountNumber: linkData.accountNumber ?? '',
+          transferContent: linkData.transferContent,
           expiresAt,
         });
         setQrSheetVisible(true);
@@ -213,7 +214,7 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
       >
         {/* Subtitle explanation */}
         <Text style={styles.headerSubtitle}>
-          Ca tiền mặt: khách trả bạn 100% — bạn tự nộp 15% hoa hồng cho nền tảng trong 24 giờ sau
+          Ca tiền mặt: khách trả bạn 100% — bạn tự nộp {COMMISSION_PERCENT}% hoa hồng cho nền tảng trong {COMMISSION_DUE_HOURS} giờ sau
           check-out.
         </Text>
 
@@ -228,7 +229,7 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
             </View>
             <Text style={styles.dangerBannerMessage}>
               Tài khoản bị tạm khóa nhận ca mới cho tới khi nộp đủ. Nộp ngay bên dưới để mở khóa tự
-              động. ({overdueCount} ca quá hạn 24h)
+              động. ({overdueCount} ca quá hạn {COMMISSION_DUE_HOURS}h)
             </Text>
           </View>
         )}

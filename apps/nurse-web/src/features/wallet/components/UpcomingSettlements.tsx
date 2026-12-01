@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Clock } from 'lucide-react';
 import type { UpcomingSettlementDto } from '@healthcare-system/shared';
 import { formatVND } from '../../../lib/formatters';
+import { COMMISSION_PERCENT } from '../../../lib/policy-text';
 
 export interface UpcomingSettlementsProps {
   settlements: UpcomingSettlementDto[];
@@ -130,7 +131,7 @@ export const UpcomingSettlements: React.FC<UpcomingSettlementsProps> = ({ settle
             >
               <span>Dịch vụ: <b>{item.serviceName}</b></span>
               <span>Tổng thu: {formatVND(item.grossAmount)}</span>
-              <span>Hoa hồng sàn (15%): -{formatVND(item.commissionAmount)}</span>
+              <span>Hoa hồng sàn ({COMMISSION_PERCENT}%): -{formatVND(item.commissionAmount)}</span>
               <span>Thực nhận: <b>{formatVND(item.netAmount)}</b></span>
             </div>
           </div>

@@ -26,7 +26,8 @@ export const LoginPage: React.FC = () => {
     const [phone, setPhone] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const landingUrl = import.meta.env.VITE_LANDING_URL ?? 'http://localhost:5177';
+    // localhost chỉ dùng khi chạy dev; bản build thiếu VITE_LANDING_URL thì ẩn nút thay vì trỏ về localhost.
+    const landingUrl: string = import.meta.env.VITE_LANDING_URL ?? (import.meta.env.DEV ? 'http://localhost:5177' : '');
 
     const phoneValid = /^0\d{9}$/.test(phone.replace(/\s/g, ''));
 
@@ -54,12 +55,14 @@ export const LoginPage: React.FC = () => {
     return (
         <div className="auth-zone">
             <div className="auth-card">
-                <div className="auth-back-row">
-                    <a href={landingUrl} className="auth-back-btn" title="Quay lại trang chủ CareNest">
-                        <ArrowLeft size={16} aria-hidden="true" />
-                        <span>Quay lại trang chủ</span>
-                    </a>
-                </div>
+                {landingUrl ? (
+                    <div className="auth-back-row">
+                        <a href={landingUrl} className="auth-back-btn" title="Quay lại trang chủ CareNest">
+                            <ArrowLeft size={16} aria-hidden="true" />
+                            <span>Quay lại trang chủ</span>
+                        </a>
+                    </div>
+                ) : null}
                 <CareNestLogo />
                 <div className="auth-badge-wrap">
                     <span className="auth-badge">CỔNG ĐIỀU DƯỠNG</span>

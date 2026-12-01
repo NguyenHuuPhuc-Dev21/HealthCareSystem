@@ -7,6 +7,7 @@ import {
   DEFAULT_RECORD_ACCESS_EXPIRY_HOURS,
   DEFAULT_PLATFORM_COMMISSION_RATE,
 } from '@healthcare-system/shared';
+import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../../lib/policy-text';
 
 export interface HandoverCheckoutTabProps {
   assessmentCompleted: boolean;
@@ -33,7 +34,7 @@ export const HandoverCheckoutTab: React.FC<HandoverCheckoutTabProps> = ({
   totalActivitiesCount,
   submitting = false,
   paymentMethod = 'CASH',
-  bookingAmount = 500000,
+  bookingAmount,
   bookingCode = 'HC-2026-1057',
   bookingId = 'bk-cash-1057',
   isCheckoutSuccess = false,
@@ -41,13 +42,16 @@ export const HandoverCheckoutTab: React.FC<HandoverCheckoutTabProps> = ({
   onCloseAfterCheckout,
   onSubmitCheckOut,
 }) => {
-  const [finalHr, setFinalHr] = useState('75');
-  const [finalBp, setFinalBp] = useState('120/80');
+  // Không điền sẵn số "đẹp": điều dưỡng phải đo và nhập chỉ số cuối ca thật (dữ liệu vào hồ sơ bệnh án).
+  const [finalHr, setFinalHr] = useState('');
+  const [finalBp, setFinalBp] = useState('');
   const [handoverNote, setHandoverNote] = useState('');
 
   const allActivitiesDone = completedActivitiesCount === totalActivitiesCount;
   const isCash = paymentMethod === 'CASH';
-  const commissionAmount = Math.floor(bookingAmount * DEFAULT_PLATFORM_COMMISSION_RATE);
+  // Không giả định giá ca (trước đây mặc định 500.000đ): chưa có số tiền thật thì chỉ nêu tỉ lệ, không nêu số.
+  const commissionAmount =
+    typeof bookingAmount === 'number' ? Math.floor(bookingAmount * DEFAULT_PLATFORM_COMMISSION_RATE) : null;
 
   const handleComplete = () => {
     if (!assessmentCompleted) {
@@ -102,11 +106,12 @@ export const HandoverCheckoutTab: React.FC<HandoverCheckoutTabProps> = ({
           <Coins size={28} color={tokens.colors.alertCrimson} />
           <View style={{ flex: 1 }}>
             <Text style={styles.postCheckoutTitle}>
-              Khách trả tiền mặt {bookingAmount.toLocaleString('vi-VN')}đ — nộp{' '}
-              {commissionAmount.toLocaleString('vi-VN')}đ hoa hồng trong 24 giờ
+              {typeof bookingAmount === 'number' && commissionAmount !== null
+                ? `Khách trả tiền mặt ${bookingAmount.toLocaleString('vi-VN')}đ — nộp ${commissionAmount.toLocaleString('vi-VN')}đ hoa hồng trong ${COMMISSION_DUE_HOURS} giờ`
+                : `Ca tiền mặt — nộp ${COMMISSION_PERCENT}% hoa hồng trong ${COMMISSION_DUE_HOURS} giờ`}
             </Text>
             <Text style={styles.postCheckoutSub}>
-              Đơn {bookingCode} đã kết thúc. Vui lòng nộp 15% hoa hồng nền tảng trong 24 giờ qua
+              Đơn {bookingCode} đã kết thúc. Vui lòng nộp {COMMISSION_PERCENT}% hoa hồng nền tảng trong {COMMISSION_DUE_HOURS} giờ qua
               VietQR để tránh tài khoản bị tạm khóa nhận ca.
             </Text>
           </View>
@@ -119,7 +124,9 @@ export const HandoverCheckoutTab: React.FC<HandoverCheckoutTabProps> = ({
         >
           <QrCode size={20} color="#FFFFFF" />
           <Text style={styles.payNowBtnText}>
-            Nộp hoa hồng ngay ({commissionAmount.toLocaleString('vi-VN')}đ)
+            {commissionAmount !== null
+              ? `Nộp hoa hồng ngay (${commissionAmount.toLocaleString('vi-VN')}đ)`
+              : 'Nộp hoa hồng ngay'}
           </Text>
         </TouchableOpacity>
 
@@ -143,9 +150,9 @@ export const HandoverCheckoutTab: React.FC<HandoverCheckoutTabProps> = ({
         <View style={styles.cashPreNotice}>
           <AlertTriangle size={18} color={tokens.colors.accentOchre} />
           <Text style={styles.cashPreNoticeText}>
-            Ca tiền mặt: Bạn thu trực tiếp {bookingAmount.toLocaleString('vi-VN')}đ từ khách. Sau khi
-            kết thúc ca, bạn cần nộp {commissionAmount.toLocaleString('vi-VN')}đ hoa hồng (15%)
-            trong vòng 24 giờ.
+            {typeof bookingAmount === 'number' && commissionAmount !== null
+              ? `Ca tiền mặt: Bạn thu trực tiếp ${bookingAmount.toLocaleString('vi-VN')}đ từ khách. Sau khi kết thúc ca, bạn cần nộp ${commissionAmount.toLocaleString('vi-VN')}đ hoa hồng (${COMMISSION_PERCENT}%) trong vòng ${COMMISSION_DUE_HOURS} giờ.`
+              : `Ca tiền mặt: sau khi kết thúc ca, bạn cần nộp ${COMMISSION_PERCENT}% giá ca làm hoa hồng trong vòng ${COMMISSION_DUE_HOURS} giờ.`}
           </Text>
         </View>
       )}
@@ -200,11 +207,22 @@ export const HandoverCheckoutTab: React.FC<HandoverCheckoutTabProps> = ({
               keyboardType="numeric"
               value={finalHr}
               onChangeText={setFinalHr}
+              placeholder="VD: 75"
+              placeholderTextColor={tokens.colors.inkMuted}
+              accessibilityLabel="Mạch cuối ca, lần mỗi phút"
             />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.inputLabel}>Huyết áp cuối ca</Text>
-            <TextInput style={styles.input} value={finalBp} onChangeText={setFinalBp} />
+            <TextInput
+              style={styles.input}
+              value={finalBp}
+              onChangeText={setFinalBp}
+              placeholder="VD: 120/80"
+              placeholderTextColor={tokens.colors.inkMuted}
+              keyboardType="numbers-and-punctuation"
+              accessibilityLabel="Huyết áp cuối ca (tâm thu/tâm trương)"
+            />
           </View>
         </View>
 

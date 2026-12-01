@@ -31,6 +31,7 @@ import { ackNotification, claimRadar, declineRadar, getRadarOffers } from './rad
 import { computeRemainingSeconds } from '../../lib/push';
 import { tokens } from '../../styles/tokens';
 import type { ActiveStackParamList } from '../../navigation/types';
+import { DEFAULT_PLATFORM_COMMISSION_RATE } from '@healthcare-system/shared';
 
 type RadarScreenRouteProp = RouteProp<ActiveStackParamList, 'Radar'>;
 type RadarScreenNavigationProp = NativeStackNavigationProp<ActiveStackParamList, 'Radar'>;
@@ -280,7 +281,7 @@ export const RadarScreen: React.FC<RadarScreenProps> = ({
   const isUrgent = urgentBonus > 0 || radarOffer.isUrgent;
   const netEarnings =
     radarOffer.netAmount ||
-    Math.round(radarOffer.totalAmount * 0.85); // fallback net if commission 15%
+    Math.round(radarOffer.totalAmount * (1 - DEFAULT_PLATFORM_COMMISSION_RATE)); // API chưa trả netAmount
 
   const progressPercent = Math.max(
     0,

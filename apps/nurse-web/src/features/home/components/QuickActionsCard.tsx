@@ -1,4 +1,5 @@
 import React from 'react';
+import { SUPPORT_TEL_HREF } from '../../../lib/support';
 import { Link } from 'react-router-dom';
 import { Award, Calendar, Landmark, PhoneCall, Zap } from 'lucide-react';
 
@@ -31,10 +32,12 @@ export const QuickActionsCard: React.FC = () => {
           <span>Giấy tờ</span>
         </Link>
 
-        <a href="tel:19006868" className="quick-action-btn" style={{ color: 'var(--alert-crimson)' }}>
-          <PhoneCall size={22} style={{ color: 'var(--alert-crimson)' }} aria-hidden="true" />
-          <span>Tổng đài 24/7</span>
-        </a>
+        {SUPPORT_TEL_HREF ? (
+          <a href={SUPPORT_TEL_HREF} className="quick-action-btn" style={{ color: 'var(--alert-crimson)' }}>
+            <PhoneCall size={22} style={{ color: 'var(--alert-crimson)' }} aria-hidden="true" />
+            <span>Tổng đài hỗ trợ</span>
+          </a>
+        ) : null}
       </div>
 
       <div

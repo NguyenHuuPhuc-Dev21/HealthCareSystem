@@ -41,6 +41,8 @@ import {
 import { FilterChips } from './components/FilterChips';
 import { DirectInviteCard } from './components/DirectInviteCard';
 import { JobCard } from './components/JobCard';
+import { INVITE_WINDOW_MINUTES, MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
+import { DEFAULT_CANCELLATION_PENALTY_RATE } from '@healthcare-system/shared';
 
 type JobBoardNavProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'JobsTab'>,
@@ -69,7 +71,8 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
   const [depositGraceActive, setDepositGraceActive] = useState<boolean>(false);
   const [graceShiftsRemaining, setGraceShiftsRemaining] = useState<number>(0);
   const [isAccountClosing, setIsAccountClosing] = useState<boolean>(false);
-  const [depositBalance, setDepositBalance] = useState<number>(300000);
+  // null = chưa tải được (không mặc định 300.000đ — server vẫn tự kiểm tra ký quỹ khi nhận ca).
+  const [depositBalance, setDepositBalance] = useState<number | null>(null);
   const [expiredInviteNotice, setExpiredInviteNotice] = useState<string | null>(null);
 
   const fetchData = useCallback(
@@ -122,7 +125,7 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
 
   const handleDirectInviteAccept = async (bookingId: string) => {
     try {
-      const res = await acceptDirectInvite(bookingId, nurseTier, depositBalance);
+      const res = await acceptDirectInvite(bookingId, nurseTier, depositBalance ?? undefined);
       if (res.success) {
         setDirectInvite(null);
         Alert.alert(
@@ -167,14 +170,14 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
 
   const handleDirectInviteExpire = () => {
     setDirectInvite(null);
-    setExpiredInviteNotice('Lời mời đã chuyển cho điều dưỡng khác do quá 15 phút.');
+    setExpiredInviteNotice(`Lời mời đã chuyển cho điều dưỡng khác do quá ${INVITE_WINDOW_MINUTES} phút.`);
   };
 
   const handleClaimError = (errorCode?: string, customMessage?: string) => {
     if (errorCode === 'DEPOSIT_BELOW_MIN') {
       Alert.alert(
         'Số dư ký quỹ chưa đủ',
-        customMessage || 'Số dư ví ký quỹ dưới mức tối thiểu 300.000đ. Vui lòng nạp thêm để nhận ca.',
+        customMessage || `Số dư ví ký quỹ dưới mức tối thiểu ${MIN_DEPOSIT_TEXT}đ. Vui lòng nạp thêm để nhận ca.`,
         [
           { text: 'Đóng', style: 'cancel' },
           {
@@ -186,7 +189,7 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
     } else if (errorCode === 'DEPOSIT_GRACE_CASH_NOT_ALLOWED') {
       Alert.alert(
         'Không thể nhận ca tiền mặt',
-        'Ca tiền mặt cần ký quỹ đủ 300.000đ. Trong giai đoạn làm quen bạn nhận được ca chuyển khoản.',
+        `Ca tiền mặt cần ký quỹ đủ ${MIN_DEPOSIT_TEXT}đ. Trong giai đoạn làm quen bạn nhận được ca chuyển khoản.`,
         [
           { text: 'Đóng', style: 'cancel' },
           {
@@ -224,7 +227,7 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
       return;
     }
 
-    const penaltyPercent = job.cancellationPenaltyPercent ?? 20;
+    const penaltyPercent = job.cancellationPenaltyPercent ?? Math.round(DEFAULT_CANCELLATION_PENALTY_RATE * 100);
     const penaltyAmount = Math.round((job.totalAmount * penaltyPercent) / 100);
 
     Alert.alert(
@@ -238,7 +241,7 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
             if (claimingJobId) return;
             setClaimingJobId(job.id);
             try {
-              const res = await acceptJob(job.id, nurseTier, depositBalance);
+              const res = await acceptJob(job.id, nurseTier, depositBalance ?? undefined);
               if (res.success) {
                 // Refresh list
                 void fetchData(activeFilter);

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { CommissionDebtDto } from '@healthcare-system/shared';
 import { formatDateTime, formatVND } from '../../../lib/formatters';
+import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../../lib/policy-text';
 
 export interface CommissionDebtCardProps {
   debt: CommissionDebtDto;
@@ -190,7 +191,7 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
               }}
             >
               <AlertTriangle size={15} color="#DC2626" />
-              <span>Gấp: Sắp hết 24h</span>
+              <span>Gấp: Sắp hết {COMMISSION_DUE_HOURS}h</span>
             </span>
           ) : (
             <span
@@ -247,7 +248,7 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
         {/* 2. Hoa hồng 15% */}
         <div>
           <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
-            Hoa hồng 15% phải nộp
+            Hoa hồng {COMMISSION_PERCENT}% phải nộp
           </div>
           <div
             style={{
@@ -265,7 +266,7 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
         {/* 3. Thời hạn nộp (24h) */}
         <div>
           <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
-            {isPaid ? 'Thời gian thanh toán' : 'Hạn nộp (24h sau ca)'}
+            {isPaid ? 'Thời gian thanh toán' : `Hạn nộp (${COMMISSION_DUE_HOURS}h sau ca)`}
           </div>
           <div
             style={{

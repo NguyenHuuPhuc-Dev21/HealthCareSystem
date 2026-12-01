@@ -49,6 +49,20 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
     setProgressPercent(0);
 
     try {
+      // 0. Kiểm tra TRƯỚC khi upload: không tự điền CCCD / GPHN giả — hồ sơ pháp lý Admin duyệt (FR-AUTH-01).
+      if (draft.cccdNumber.replace(/\D/g, '').length !== 12) {
+        throw new Error('Số CCCD phải gồm đúng 12 chữ số.');
+      }
+      if (
+        draft.hasGphn &&
+        (!draft.gphnNumber?.trim() ||
+          !draft.gphnIssuedDate?.trim() ||
+          !draft.gphnExpiryDate?.trim() ||
+          !draft.scopeOfPractice?.trim())
+      ) {
+        throw new Error('Vui lòng nhập đủ số GPHN, ngày cấp, ngày hết hạn và phạm vi hành nghề như trên giấy phép.');
+      }
+
       // 1. Chuẩn bị danh sách file cần xin presigned URL
       const fileEntries: Array<{ purpose: UploadPurpose; uri: string }> = [
         { purpose: 'CCCD_FRONT', uri: draft.cccdFrontUri! },
@@ -110,11 +124,11 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
       if (draft.hasGphn && keyByPurpose.has('GPHN')) {
         body.gphn = {
           fileKey: keyByPurpose.get('GPHN')!,
-          number: draft.gphnNumber || '000123/GPHN',
-          issuedDate: draft.gphnIssuedDate || '2020-01-01',
-          expiryDate: draft.gphnExpiryDate || '2030-01-01',
+          number: draft.gphnNumber!.trim(),
+          issuedDate: draft.gphnIssuedDate!.trim(),
+          expiryDate: draft.gphnExpiryDate!.trim(),
           issuingAuthority: draft.gphnAuthority || 'Sở Y tế',
-          scopeOfPractice: draft.scopeOfPractice || 'Điều dưỡng đa khoa',
+          scopeOfPractice: draft.scopeOfPractice!.trim(),
         };
       }
 
@@ -249,7 +263,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
               Số GPHN: <Text style={styles.infoValue}>{draft.gphnNumber || 'Chưa nhập'}</Text>
             </Text>
             <Text style={styles.infoLine}>
-              Phạm vi: <Text style={styles.infoValue}>{draft.scopeOfPractice || 'Điều dưỡng đa khoa'}</Text>
+              Phạm vi: <Text style={styles.infoValue}>{draft.scopeOfPractice || 'Chưa nhập'}</Text>
             </Text>
             <Text style={styles.infoLine}>
               Ngày hết hạn: <Text style={styles.infoValue}>{draft.gphnExpiryDate || 'Chưa nhập'}</Text>

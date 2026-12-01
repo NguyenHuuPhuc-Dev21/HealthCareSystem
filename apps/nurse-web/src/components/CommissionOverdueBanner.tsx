@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
 import { getCommissionDebts } from '../features/commission-payment/commission-payment.api';
 import { getWalletSummary } from '../features/wallet/wallet.api';
+import { COMMISSION_DUE_HOURS } from '../lib/policy-text';
 
 export const CommissionOverdueBanner: React.FC = () => {
   const location = useLocation();
@@ -64,14 +65,14 @@ export const CommissionOverdueBanner: React.FC = () => {
         fontSize: 'var(--text-body)',
         fontWeight: 700,
         boxShadow: '0 2px 10px rgba(220, 38, 38, 0.3)',
-        zIndex: 50,
+        zIndex: 0,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <ShieldAlert size={20} color="#FECACA" aria-hidden="true" />
         <span>
           Quá hạn nộp hoa hồng — tài khoản tạm khóa nhận ca
-          {overdueCount > 0 ? ` (${overdueCount} ca quá hạn 24h)` : ''}.
+          {overdueCount > 0 ? ` (${overdueCount} ca quá hạn ${COMMISSION_DUE_HOURS}h)` : ''}.
         </span>
       </div>
 

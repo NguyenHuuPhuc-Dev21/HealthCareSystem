@@ -50,6 +50,7 @@ import { AssessmentTab } from './components/AssessmentTab';
 import { VitalsTab, VitalEntry } from './components/VitalsTab';
 import { CareAndPrescriptionTab, CareActivityItem } from './components/CareAndPrescriptionTab';
 import { HandoverCheckoutTab } from './components/HandoverCheckoutTab';
+import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../lib/policy-text';
 
 type WorkspaceTab = 'ASSESSMENT' | 'VITALS' | 'CARE' | 'CHECKOUT';
 
@@ -92,7 +93,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
   serviceName,
   isInvasive,
   paymentMethod = 'CASH',
-  bookingAmount = 500000,
+  bookingAmount,
   onPayCommissionNow,
   onOpenDispute,
   onOpenChat,
@@ -452,6 +453,19 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
   }) => {
     const [rawSys, rawDia] = finalBp.split('/').map((part) => Number(part.trim()));
     const latest = vitalsList[0];
+    // Không tự điền chỉ số sinh tồn: thiếu số đo thật thì chặn kết ca (dữ liệu vào hồ sơ bệnh án).
+    if (!rawSys || !rawDia || !Number(finalHr)) {
+      Alert.alert('Thiếu chỉ số cuối ca', 'Vui lòng đo và nhập mạch, huyết áp cuối ca trước khi kết thúc.');
+      return;
+    }
+    if (!latest?.temp || !latest?.spo2) {
+      Alert.alert(
+        'Chưa có nhiệt độ và SpO2',
+        'Vui lòng đo sinh tồn (nhiệt độ, SpO2) ở tab "Sinh tồn" ít nhất một lần trong ca trước khi kết thúc.'
+      );
+      setActiveTab('VITALS');
+      return;
+    }
     setSubmittingCheckout(true);
 
     try {
@@ -460,10 +474,10 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
         finalVitals: {
           timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
           heartRate: Number(finalHr),
-          bloodPressureSystolic: rawSys || 120,
-          bloodPressureDiastolic: rawDia || 80,
-          temperature: latest?.temp || 36.8,
-          spo2: latest?.spo2 || 98,
+          bloodPressureSystolic: rawSys,
+          bloodPressureDiastolic: rawDia,
+          temperature: latest.temp,
+          spo2: latest.spo2,
         },
         completedActivityIds: activities.filter((a) => a.completed).map((a) => a.id),
         handoverNote,
@@ -478,17 +492,18 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
       }
 
       if (paymentMethod === 'CASH') {
-        const commAmt = Math.floor((bookingAmount || 500000) * DEFAULT_PLATFORM_COMMISSION_RATE);
-        void addCashCommissionDebtMock(
-          bookingId,
-          bookingCode,
-          serviceName,
-          bookingAmount || 500000
-        );
+        // Không giả định giá ca 500.000đ: chưa có số tiền thật thì chỉ nhắc tỉ lệ và thời hạn.
+        const commAmt =
+          typeof bookingAmount === 'number' ? Math.floor(bookingAmount * DEFAULT_PLATFORM_COMMISSION_RATE) : null;
+        if (typeof bookingAmount === 'number') {
+          void addCashCommissionDebtMock(bookingId, bookingCode, serviceName, bookingAmount);
+        }
 
         Alert.alert(
           'Hoàn tất ca trực tiền mặt',
-          `Khách trả tiền mặt ${(bookingAmount || 500000).toLocaleString('vi-VN')}đ — nộp ${commAmt.toLocaleString('vi-VN')}đ hoa hồng trong 24 giờ.`,
+          typeof bookingAmount === 'number' && commAmt !== null
+            ? `Khách trả tiền mặt ${bookingAmount.toLocaleString('vi-VN')}đ — nộp ${commAmt.toLocaleString('vi-VN')}đ hoa hồng trong ${COMMISSION_DUE_HOURS} giờ.`
+            : `Vui lòng nộp ${COMMISSION_PERCENT}% giá ca làm hoa hồng trong ${COMMISSION_DUE_HOURS} giờ (xem số tiền tại mục Nộp hoa hồng).`,
           [
             {
               text: 'Nộp hoa hồng ngay',

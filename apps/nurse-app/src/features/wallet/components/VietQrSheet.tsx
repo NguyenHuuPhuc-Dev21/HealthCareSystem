@@ -29,6 +29,7 @@ import {
 import { TxStatus } from '@healthcare-system/shared';
 import type { DepositTopupLinkDto } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
+import { AppButton } from '../../../components/AppButton';
 import { getTopupStatus } from '../deposit.api';
 
 export interface GenericVietQrLink {
@@ -80,8 +81,9 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
     id: topupLink?.topupId,
     amount: topupLink?.amount || 0,
     qrImageUrl: topupLink?.qrImageUrl,
-    bankName: topupLink?.bankName || 'BIDV — CN Sở Giao Dịch 1 (Lưu ký CareNest)',
-    accountNumber: topupLink?.accountNumber || '12410006899999',
+    // Không có giá trị mặc định: thiếu thông tin thì chặn thanh toán (xem paymentInfoMissing bên dưới).
+    bankName: topupLink?.bankName || '',
+    accountNumber: topupLink?.accountNumber || '',
     transferContent: topupLink?.transferContent || '',
     expiresAt: topupLink?.expiresAt || new Date(Date.now() + 15 * 60 * 1000).toISOString(),
   };
@@ -195,6 +197,26 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
 
   if (!visible) return null;
 
+  // Điều dưỡng chuyển TIỀN THẬT theo bảng này: thiếu ngân hàng / số tài khoản / nội dung / số tiền thì không hiện QR.
+  const paymentInfoMissing = !data.bankName || !data.accountNumber || !data.transferContent || !(data.amount > 0);
+  if (paymentInfoMissing) {
+    return (
+      <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.sheetContainer, styles.missingBox]} accessibilityRole="alert">
+            <Text style={styles.sheetTitle}>Chưa có thông tin chuyển khoản</Text>
+            <Text style={styles.missingText}>
+              Hệ thống chưa trả về đủ ngân hàng, số tài khoản và nội dung chuyển khoản. Vui lòng tạo lại mã hoặc liên hệ hỗ
+              trợ. Không chuyển khoản theo thông tin cũ hay thông tin người khác gửi.
+            </Text>
+            {onRecreate ? <AppButton label="Tạo lại mã" onPress={onRecreate} /> : null}
+            <AppButton label="Đóng" variant="secondary" onPress={onClose} style={styles.missingClose} />
+          </View>
+        </View>
+      </Modal>
+    );
+  }
+
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
@@ -282,7 +304,7 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
                   ) : (
                     <View style={styles.qrSvgBox}>
                       <QRCode
-                        value={data.transferContent || `BIDV:${data.accountNumber}:${data.amount}`}
+                        value={data.transferContent}
                         size={180}
                         color={tokens.colors.inkPrimary}
                         backgroundColor="#FFFFFF"
@@ -450,6 +472,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  missingBox: {
+    padding: 20,
+    gap: 12,
+  },
+  missingText: {
+    fontSize: tokens.type.body,
+    lineHeight: 22,
+    color: tokens.colors.inkPrimary,
+  },
+  missingClose: {
+    marginBottom: 8,
   },
   sheetTitle: {
     fontSize: tokens.type.title,

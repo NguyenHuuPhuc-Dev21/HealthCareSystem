@@ -8,6 +8,7 @@ import {
   PaymentStatus,
 } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
+import { SETTLEMENT_COOLING_HOURS } from '../../../lib/policy-text';
 
 export interface ShiftStatusBadgesProps {
   executionStatus?: ExecutionStatus;
@@ -54,7 +55,7 @@ export const ShiftStatusBadges: React.FC<ShiftStatusBadgesProps> = ({
 
     switch (paymentStatus) {
       case PaymentStatus.ESCROW_HELD:
-        return { label: 'Chờ quyết toán (24h)', style: styles.badgeTealSoft, textStyle: styles.textTeal };
+        return { label: `Chờ quyết toán (${SETTLEMENT_COOLING_HOURS}h)`, style: styles.badgeTealSoft, textStyle: styles.textTeal };
       case PaymentStatus.SETTLED:
         return { label: 'Đã quyết toán', style: styles.badgeJadeSoft, textStyle: styles.textJade };
       case PaymentStatus.REFUNDED:

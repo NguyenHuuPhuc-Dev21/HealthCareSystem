@@ -25,6 +25,7 @@ import { BalanceCards } from './components/BalanceCards';
 import { EarningsChart } from './components/EarningsChart';
 import { UpcomingSettlements } from './components/UpcomingSettlements';
 import { TransactionList } from './components/TransactionList';
+import { MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
 
 export const WalletPage: React.FC = () => {
   const [summary, setSummary] = useState<WalletSummaryDto | null>(null);
@@ -205,7 +206,7 @@ export const WalletPage: React.FC = () => {
                 onClick={() => handleScenarioChange('FULL')}
                 style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 8 }}
               >
-                1. Đủ 300.000đ (Bình thường)
+                1. Đủ {MIN_DEPOSIT_TEXT}đ (Bình thường)
               </button>
               <button
                 type="button"

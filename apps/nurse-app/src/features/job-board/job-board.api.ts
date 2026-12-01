@@ -1,3 +1,4 @@
+import { DEFAULT_MIN_NURSE_DEPOSIT_VND } from '@healthcare-system/shared';
 import type {
   ClaimJobResult,
   DirectInvitation,
@@ -15,6 +16,7 @@ import {
   mockFetchJobById,
   mockGetDepositStatus,
 } from './job-board.mock';
+import { DEFAULT_DEPOSIT_GRACE_MAX_SHIFTS } from '@healthcare-system/shared';
 
 export interface DepositStatusResult {
   depositBalance: number;
@@ -157,16 +159,13 @@ export async function getDepositStatus(): Promise<ApiResponse<DepositStatusResul
   }
 
   const res = await apiClient<any>('/wallets/me/deposit');
-  if (!res.success || !res.data) {
+  // Không giả vờ "đủ ký quỹ 300.000đ" khi API lỗi hoặc thiếu số dư: báo lỗi để màn hình hiện "chưa tải được".
+  const rawBalance = res.data?.depositBalance ?? res.data?.deposit_balance;
+  if (!res.success || !res.data || typeof rawBalance !== 'number') {
     return {
-      success: true,
-      data: {
-        depositBalance: 300000,
-        minDeposit: 300000,
-        depositGraceActive: false,
-        graceShiftsRemaining: 0,
-        isAccountClosing: false,
-      },
+      success: false,
+      data: null as unknown as DepositStatusResult,
+      error: res.error ?? { code: 'DEPOSIT_UNAVAILABLE', message: 'Chưa tải được số dư ký quỹ.' },
     };
   }
 
@@ -174,11 +173,11 @@ export async function getDepositStatus(): Promise<ApiResponse<DepositStatusResul
   return {
     success: true,
     data: {
-      depositBalance: raw.depositBalance ?? raw.deposit_balance ?? 300000,
-      minDeposit: raw.minDeposit ?? raw.min_deposit ?? 300000,
+      depositBalance: rawBalance,
+      minDeposit: raw.minDeposit ?? raw.min_deposit ?? DEFAULT_MIN_NURSE_DEPOSIT_VND,
       depositGraceActive: raw.grace?.active ?? raw.deposit_grace_active ?? false,
       graceShiftsRemaining:
-        (raw.grace?.maxShifts ?? 3) - (raw.grace?.shiftsUsed ?? 0),
+        (raw.grace?.maxShifts ?? DEFAULT_DEPOSIT_GRACE_MAX_SHIFTS) - (raw.grace?.shiftsUsed ?? 0),
       isAccountClosing: raw.isAccountClosing ?? false,
     },
   };

@@ -13,6 +13,7 @@ import {
 import { TxType } from '@healthcare-system/shared';
 import type { WalletTransactionDto } from '@healthcare-system/shared';
 import { formatDateTime, formatVND } from '../../../lib/formatters';
+import { COMMISSION_PERCENT } from '../../../lib/policy-text';
 
 export interface TransactionListProps {
   transactions: WalletTransactionDto[];
@@ -61,7 +62,7 @@ function getTxMeta(tx: WalletTransactionDto): TxMeta {
         ticClass: 'tic pending',
         title: tx.bookingCode
           ? `Nộp hoa hồng ca tiền mặt ${tx.bookingCode}`
-          : 'Nộp hoa hồng sàn 15%',
+          : `Nộp hoa hồng sàn ${COMMISSION_PERCENT}%`,
         badgeLabel: 'Hoa hồng ca',
       };
     case TxType.PENALTY_DEDUCT:

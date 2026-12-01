@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertCircle, AlertTriangle, History, Star } from 'lucide-react';
 import type { TrustScoreHistoryItem, TrustScoreReason } from '@healthcare-system/shared';
 import { formatDateTime } from '../../../lib/formatters';
+import { CANCEL_FREE_HOURS } from '../../../lib/policy-text';
 
 export interface ScoreHistoryProps {
   history: TrustScoreHistoryItem[];
@@ -10,8 +11,8 @@ export interface ScoreHistoryProps {
 
 const REASON_LABELS: Record<TrustScoreReason, string> = {
   GOOD_RATING_RECOVERY: 'Được đánh giá tốt (≥ 4★)',
-  CANCEL_OVER_12H: 'Hủy ca trước giờ hẹn > 12h',
-  CANCEL_WITHIN_12H: 'Hủy ca gấp trong vòng 12h',
+  CANCEL_OVER_12H: `Hủy ca trước giờ hẹn > ${CANCEL_FREE_HOURS}h`,
+  CANCEL_WITHIN_12H: `Hủy ca gấp trong vòng ${CANCEL_FREE_HOURS}h`,
   DISPUTE_UPHELD: 'Khiếu nại khách hàng được xác nhận đúng',
   ADMIN_ADJUSTMENT: 'Điều chỉnh bởi Quản trị viên',
 };

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react-native';
 import type { CommissionDebtDto } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
+import { COMMISSION_PERCENT } from '../../../lib/policy-text';
 
 export interface CommissionDebtItemProps {
   debt: CommissionDebtDto;
@@ -159,7 +160,7 @@ export const CommissionDebtItem: React.FC<CommissionDebtItemProps> = ({
 
         <View style={[styles.detailRow, styles.commissionRow]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={styles.commissionLabel}>Hoa hồng 15% cần nộp</Text>
+            <Text style={styles.commissionLabel}>Hoa hồng {COMMISSION_PERCENT}% cần nộp</Text>
           </View>
           <Text
             style={[

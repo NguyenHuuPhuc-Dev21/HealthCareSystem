@@ -22,6 +22,7 @@ import { AppButton, CareNestLogoMark, StatusBadge } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { env } from '../../lib/env';
 import { tokens } from '../../styles/tokens';
+import { MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
 
 export const AccountLockedScreen: React.FC = () => {
   const { session, logout } = useAuth();
@@ -82,7 +83,7 @@ export const AccountLockedScreen: React.FC = () => {
               <Text style={styles.guidanceTitle}>Nghĩa vụ tài chính cần hoàn tất</Text>
             </View>
             <Text style={styles.guidanceBody}>
-              Tài khoản của bạn tạm thời bị khóa do chưa duy trì đủ số dư ký quỹ tối thiểu (300.000 VNĐ) hoặc chưa thanh toán phí hoa hồng ca tiền mặt trong vòng 24 giờ sau khi kết thúc ca.
+              Tài khoản của bạn tạm thời bị khóa do chưa duy trì đủ số dư ký quỹ tối thiểu ({MIN_DEPOSIT_TEXT} VNĐ) hoặc chưa thanh toán phí hoa hồng ca tiền mặt trong vòng 24 giờ sau khi kết thúc ca.
             </Text>
             <Text style={styles.guidanceSub}>
               Tính năng Nạp ký quỹ và Nộp hoa hồng trực tuyến qua VietQR (A10 / A11) sẽ có mặt trong phiên bản cập nhật tiếp theo. Hiện tại, vui lòng liên hệ bộ phận vận hành để được hướng dẫn chuyển khoản đối soát mở khóa.
@@ -100,14 +101,17 @@ export const AccountLockedScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Hotline Contact Card */}
+        {/* Hotline Contact Card — chỉ khi đã cấu hình SUPPORT_HOTLINE */}
+        {env.supportHotline ? (
         <View style={styles.contactCard}>
           <View style={styles.contactLeft}>
             <Headphones color={tokens.colors.brandJade} size={24} />
             <View>
               <Text style={styles.contactLabel}>Hotline Chăm sóc Điều dưỡng:</Text>
               <Text style={styles.contactNumber}>{env.supportHotline}</Text>
-              <Text style={styles.contactHours}>Giờ làm việc: 08:00 – 20:00 hàng ngày</Text>
+              {env.supportHours ? (
+                <Text style={styles.contactHours}>Giờ làm việc: {env.supportHours}</Text>
+              ) : null}
             </View>
           </View>
 
@@ -122,6 +126,7 @@ export const AccountLockedScreen: React.FC = () => {
             <Text style={styles.callBtnText}>Gọi ngay</Text>
           </TouchableOpacity>
         </View>
+        ) : null}
 
         {/* Actions */}
         <View style={styles.actionsBox}>

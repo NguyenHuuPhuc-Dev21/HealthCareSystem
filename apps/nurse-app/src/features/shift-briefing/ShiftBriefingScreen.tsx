@@ -98,7 +98,7 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
         <View style={[styles.ledgerRow, styles.ledgerRowLast]}>
           <Text style={styles.rowLabel}>Lưu ý dị ứng</Text>
           <Text style={[styles.rowValue, { color: tokens.colors.alertCrimson }]}>
-            {allergies || 'Chưa ghi nhận dị ứng'}
+            {allergies || 'Chưa có thông tin dị ứng — hỏi người nhà trước khi dùng thuốc'}
           </Text>
         </View>
       </View>

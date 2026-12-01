@@ -1,5 +1,6 @@
 import { apiClient, ApiResponse } from '../../lib/api-client';
 import { env } from '../../lib/env';
+import { CHECKIN_RADIUS_M } from '../../lib/policy-text';
 
 export interface CheckInResponseData {
   execution_status: string;
@@ -51,7 +52,7 @@ export async function submitCheckIn(
         data: null as unknown as CheckInResponseData,
         error: {
           code: 'OUT_OF_RADIUS',
-          message: 'Vị trí hiện tại của bạn cách điểm hẹn vượt quá bán kính cho phép (200m).',
+          message: `Vị trí hiện tại của bạn cách điểm hẹn vượt quá bán kính cho phép (${CHECKIN_RADIUS_M}m).`,
         },
       };
     }

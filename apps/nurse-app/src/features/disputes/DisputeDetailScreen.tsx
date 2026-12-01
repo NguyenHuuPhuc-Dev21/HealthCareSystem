@@ -44,6 +44,7 @@ import {
   getEvidenceUploadUrls,
   submitDisputeRebuttal,
 } from './disputes.api';
+import { NET_PERCENT } from '../../lib/policy-text';
 
 type Props = NativeStackScreenProps<ActiveStackParamList, 'DisputeDetail'>;
 
@@ -388,7 +389,7 @@ export const DisputeDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                                 ? formatVND(dispute.penaltyAmount)
                                 : 'khoản trừ'
                             } vào ký quỹ (PENALTY_REVERSAL)`
-                          : '85% thù lao đã vào ví'
+                          : `${NET_PERCENT}% thù lao đã vào ví`
                         : isPenaltyAppeal
                           ? 'Khiếu nại bị bác — Khoản trừ giữ nguyên'
                           : 'Phán quyết: Khách hàng thắng khiếu nại'}

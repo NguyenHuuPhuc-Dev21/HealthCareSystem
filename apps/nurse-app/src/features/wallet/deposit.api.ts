@@ -9,6 +9,7 @@ import type {
 import { apiClient, type ApiResponse } from '../../lib/api-client';
 import { env } from '../../lib/env';
 import * as mockDeposit from './deposit.mock';
+import { DEFAULT_MIN_NURSE_DEPOSIT_VND } from '@healthcare-system/shared';
 
 export async function getDepositStatus(): Promise<
   ApiResponse<DepositStatusDto & { totalWithheld?: number }>
@@ -35,8 +36,8 @@ export async function getDepositStatus(): Promise<
   const raw = res.data;
   const data: DepositStatusDto & { totalWithheld?: number } = {
     depositBalance: raw.depositBalance ?? raw.deposit_balance ?? 0,
-    minDeposit: raw.minDeposit ?? raw.min_deposit ?? 300000,
-    shortfall: raw.shortfall ?? Math.max((raw.minDeposit ?? 300000) - (raw.depositBalance ?? 0), 0),
+    minDeposit: raw.minDeposit ?? raw.min_deposit ?? DEFAULT_MIN_NURSE_DEPOSIT_VND,
+    shortfall: raw.shortfall ?? Math.max((raw.minDeposit ?? DEFAULT_MIN_NURSE_DEPOSIT_VND) - (raw.depositBalance ?? 0), 0),
     grace: {
       active: raw.grace?.active ?? raw.deposit_grace_active ?? false,
       shiftsUsed: raw.grace?.shiftsUsed ?? raw.deposit_grace_shifts_used ?? 0,
@@ -46,7 +47,7 @@ export async function getDepositStatus(): Promise<
     },
     canAcceptCash: raw.canAcceptCash ?? false,
     canAcceptTransfer: raw.canAcceptTransfer ?? false,
-    custodyPartnerName: raw.custodyPartnerName ?? 'BIDV — CN Sở Giao Dịch 1 (Lưu ký CareNest)',
+    custodyPartnerName: raw.custodyPartnerName ?? 'Ngân hàng đối tác lưu ký',
     totalWithheld: raw.totalWithheld ?? 0,
   };
   return { success: true, data };
