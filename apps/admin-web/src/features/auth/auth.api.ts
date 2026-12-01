@@ -1,4 +1,5 @@
 import { apiClient } from '../../lib/api-client';
+import { saveRefreshToken } from '../../lib/session';
 import type { ApiResponse } from '../../lib/api-client';
 import type { AuthUser, RequestOtpResponse, Verify2faResponse, VerifyOtpResponse } from './auth.types';
 
@@ -103,6 +104,7 @@ export async function verifyOtp(phone: string, otp: string): Promise<ApiResponse
   if (!res.success) return mapError(res) as unknown as ApiResponse<VerifyOtpResponse>;
   switch (res.data.status) {
     case 'AUTHENTICATED':
+      saveRefreshToken(res.data.tokens.refreshToken);
       return {
         success: true,
         data: { requires_2fa: false, access_token: res.data.tokens.accessToken, user: mapUser(res.data.user) },
@@ -153,6 +155,7 @@ export async function verify2fa(challengeToken: string, code: string): Promise<A
     body: JSON.stringify({ challengeToken, code }),
   });
   if (!res.success) return mapError(res) as unknown as ApiResponse<Verify2faResponse>;
+  saveRefreshToken(res.data.tokens.refreshToken);
   return {
     success: true,
     data: { access_token: res.data.tokens.accessToken, user: mapUser(res.data.user) },

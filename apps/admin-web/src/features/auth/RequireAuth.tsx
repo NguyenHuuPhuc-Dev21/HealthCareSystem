@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '../../components';
+import { refreshSession } from '../../lib/api-client';
 import { hasMfaProof, setLogoutReason } from '../../lib/session';
 import { useAuth } from './AuthProvider';
 import { useIdleLogout } from './useIdleLogout';
@@ -8,10 +9,16 @@ import { useIdleLogout } from './useIdleLogout';
 /** Phiên Admin hết hạn do không thao tác: đăng xuất và nhớ lý do để màn đăng nhập giải thích. */
 function IdleGuard() {
   const { signOut } = useAuth();
-  const { warningSecondsLeft, stayActive } = useIdleLogout(() => {
-    setLogoutReason('idle');
-    signOut();
-  });
+  const { warningSecondsLeft, stayActive } = useIdleLogout(
+    () => {
+      setLogoutReason('idle');
+      signOut();
+    },
+    undefined,
+    () => {
+      void refreshSession();
+    },
+  );
 
   return (
     <>
