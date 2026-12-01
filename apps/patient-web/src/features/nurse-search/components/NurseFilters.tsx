@@ -1,9 +1,13 @@
 import type { NurseSearchFilters, NurseTier, NurseGender } from '../nurse-search.types';
-import { DISTRICTS, EMPTY_FILTERS, SERVICE_CATEGORIES, SHIFT_HOURS } from '../nurse-search.types';
+import { EMPTY_FILTERS, SHIFT_HOURS, allowedDurations, fitDuration } from '../nurse-search.types';
+import type { PatientProfileDto } from '../../patient-profiles/patient-profiles.types';
+import { findService, useServiceCatalog } from '../../service-catalog/service-catalog';
 
 interface NurseFiltersProps {
   value: NurseSearchFilters;
   onChange: (next: NurseSearchFilters) => void;
+  /** Hồ sơ người được chăm sóc của khách — địa chỉ chăm sóc dùng làm tâm tìm kiếm. */
+  profiles: PatientProfileDto[];
   disabled?: boolean;
 }
 
@@ -28,13 +32,16 @@ const todayLocal = () => {
 /** Thông báo khi khung giờ nhập dở (cần đủ ngày + giờ bắt đầu + độ dài ca). */
 export function timeSlotHint(f: NurseSearchFilters): string | null {
   const filled = [f.date, f.startTime, f.durationHours].filter(Boolean).length;
-  return filled > 0 && filled < 3 ? 'Chọn đủ ngày, giờ bắt đầu và độ dài ca để lọc theo lịch trống.' : null;
+  return filled < 3 ? 'Chọn đủ ngày, giờ bắt đầu và độ dài ca để tìm điều dưỡng còn lịch trống.' : null;
 }
 
-/** Bộ lọc FR-SEARCH-01: dịch vụ · khu vực · khung giờ · Tier · giới tính. */
-export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
+/** Bộ lọc FR-SEARCH-01: dịch vụ · địa chỉ chăm sóc · khung giờ · Tier · giới tính. */
+export function NurseFilters({ value, onChange, profiles, disabled }: NurseFiltersProps) {
   const set = <K extends keyof NurseSearchFilters>(key: K, v: NurseSearchFilters[K]) => onChange({ ...value, [key]: v });
-  const service = SERVICE_CATEGORIES.find((s) => s.code === value.service);
+  const { services, loading } = useServiceCatalog();
+  const service = findService(services, value.service);
+  /** Theo lượt → 1 giờ · gói ca cố định → đúng độ dài gói · còn lại 4/8/12/24 giờ (giống màn đặt ca). */
+  const durations: readonly number[] = service ? allowedDurations(service) : SHIFT_HOURS;
   const invasive = service?.group === 'INVASIVE';
   const hint = timeSlotHint(value);
 
@@ -47,20 +54,23 @@ export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
           className="input"
           value={value.service}
           onChange={(e) => {
-            const next = SERVICE_CATEGORIES.find((s) => s.code === e.target.value);
+            const next = findService(services, e.target.value);
             // Dịch vụ xâm lấn chỉ Tier 2 làm được (BR-15) → bỏ lọc Cấp 1 nếu đang chọn
-            onChange({ ...value, service: e.target.value, tier: next?.group === 'INVASIVE' && value.tier === 'TIER_1_BASIC' ? '' : value.tier });
+            const tier = next?.group === 'INVASIVE' && value.tier === 'TIER_1_BASIC' ? '' : value.tier;
+            // Độ dài ca phải hợp với dịch vụ mới (theo lượt = 1 giờ, gói ca = đúng độ dài gói)
+            const durationHours = next ? fitDuration(next, value.durationHours ?? 0) || null : value.durationHours;
+            onChange({ ...value, service: e.target.value, tier, durationHours });
           }}
           disabled={disabled}
         >
-          <option value="">Tất cả dịch vụ</option>
+          <option value="">{loading ? 'Đang tải dịch vụ…' : '— Chọn dịch vụ —'}</option>
           <optgroup label="Chăm sóc cơ bản">
-            {SERVICE_CATEGORIES.filter((s) => s.group === 'NON_INVASIVE').map((s) => (
+            {services.filter((s) => s.group === 'NON_INVASIVE').map((s) => (
               <option key={s.code} value={s.code}>{s.label}</option>
             ))}
           </optgroup>
           <optgroup label="Thủ thuật y tế (cần y lệnh)">
-            {SERVICE_CATEGORIES.filter((s) => s.group === 'INVASIVE').map((s) => (
+            {services.filter((s) => s.group === 'INVASIVE').map((s) => (
               <option key={s.code} value={s.code}>{s.label}</option>
             ))}
           </optgroup>
@@ -69,11 +79,17 @@ export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
       </div>
 
       <div className="field">
-        <label htmlFor="ns-district">Khu vực</label>
-        <select id="ns-district" className="input" value={value.district} onChange={(e) => set('district', e.target.value)} disabled={disabled}>
-          <option value="">Tất cả quận/huyện</option>
-          {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+        <label htmlFor="ns-profile">Chăm sóc cho ai (địa chỉ chăm sóc)</label>
+        <select id="ns-profile" className="input" value={value.profileId} onChange={(e) => set('profileId', e.target.value)} disabled={disabled}>
+          <option value="">— Chọn người được chăm sóc —</option>
+          {profiles.map((p) => (
+            <option key={p.id} value={p.id} disabled={p.lat == null || p.lng == null}>
+              {p.full_name}
+              {p.lat == null || p.lng == null ? ' (chưa có vị trí địa chỉ)' : ''}
+            </option>
+          ))}
         </select>
+        <div className="hint">Tìm điều dưỡng trong bán kính quanh địa chỉ chăm sóc của hồ sơ này.</div>
       </div>
 
       <fieldset className="field ns-slot">
@@ -98,7 +114,7 @@ export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
           />
         </div>
         <div className="chip-select" role="group" aria-label="Độ dài ca">
-          {SHIFT_HOURS.map((h) => (
+          {durations.map((h) => (
             <button
               key={h}
               type="button"
@@ -156,7 +172,7 @@ export function NurseFilters({ value, onChange, disabled }: NurseFiltersProps) {
         </fieldset>
       </div>
 
-      <button type="button" className="link-button" onClick={() => onChange(EMPTY_FILTERS)} disabled={disabled}>
+      <button type="button" className="link-button" onClick={() => onChange({ ...EMPTY_FILTERS, profileId: value.profileId })} disabled={disabled}>
         Xoá bộ lọc
       </button>
     </form>

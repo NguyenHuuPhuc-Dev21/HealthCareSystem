@@ -739,7 +739,8 @@ export function HomePage() {
               <Button variant="secondary" type="button" onClick={() => setSelectedService(null)}>
                 Đóng
               </Button>
-              <Link to="/patient-profiles" style={{ textDecoration: 'none' }}>
+              {/* Luồng đặt ca: chọn dịch vụ → chọn người bệnh → thời gian → xác nhận */}
+              <Link to="/bookings/new" style={{ textDecoration: 'none' }}>
                 <Button variant="primary" type="button" onClick={() => setSelectedService(null)}>
                   Chọn người bệnh &amp; Đặt lịch →
                 </Button>

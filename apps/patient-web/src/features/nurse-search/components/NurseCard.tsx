@@ -54,12 +54,14 @@ export function NurseCard({ nurse, inviteHref, inviteBlockedReason }: NurseCardP
       )}
 
       <dl className="ns-stats">
-        <div>
-          <dt>Điểm tin cậy</dt>
-          <dd>
-            <span className={`chip ${trustTone(nurse.trustScore)}`}>{nurse.trustScore}/100</span>
-          </dd>
-        </div>
+        {nurse.trustScore != null && (
+          <div>
+            <dt>Điểm tin cậy</dt>
+            <dd>
+              <span className={`chip ${trustTone(nurse.trustScore)}`}>{nurse.trustScore}/100</span>
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Đánh giá</dt>
           <dd>
@@ -77,17 +79,22 @@ export function NurseCard({ nurse, inviteHref, inviteBlockedReason }: NurseCardP
           <dt>Kinh nghiệm</dt>
           <dd>
             <b>{nurse.yearsExperience}</b> năm
-            <span className="ns-muted"> · {nurse.completedShifts} ca</span>
+            {nurse.completedShifts != null && <span className="ns-muted"> · {nurse.completedShifts} ca</span>}
           </dd>
         </div>
       </dl>
 
-      <p className="ns-card__bio">{nurse.bio}</p>
+      {nurse.bio && <p className="ns-card__bio">{nurse.bio}</p>}
+      {!nurse.cashAllowed && (
+        <p className="ns-muted" role="note">Điều dưỡng này hiện chỉ nhận ca thanh toán chuyển khoản.</p>
+      )}
 
       <footer className="ns-card__foot">
         <span className="ns-muted">
-          <MapPin size={14} aria-hidden="true" /> {nurse.districts.join(', ')}
-          {nurse.distanceKm != null && ` · ${nurse.distanceKm.toFixed(1).replace('.', ',')} km`}
+          <MapPin size={14} aria-hidden="true" /> {[
+            nurse.districts?.join(', '),
+            nurse.distanceKm != null ? `cách ${nurse.distanceKm.toFixed(1).replace('.', ',')} km` : null,
+          ].filter(Boolean).join(' · ')}
         </span>
         {inviteHref && (
           inviteBlockedReason ? (

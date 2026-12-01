@@ -6,7 +6,8 @@ import { PatientLayout } from '../../components/layout/PatientLayout';
 import { getErrorMessage } from '../../lib/errors';
 import { formatDateTime } from '../../lib/formatters';
 import { useAuth } from '../auth';
-import { SERVICE_CATEGORIES, SHIFT_HOURS } from '../nurse-search/nurse-search.types';
+import { SHIFT_HOURS, allowedDurations, fitDuration, serviceUnitHint } from '../nurse-search/nurse-search.types';
+import { findService, useServiceCatalog } from '../service-catalog/service-catalog';
 import { Stepper } from '../onboarding/components/Stepper';
 import type { StepStatus } from '../onboarding/components/Stepper';
 import { getPatientProfiles } from '../patient-profiles/patient-profiles.api';
@@ -38,16 +39,17 @@ export function BookingNewPage() {
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [invitedName, setInvitedName] = useState(params.get('nurseName'));
+  const catalog = useServiceCatalog();
   const [draft, setDraft] = useState<BookingDraft>(() => {
-    const service = SERVICE_CATEGORIES.find((s) => s.code === params.get('service'));
+    // Dịch vụ từ link (tìm điều dưỡng / trang chủ) được kiểm lại với danh mục khi danh mục tải xong
     const wanted = Number(params.get('duration')) || 0;
     return {
-      serviceCode: service?.code ?? '',
-      patientProfileId: '',
+      serviceCode: params.get('service') ?? '',
+      patientProfileId: params.get('profileId') ?? '',
       slot: {
         date: params.get('date') ?? '',
         startTime: params.get('startTime') ?? '',
-        durationHours: service?.unit === 'PER_TIME' ? 1 : (SHIFT_HOURS as readonly number[]).includes(wanted) ? wanted : 0,
+        durationHours: (SHIFT_HOURS as readonly number[]).includes(wanted) ? wanted : 0,
       },
       paymentMethod: null,
       prescriptionFile: null,
@@ -60,7 +62,7 @@ export function BookingNewPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const service = SERVICE_CATEGORIES.find((s) => s.code === draft.serviceCode);
+  const service = findService(catalog.services, draft.serviceCode);
   const invasive = service?.group === 'INVASIVE';
   const profile = profiles.state === 'ready' ? profiles.items.find((p) => p.id === draft.patientProfileId) : undefined;
   const window = toWindow(draft.slot);
@@ -78,10 +80,22 @@ export function BookingNewPage() {
     };
   }, []);
 
+  /* Danh mục tải xong: bỏ mã dịch vụ không còn đặt được, chỉnh độ dài ca cho khớp dịch vụ */
+  useEffect(() => {
+    if (catalog.loading) return;
+    setDraft((d) => {
+      if (!d.serviceCode) return d;
+      const s = findService(catalog.services, d.serviceCode);
+      if (!s) return { ...d, serviceCode: '' };
+      const durationHours = fitDuration(s, d.slot.durationHours);
+      return durationHours === d.slot.durationHours ? d : { ...d, slot: { ...d.slot, durationHours } };
+    });
+  }, [catalog.loading, catalog.services]);
+
   const set = <K extends keyof BookingDraft>(key: K, value: BookingDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
   const pickService = (code: string) => {
-    const s = SERVICE_CATEGORIES.find((x) => x.code === code);
+    const s = findService(catalog.services, code);
     setDraft((d) => ({
       ...d,
       serviceCode: code,
@@ -89,7 +103,7 @@ export function BookingNewPage() {
       prescriptionIssuedDate: s?.group === 'INVASIVE' ? d.prescriptionIssuedDate : '',
       slot: {
         ...d.slot,
-        durationHours: s?.unit === 'PER_TIME' ? 1 : (SHIFT_HOURS as readonly number[]).includes(d.slot.durationHours) ? d.slot.durationHours : 0,
+        durationHours: fitDuration(s, d.slot.durationHours),
       },
     }));
   };
@@ -113,7 +127,7 @@ export function BookingNewPage() {
   const canNext: Record<1 | 2 | 3, boolean> = {
     1: !!service && (!invasive || (!!draft.prescriptionFile && !!draft.prescriptionIssuedDate && !prescriptionDateError(draft.prescriptionIssuedDate))),
     2: !!profile && profile.data_consent_accepted,
-    3: startsInFuture,
+    3: startsInFuture && allowedDurations(service).includes(draft.slot.durationHours),
   };
   const canSubmit = !!draft.paymentMethod && quote.state === 'ready' && !kycMissing && !submitting;
 
@@ -189,11 +203,17 @@ export function BookingNewPage() {
           <section className="card step-card" aria-labelledby="bk-s1">
             <h3 id="bk-s1" className="step-card__title">Bước 1 · Bạn cần dịch vụ nào?</h3>
             <p className="step-card__sub">Thủ thuật y tế chỉ do điều dưỡng Cấp 2 có GPHN thực hiện, theo y lệnh của bác sĩ.</p>
-            {(['NON_INVASIVE', 'INVASIVE'] as const).map((group) => (
+            {catalog.loading && <p className="hint">Đang tải danh mục dịch vụ…</p>}
+            {catalog.stale && (
+              <Alert tone="info" title="Chưa tải được danh mục dịch vụ mới nhất">
+                Đang hiển thị danh mục mặc định; giá và dịch vụ chính xác sẽ được kiểm lại khi báo giá.
+              </Alert>
+            )}
+            {(['NON_INVASIVE', 'INVASIVE'] as const).filter((group) => catalog.services.some((s) => s.group === group)).map((group) => (
               <div key={group} className="bk-group">
                 <h4>{group === 'NON_INVASIVE' ? 'Chăm sóc cơ bản' : 'Thủ thuật y tế (cần y lệnh)'}</h4>
                 <div className="bk-choices" role="radiogroup" aria-label={group === 'NON_INVASIVE' ? 'Chăm sóc cơ bản' : 'Thủ thuật y tế'}>
-                  {SERVICE_CATEGORIES.filter((s) => s.group === group).map((s) => (
+                  {catalog.services.filter((s) => s.group === group).map((s) => (
                     <button
                       key={s.code}
                       type="button"
@@ -203,7 +223,7 @@ export function BookingNewPage() {
                       onClick={() => pickService(s.code)}
                     >
                       <h4>{s.label}</h4>
-                      <p>{s.unit === 'PER_HOUR' ? 'Tính theo giờ · ca 4/8/12/24 giờ' : 'Tính theo lượt · khoảng 1 giờ'}</p>
+                      <p>{serviceUnitHint(s)} · từ {s.basePrice.toLocaleString('vi-VN')} đ</p>
                     </button>
                   ))}
                 </div>
@@ -277,11 +297,12 @@ export function BookingNewPage() {
               <input id="bk-time" type="time" className="input" value={draft.slot.startTime} onChange={(e) => set('slot', { ...draft.slot, startTime: e.target.value })} />
             </div>
           </div>
-          {service?.unit === 'PER_HOUR' ? (
+          {service && service.unit !== 'PER_TIME' ? (
             <div className="field">
               <span className="field-label">Độ dài ca</span>
+              {service.shiftHours && <p className="hint">Gói “{service.label}” có độ dài cố định {service.shiftHours} giờ.</p>}
               <div className="chip-select" role="group" aria-label="Độ dài ca">
-                {SHIFT_HOURS.map((h) => (
+                {allowedDurations(service).map((h) => (
                   <button key={h} type="button" className={draft.slot.durationHours === h ? 'selected' : ''} aria-pressed={draft.slot.durationHours === h} onClick={() => set('slot', { ...draft.slot, durationHours: h })}>
                     {h} giờ
                   </button>

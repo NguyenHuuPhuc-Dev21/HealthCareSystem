@@ -33,6 +33,15 @@ describe('slot rules', () => {
     expect(slot(ServiceUnit.PER_HOUR, '10:00', TODAY, '12:30')).toBe('INVALID_DURATION');
   });
 
+  it('a fixed-length shift package (shift_hours) must last exactly its own length', () => {
+    const pkg = (unit: ServiceUnit, to: string, hours: number | null) => slotProblem(unit, vn(TODAY, '10:00'), vn(TODAY, to), NOW, hours);
+    expect(pkg(ServiceUnit.PER_SHIFT, '14:00', 4)).toBeNull();
+    expect(pkg(ServiceUnit.PER_SHIFT, '18:00', 4)).toBe('INVALID_DURATION'); // "Ca 4 giờ" booked for 8 h
+    expect(pkg(ServiceUnit.PER_SHIFT, '18:00', 8)).toBeNull();
+    expect(pkg(ServiceUnit.PER_SHIFT, '18:00', null)).toBeNull(); // not declared → any of 4/8/12/24
+    expect(pkg(ServiceUnit.PER_TIME, '11:00', 4)).toBeNull(); // ignored for task-based services
+  });
+
   it('a task-based visit lasts at most 4 hours', () => {
     expect(slot(ServiceUnit.PER_TIME, '10:00', TODAY, '11:00')).toBeNull();
     expect(slot(ServiceUnit.PER_TIME, '10:00', TODAY, '14:00')).toBeNull();
