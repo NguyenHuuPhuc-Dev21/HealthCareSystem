@@ -58,7 +58,7 @@ function callText(seconds: number | null, outcome: string | null): string {
   return `Cuộc gọi trong ứng dụng · ${Math.floor(s / 60)} phút ${s % 60} giây`;
 }
 
-export const IMAGE_TEXT = '📷 Hình ảnh';
+export const IMAGE_TEXT = 'Hình ảnh';
 
 /** RING / ACCEPT / OFFER / ANSWER / ICE need an open chat; ending a call (HANGUP / DECLINE / BUSY) is always relayed. */
 export function signalNeedsOpenChat(kind: string): boolean {
@@ -107,10 +107,10 @@ export function toMessageDto(m: MessageRow, b: Pick<ChatBookingRow, 'id' | 'cust
 /** Not stored: a status line at the top so the apps can explain why the box is locked. */
 function statusLine(b: ChatBookingRow, open: boolean, atIso: string): ChatMessageDto {
   const content = open
-    ? '🔒 Kênh chat an toàn của ca này. Số điện thoại của hai bên được ẩn; không chia sẻ số điện thoại, liên kết hay thông tin chuyển khoản riêng.'
+    ? 'Kênh chat an toàn của ca này. Số điện thoại của hai bên được ẩn; không chia sẻ số điện thoại, liên kết hay thông tin chuyển khoản riêng.'
     : b.execution_status === ExecutionStatus.DRAFT || b.execution_status === ExecutionStatus.MATCHING
-      ? '⚠️ Ca chưa được xác nhận. Kênh nhắn tin sẽ mở khi có điều dưỡng nhận ca.'
-      : '🔒 Ca đã kết thúc. Lịch sử trò chuyện được lưu làm bằng chứng khi có khiếu nại.';
+      ? 'Ca chưa được xác nhận. Kênh nhắn tin sẽ mở khi có điều dưỡng nhận ca.'
+      : 'Ca đã kết thúc. Lịch sử trò chuyện được lưu làm bằng chứng khi có khiếu nại.';
   return {
     id: `system:${b.id}:${open ? 'open' : 'closed'}`,
     conversationId: b.id,

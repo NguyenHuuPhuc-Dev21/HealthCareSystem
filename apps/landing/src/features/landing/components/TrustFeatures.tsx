@@ -1,3 +1,4 @@
+import { AlertCircle, ClipboardList, MessageSquare, Radio, ShieldCheck, Star } from 'lucide-react';
 import { formatVND } from '../../../lib/formatters';
 import { PRICE_EXAMPLES } from '../landing-data';
 
@@ -12,7 +13,7 @@ export default function TrustFeatures() {
                 </div>
                 <div className="bento">
                     <div className="tile big reveal">
-                        <span className="ic">📡</span>
+                        <span className="ic"><Radio size={20} aria-hidden="true" /></span>
                         <h3>Ghép ca Radar &amp; Bảng việc làm</h3>
                         <p>
                             Ca gấp được phát qua Radar theo khoảng cách. Ca đặt trước lên Bảng việc làm hoặc gửi
@@ -75,7 +76,7 @@ export default function TrustFeatures() {
                     </div>
 
                     <div className="tile reveal">
-                        <span className="ic">🛡️</span>
+                        <span className="ic"><ShieldCheck size={20} aria-hidden="true" /></span>
                         <h3>Ví 3 ngăn, sổ cái bất biến</h3>
                         <p>
                             Tiền khả dụng, tiền tạm giữ và ký quỹ tách bạch. Mọi biến động là một dòng sổ cái
@@ -94,7 +95,7 @@ export default function TrustFeatures() {
                     </div>
 
                     <div className="tile reveal">
-                        <span className="ic">⭐</span>
+                        <span className="ic"><Star size={20} aria-hidden="true" /></span>
                         <h3>TrustScore 100 điểm</h3>
                         <p>
                             Điểm uy tín của điều dưỡng tăng theo ca tốt, giảm khi hủy ca gấp hoặc khiếu nại đúng.
@@ -103,7 +104,7 @@ export default function TrustFeatures() {
                     </div>
 
                     <div className="tile reveal">
-                        <span className="ic">💬</span>
+                        <span className="ic"><MessageSquare size={20} aria-hidden="true" /></span>
                         <h3>Chat &amp; gọi, che số điện thoại</h3>
                         <p>
                             Liên lạc ngay trong ứng dụng, hai bên không thấy số thật của nhau. Hệ thống tự quét
@@ -112,7 +113,7 @@ export default function TrustFeatures() {
                     </div>
 
                     <div className="tile reveal">
-                        <span className="ic">📋</span>
+                        <span className="ic"><ClipboardList size={20} aria-hidden="true" /></span>
                         <h3>Bệnh án chỉ mở đúng cửa sổ</h3>
                         <p>
                             Điều dưỡng chỉ xem được hồ sơ và ảnh y lệnh từ khi ca được xác nhận tới 12 giờ sau
@@ -124,7 +125,7 @@ export default function TrustFeatures() {
                         className="tile wide reveal"
                         style={{ background: 'var(--red-bg)', borderColor: '#F3D3D3' }}
                     >
-                        <span className="ic">🚨</span>
+                        <span className="ic"><AlertCircle size={20} aria-hidden="true" /></span>
                         <h3>Nút SOS trong ca</h3>
                         <p>
                             Một chạm mở ngay màn hình gọi <b>115</b>, đồng thời gửi cảnh báo tới người nhà và đội

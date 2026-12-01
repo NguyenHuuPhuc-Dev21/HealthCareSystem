@@ -358,7 +358,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 marginBottom: 16,
               }}
             >
-              ⚠️ Vui lòng đọc kỹ <b>5 điều khoản quan trọng</b> trước khi gửi yêu cầu:
+              Vui lòng đọc kỹ <b>5 điều khoản quan trọng</b> trước khi gửi yêu cầu:
             </div>
 
             {actionError && (

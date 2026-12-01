@@ -17,6 +17,7 @@ import { useNotifications } from '../../features/notifications/NotificationConte
 import { getNotificationRoute } from '../../features/notifications/notification-routes';
 import { getCommissionDebts } from '../../features/commission-payment/commission-payment.api';
 import { maskPhone } from '../../lib/formatters';
+import { syncBrowserLocationOnce } from '../../lib/location';
 import { DepositWarningBanner } from '../DepositWarningBanner';
 import { CommissionOverdueBanner } from '../CommissionOverdueBanner';
 
@@ -111,6 +112,10 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const phone = user?.phone ?? '';
   const tier = profile?.tier === 'TIER_2_SPECIALIST' ? 'Cấp 2' : 'Cấp 1';
   const tierDesc = profile?.tier === 'TIER_2_SPECIALIST' ? 'Điều dưỡng Cấp 2 — Chuyên môn' : 'Điều dưỡng Cấp 1 — Cơ bản';
+
+  useEffect(() => {
+    syncBrowserLocationOnce();
+  }, []);
 
   // Check commission debts for Wallet navigation badge
   useEffect(() => {
@@ -411,7 +416,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 </div>
               </div>
 
-              <Link to="/" role="menuitem">
+              <Link to="/profile" role="menuitem">
                 <span className="mi"><User size={18} /></span>
                 Hồ sơ cá nhân
               </Link>

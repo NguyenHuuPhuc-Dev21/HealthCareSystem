@@ -28,6 +28,14 @@ export const DEFAULT_SURCHARGE_NIGHT_SHIFT_RATE = 0.20;  // 20% surcharge for ni
 export const DEFAULT_TRAVEL_BUFFER_MINUTES = 60;         // 60-minute travel buffer between shifts (SRS §5.1)
 export const DEFAULT_CANCELLATION_PENALTY_RATE = 0.20;   // 20% cancellation penalty within 12h (SRS §5.2)
 
+// Giá trị mặc định của system_configs (migrations) mà giao diện điều dưỡng diễn giải cho người dùng.
+// Dùng các hằng số này thay vì viết "24 giờ", "12 giờ", "−5 điểm"… trực tiếp trong câu chữ.
+export const DEFAULT_CASH_COMMISSION_DUE_HOURS = 24;        // CASH_COMMISSION_DUE_HOURS — hạn nộp hoa hồng ca tiền mặt
+export const DEFAULT_NURSE_CANCEL_FREE_HOURS = 12;          // NURSE_CANCEL_FREE_HOURS — mốc hủy sớm / hủy gấp
+export const DEFAULT_TRUST_PENALTY_NURSE_CANCEL_EARLY = 5;  // TRUST_PENALTY_NURSE_CANCEL_EARLY — điểm uy tín bị trừ
+export const DEFAULT_TRUST_PENALTY_NURSE_CANCEL_LATE = 20;  // TRUST_PENALTY_NURSE_CANCEL_LATE — điểm uy tín bị trừ
+export const DEFAULT_DIRECT_REQUEST_WINDOW_MINUTES = 15;    // DIRECT_REQUEST_WINDOW_MINUTES — thời hạn trả lời lời mời
+
 export const TRUST_SCORE_SUSPEND_THRESHOLD = 60; // < 60 điểm: tạm khóa nhận ca (SRS §5.1, FR-RATE-01)
 export const TRUST_SCORE_WARNING_THRESHOLD = 70; // 60–69 điểm: ngưỡng cảnh báo vàng
 export const TRUST_SCORE_GOOD_THRESHOLD = 80; // >= 80 điểm: mức rất tốt, ưu tiên gợi ý ca

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { mobilityLabel } from '../../lib/clinical-labels';
 import {
   ActivityIndicator,
   Alert,
@@ -42,6 +43,8 @@ import {
   getJobDetail,
 } from './job-board.api';
 import { PrescriptionViewer } from './components/PrescriptionViewer';
+import { COMMISSION_PERCENT, MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
+import { DEFAULT_CANCELLATION_PENALTY_RATE } from '@healthcare-system/shared';
 
 type JobDetailScreenProps = NativeStackScreenProps<ActiveStackParamList, 'JobDetail'>;
 
@@ -61,7 +64,8 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [prescriptionViewerOpen, setPrescriptionViewerOpen] = useState<boolean>(false);
   const [depositGraceActive, setDepositGraceActive] = useState<boolean>(false);
-  const [depositBalance, setDepositBalance] = useState<number>(300000);
+  // null = chưa tải được (không mặc định 300.000đ — server vẫn tự kiểm tra ký quỹ khi nhận ca).
+  const [depositBalance, setDepositBalance] = useState<number | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -127,15 +131,18 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
 
   const isLocked = Boolean(job.isInvasive && !isTier2);
   const netAmount = job.netAmount ?? calculateJobNetAmount(job.totalAmount);
-  const penaltyPercent = job.cancellationPenaltyPercent ?? 20;
+  const penaltyPercent = job.cancellationPenaltyPercent ?? Math.round(DEFAULT_CANCELLATION_PENALTY_RATE * 100);
+  // Không điền chữ mẫu ("Không ghi nhận dị ứng"…) cho dữ liệu y tế API chưa trả (need-to-know trước khi nhận ca).
+  const missingClinical =
+    job.status === 'MATCHING' ? 'Hiển thị sau khi nhận ca' : 'Chưa có thông tin — hỏi người nhà khi tới nơi';
   const penaltyAmount = Math.round((job.totalAmount * penaltyPercent) / 100);
 
   const handleConfirmAccept = async () => {
     setAccepting(true);
     try {
       const res = isDirectInvite
-        ? await acceptDirectInvite(job.id, nurseTier, depositBalance)
-        : await acceptJob(job.id, nurseTier, depositBalance);
+        ? await acceptDirectInvite(job.id, nurseTier, depositBalance ?? undefined)
+        : await acceptJob(job.id, nurseTier, depositBalance ?? undefined);
 
       if (res.success) {
         Alert.alert(
@@ -155,7 +162,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
         if (code === 'DEPOSIT_BELOW_MIN') {
           Alert.alert(
             'Số dư ký quỹ chưa đủ',
-            res.message || 'Bạn cần ký quỹ tối thiểu 300.000đ để nhận ca.',
+            res.message || `Bạn cần ký quỹ tối thiểu ${MIN_DEPOSIT_TEXT}đ để nhận ca.`,
             [
               { text: 'Đóng', style: 'cancel' },
               {
@@ -169,7 +176,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
         } else if (code === 'DEPOSIT_GRACE_CASH_NOT_ALLOWED') {
           Alert.alert(
             'Không thể nhận ca tiền mặt',
-            'Ca tiền mặt cần ký quỹ đủ 300.000đ. Trong giai đoạn làm quen bạn nhận được ca chuyển khoản.',
+            `Ca tiền mặt cần ký quỹ đủ ${MIN_DEPOSIT_TEXT}đ. Trong giai đoạn làm quen bạn nhận được ca chuyển khoản.`,
             [
               { text: 'Đóng', style: 'cancel' },
               {
@@ -386,7 +393,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
             <View style={styles.gridCol}>
               <Text style={styles.gridLabel}>Mức độ vận động</Text>
               <Text style={styles.gridValue}>
-                {job.mobilityStatus || 'Tự đi lại nhẹ nhàng'}
+                {mobilityLabel(job.mobilityStatus)}
               </Text>
             </View>
           </View>
@@ -394,21 +401,21 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
           <View style={styles.rowBlock}>
             <Text style={styles.gridLabel}>Tình trạng / Bệnh nền:</Text>
             <Text style={styles.gridValue}>
-              {job.medicalCondition || job.medicalHistory || 'Chưa có ghi chú đặc biệt'}
+              {job.medicalCondition || job.medicalHistory || missingClinical}
             </Text>
           </View>
 
           <View style={styles.rowBlock}>
             <Text style={styles.gridLabel}>Tiền sử dị ứng:</Text>
             <Text style={[styles.gridValue, job.allergies ? styles.textAmber : null]}>
-              {job.allergies || 'Không ghi nhận dị ứng'}
+              {job.allergies || missingClinical}
             </Text>
           </View>
 
           <View style={styles.rowBlock}>
             <Text style={styles.gridLabel}>Nguy cơ lây nhiễm:</Text>
             <Text style={styles.gridValue}>
-              {job.contagionRisk || 'Không có'}
+              {job.contagionRisk || missingClinical}
             </Text>
           </View>
         </View>
@@ -424,14 +431,16 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
 
           <Text style={styles.addressText}>
             {job.status === 'MATCHING'
-              ? `Khu vực: Quận ${job.district}, TP. Đà Nẵng`
-              : job.fullAddress || `Quận ${job.district}, TP. Đà Nẵng`}
+              ? job.district
+                ? `Khu vực: ${job.district}`
+                : 'Địa chỉ được bảo mật cho tới khi bạn nhận ca'
+              : job.fullAddress || 'Chưa có địa chỉ chi tiết — liên hệ người nhà qua tin nhắn trong ca'}
           </Text>
 
           {job.status === 'MATCHING' && (
             <View style={styles.privacyNoteBox}>
               <Text style={styles.privacyNoteText}>
-                🔒 Số nhà cụ thể và số điện thoại người nhà sẽ tự động mở khóa ngay sau khi bạn nhận ca thành công (Quy định bảo vệ riêng tư dữ liệu y tế).
+                Số nhà cụ thể và số điện thoại người nhà sẽ tự động mở khóa ngay sau khi bạn nhận ca thành công (Quy định bảo vệ riêng tư dữ liệu y tế).
               </Text>
             </View>
           )}
@@ -506,7 +515,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
           </View>
 
           <View style={styles.priceLine}>
-            <Text style={styles.priceLineLabel}>Phí nền tảng (15%):</Text>
+            <Text style={styles.priceLineLabel}>Phí nền tảng ({COMMISSION_PERCENT}%):</Text>
             <Text style={styles.priceLineDeduction}>
               -{(job.totalAmount - netAmount).toLocaleString('vi-VN')}đ
             </Text>

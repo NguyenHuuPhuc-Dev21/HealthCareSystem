@@ -1,6 +1,7 @@
 import type { ShiftExecutionState } from '@healthcare-system/shared';
 import { apiClient, ApiResponse } from '../../lib/api-client';
 import { env } from '../../lib/env';
+import { CHECKIN_RADIUS_M } from '../../lib/policy-text';
 import { putFileToPresignedUrl } from '../../lib/upload';
 
 /*
@@ -71,7 +72,7 @@ export async function submitCheckIn(bookingId: string, input: CheckInInput): Pro
 
   if (!res.success) {
     if (res.error?.code === 'OUT_OF_RADIUS') {
-      return fail('OUT_OF_RADIUS', 'Vị trí hiện tại của bạn cách điểm hẹn vượt quá bán kính cho phép (200m).');
+      return fail('OUT_OF_RADIUS', `Vị trí hiện tại của bạn cách điểm hẹn vượt quá bán kính cho phép (${CHECKIN_RADIUS_M}m).`);
     }
     if (res.error?.code === 'MOCK_LOCATION_DETECTED') {
       return fail('MOCK_LOCATION_DETECTED', 'Hệ thống phát hiện vị trí giả lập (Fake GPS). Vui lòng tắt ứng dụng giả lập định vị.');

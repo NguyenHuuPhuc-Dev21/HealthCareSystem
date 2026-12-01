@@ -27,7 +27,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
   imageUrl,
   fileName,
   prescribedDate,
-  expiryDays = 7,
+  expiryDays,
   onClose,
 }) => {
   const [scale, setScale] = useState<number>(1);
@@ -37,8 +37,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
     setScale((prev) => (prev === 1 ? 2 : prev === 2 ? 3 : 1));
   };
 
-  const defaultMockUri =
-    'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=1000';
+  // Không thay ảnh y lệnh thiếu bằng ảnh minh hoạ: điều dưỡng có thể tưởng đó là đơn thuốc thật.
 
   return (
     <Modal
@@ -66,11 +65,12 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
 
         {/* Metadata info */}
         <View style={styles.metaBox}>
-          <Text style={styles.fileName}>{fileName || 'ylenh_dieu_tri.jpg'}</Text>
+          <Text style={styles.fileName}>{fileName || 'Ảnh y lệnh người nhà tải lên'}</Text>
           <View style={styles.metaRow}>
             <Calendar size={14} color={tokens.colors.inkSecondary} />
             <Text style={styles.metaText}>
-              Ngày kê: {prescribedDate || 'Mới đây'} · Còn hạn: {expiryDays} ngày
+              {prescribedDate ? `Ngày kê: ${prescribedDate}` : 'Chưa có ngày kê đơn'}
+              {expiryDays ? ` · Còn hạn: ${expiryDays} ngày` : ''}
             </Text>
           </View>
         </View>
@@ -83,8 +83,9 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
             contentContainerStyle={styles.scrollContent}
             centerContent
           >
+            {imageUrl ? (
             <Image
-              source={{ uri: imageUrl || defaultMockUri }}
+              source={{ uri: imageUrl }}
               style={[
                 styles.image,
                 { transform: [{ scale }] },
@@ -93,7 +94,16 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
               onLoadStart={() => setImageLoading(true)}
               onLoadEnd={() => setImageLoading(false)}
             />
-            {imageLoading && (
+            ) : (
+              <View style={styles.missingBox} accessibilityRole="alert">
+                <Text style={styles.missingTitle}>Chưa xem được ảnh y lệnh</Text>
+                <Text style={styles.missingText}>
+                  Hệ thống chưa cung cấp ảnh y lệnh cho ca này. Hãy đối chiếu y lệnh giấy bản gốc tại nhà người bệnh trước khi
+                  thực hiện; không làm thủ thuật xâm lấn khi không có y lệnh hợp lệ.
+                </Text>
+              </View>
+            )}
+            {imageUrl && imageLoading && (
               <View style={styles.loadingOverlay}>
                 <ActivityIndicator size="large" color={tokens.colors.brandJade} />
                 <Text style={styles.loadingText}>Đang tải ảnh y lệnh...</Text>
@@ -134,6 +144,25 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
 };
 
 const styles = StyleSheet.create({
+  missingBox: {
+    margin: 24,
+    padding: 20,
+    borderRadius: tokens.radii.md,
+    backgroundColor: tokens.colors.accentOchreSoft,
+    borderWidth: 1,
+    borderColor: tokens.colors.accentOchreBorder,
+    gap: 8,
+  },
+  missingTitle: {
+    fontSize: tokens.type.bodyLg,
+    fontWeight: '700',
+    color: tokens.colors.inkPrimary,
+  },
+  missingText: {
+    fontSize: tokens.type.body,
+    lineHeight: 22,
+    color: tokens.colors.inkPrimary,
+  },
   container: {
     flex: 1,
     backgroundColor: tokens.colors.inkPrimary,

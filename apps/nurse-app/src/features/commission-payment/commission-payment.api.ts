@@ -73,14 +73,29 @@ export async function getCommissionPaymentLink(
   if (!res.success || !res.data) return res;
 
   const raw = res.data;
+  const bankName = raw.bankName || raw.bank_name;
+  const accountNumber = raw.accountNumber || raw.account_number;
+  const transferContent = raw.transferContent || raw.transfer_content;
+  // Không bao giờ điền số tài khoản / nội dung chuyển khoản mặc định: điều dưỡng sẽ chuyển TIỀN THẬT theo đó.
+  // Thiếu thông tin → báo lỗi để màn hình chặn thanh toán (mã nội dung khớp đối soát webhook do server cấp).
+  if (!bankName || !accountNumber || !transferContent || typeof raw.amount !== 'number') {
+    return {
+      success: false,
+      data: null as unknown as CommissionPaymentLinkDto,
+      error: {
+        code: 'PAYMENT_INFO_MISSING',
+        message: 'Chưa lấy được thông tin chuyển khoản từ hệ thống. Vui lòng thử lại hoặc liên hệ hỗ trợ — không chuyển khoản theo thông tin cũ.',
+      },
+    };
+  }
   const data: CommissionPaymentLinkDto = {
     checkoutUrl: raw.checkoutUrl || raw.checkout_url || '',
     qrCode: raw.qrCode || raw.qr_code || '',
-    transferContent: raw.transferContent || raw.transfer_content || `HOAHONG ${bookingId}`,
+    transferContent,
     dueTime: raw.dueTime || raw.due_time || '',
     amount: raw.amount,
-    bankName: raw.bankName || raw.bank_name || 'Ngân hàng TMCP Quân Đội (MB Bank)',
-    accountNumber: raw.accountNumber || raw.account_number || '0388998899',
+    bankName,
+    accountNumber,
   };
 
   return { success: true, data };

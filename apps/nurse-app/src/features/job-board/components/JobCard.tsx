@@ -13,6 +13,7 @@ import type { JobItem } from '@healthcare-system/shared';
 import { calculateJobNetAmount } from '@healthcare-system/shared';
 import { StatusBadge } from '../../../components';
 import { tokens } from '../../../styles/tokens';
+import { COMMISSION_PERCENT } from '../../../lib/policy-text';
 
 export interface JobCardProps {
   job: JobItem;
@@ -125,7 +126,7 @@ export const JobCard: React.FC<JobCardProps> = ({
         <View style={styles.netAmountRow}>
           <Banknote size={18} color={tokens.colors.brandJade} />
           <Text style={styles.netAmountText}>
-            Thu về: <Text style={styles.netAmountHighlight}>{netAmount.toLocaleString('vi-VN')}đ</Text> (sau trừ 15%)
+            Thu về: <Text style={styles.netAmountHighlight}>{netAmount.toLocaleString('vi-VN')}đ</Text> (sau trừ {COMMISSION_PERCENT}%)
           </Text>
         </View>
       </View>

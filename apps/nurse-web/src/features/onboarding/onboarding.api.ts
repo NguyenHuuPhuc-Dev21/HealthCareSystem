@@ -131,6 +131,22 @@ export async function submitOnboarding(
   const gphn = data.get('gphn') as File | null;
   const retirement = data.get('retirementDecision') as File | null;
 
+  // Kiểm tra TRƯỚC khi upload: không tự điền CCCD / GPHN giả — đây là hồ sơ pháp lý Admin duyệt (FR-AUTH-01).
+  const rawCccd = ((data.get('cccdNumber') as string) || '').replace(/\D/g, '');
+  if (rawCccd.length !== 12) {
+    return fail('VALIDATION_ERROR', 'Số CCCD phải gồm đúng 12 chữ số.');
+  }
+  const gphnNumber = ((data.get('gphnNumber') as string) || '').trim();
+  const gphnIssuedDate = ((data.get('gphnIssuedDate') as string) || '').trim();
+  const gphnExpiryDate = ((data.get('gphnExpiryDate') as string) || '').trim();
+  const scopeOfPractice = ((data.get('scopeOfPractice') as string) || '').trim();
+  if (gphn && (!gphnNumber || !gphnIssuedDate || !gphnExpiryDate || !scopeOfPractice)) {
+    return fail(
+      'VALIDATION_ERROR',
+      'Vui lòng nhập đủ số GPHN, ngày cấp, ngày hết hạn và phạm vi hành nghề như trên giấy phép.'
+    );
+  }
+
   const fileList: Array<{ purpose: UploadPurpose; file: File }> = [];
   if (cccdFront) fileList.push({ purpose: 'CCCD_FRONT', file: cccdFront });
   if (cccdBack) fileList.push({ purpose: 'CCCD_BACK', file: cccdBack });
@@ -152,16 +168,11 @@ export async function submitOnboarding(
     return fail('UPLOAD_FAILED', 'Thiếu file giấy tờ bắt buộc');
   }
 
-  const gphnNumber = (data.get('gphnNumber') as string) || '';
-  const gphnIssuedDate = (data.get('gphnIssuedDate') as string) || '';
-  const gphnExpiryDate = (data.get('gphnExpiryDate') as string) || '';
   const gphnAuthority =
     (data.get('gphnAuthority') as string) ||
     (data.get('issuingAuthority') as string) ||
     'Sở Y tế';
-  const scopeOfPractice = (data.get('scopeOfPractice') as string) || 'Điều dưỡng đa khoa';
-  const rawCccd = ((data.get('cccdNumber') as string) || '').replace(/\D/g, '');
-  const cccdNumber = rawCccd.length === 12 ? rawCccd : '079123456789';
+  const cccdNumber = rawCccd;
 
   const body: {
     cccdNumber: string;
@@ -193,9 +204,9 @@ export async function submitOnboarding(
   if (gphn && keys.has('GPHN')) {
     body.gphn = {
       fileKey: keys.get('GPHN')!,
-      number: gphnNumber || '000123/GPHN',
-      issuedDate: gphnIssuedDate || '2020-01-01',
-      expiryDate: gphnExpiryDate || '2030-01-01',
+      number: gphnNumber,
+      issuedDate: gphnIssuedDate,
+      expiryDate: gphnExpiryDate,
       issuingAuthority: gphnAuthority,
       scopeOfPractice,
     };

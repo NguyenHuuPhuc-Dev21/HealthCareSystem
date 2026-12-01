@@ -42,6 +42,7 @@ import { getShiftState } from '../active-shift/active-shift.api';
 import { RateCustomerSheet } from '../reviews/components/RateCustomerSheet';
 import { getPendingReviews } from '../reviews/reviews.api';
 import { ShiftStatusBadges } from './components/ShiftStatusBadges';
+import { COMMISSION_PERCENT } from '../../lib/policy-text';
 
 type CompletedShiftDetailScreenProps = NativeStackScreenProps<
   ActiveStackParamList,
@@ -138,10 +139,12 @@ export const CompletedShiftDetailScreen: React.FC<CompletedShiftDetailScreenProp
   }
 
   const isCash = shift.paymentMethod === PaymentMethod.CASH || shift.paymentMethod === 'CASH';
-  const totalAmount = shift.totalAmount ?? 500000;
+  // Không giả định giá ca 500.000đ khi API thiếu số tiền: hiển thị "—" thay vì một con số bịa.
+  const totalAmount = shift.totalAmount ?? null;
   const commission =
-    shift.commissionAmount ?? Math.round(totalAmount * DEFAULT_PLATFORM_COMMISSION_RATE);
-  const netAmount = shift.netAmount ?? totalAmount - commission;
+    shift.commissionAmount ?? (totalAmount !== null ? Math.round(totalAmount * DEFAULT_PLATFORM_COMMISSION_RATE) : null);
+  const netAmount = shift.netAmount ?? (totalAmount !== null && commission !== null ? totalAmount - commission : null);
+  const money = (v: number | null) => (v === null ? '—' : formatVND(v));
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -231,24 +234,24 @@ export const CompletedShiftDetailScreen: React.FC<CompletedShiftDetailScreenProp
 
           <View style={styles.ledgerRow}>
             <Text style={styles.ledgerLabel}>Tổng giá ca dịch vụ</Text>
-            <Text style={styles.ledgerVal}>{formatVND(totalAmount)}</Text>
+            <Text style={styles.ledgerVal}>{money(totalAmount)}</Text>
           </View>
 
           <View style={styles.ledgerRow}>
-            <Text style={styles.ledgerLabel}>Phí hoa hồng CareNest (15%)</Text>
-            <Text style={styles.ledgerDeduct}>-{formatVND(commission)}</Text>
+            <Text style={styles.ledgerLabel}>Phí hoa hồng CareNest ({COMMISSION_PERCENT}%)</Text>
+            <Text style={styles.ledgerDeduct}>-{money(commission)}</Text>
           </View>
 
           <View style={[styles.ledgerRow, styles.ledgerRowTotal]}>
             <Text style={styles.ledgerTotalLabel}>Thực nhận điều dưỡng</Text>
-            <Text style={styles.ledgerTotalVal}>+{formatVND(netAmount)}</Text>
+            <Text style={styles.ledgerTotalVal}>+{money(netAmount)}</Text>
           </View>
 
           <View style={styles.paymentMethodNotice}>
             <Coins color={isCash ? tokens.colors.accentOchre : tokens.colors.brandJade} size={18} />
             <Text style={styles.paymentMethodText}>
               {isCash
-                ? `Khách đã thanh toán tiền mặt trực tiếp cho bạn (${formatVND(totalAmount)}). Vui lòng nộp ${formatVND(commission)} tiền hoa hồng qua tab Ví để duy trì hạn mức nhận ca.`
+                ? `Khách đã thanh toán tiền mặt trực tiếp cho bạn (${money(totalAmount)}). Vui lòng nộp ${money(commission)} tiền hoa hồng qua tab Ví để duy trì hạn mức nhận ca.`
                 : 'Thanh toán trực tuyến giữ qua Escrow. Tiền sẽ tự động quyết toán vào Ví của bạn sau 24 giờ kể từ thời điểm check-out.'}
             </Text>
           </View>
@@ -258,7 +261,7 @@ export const CompletedShiftDetailScreen: React.FC<CompletedShiftDetailScreenProp
         <View style={styles.actionSection}>
           {isCash && shift.commissionAmount ? (
             <AppButton
-              label={`Nộp hoa hồng (${formatVND(commission)})`}
+              label={`Nộp hoa hồng (${money(commission)})`}
               variant="primary"
               onPress={() =>
                 navigation.navigate('CommissionPayment', {

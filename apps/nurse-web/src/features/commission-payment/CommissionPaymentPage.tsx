@@ -251,7 +251,7 @@ export const CommissionPaymentPage: React.FC = () => {
           }}
         >
           <div style={{ color: 'var(--success)', fontWeight: 800 }}>
-            🧪 <b>Thử nghiệm kịch bản nộp hoa hồng (W03):</b>
+            <b>Thử nghiệm kịch bản nộp hoa hồng (W03):</b>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button
@@ -563,6 +563,7 @@ export const CommissionPaymentPage: React.FC = () => {
             }}
             onRecreate={() => handleOpenPay(payingDebt)}
             onPollStatus={handlePollStatus}
+            allowOverdue
             onManualConfirm={
               USE_MOCK_WALLET || ENABLE_PAYMENT_SIMULATOR ? handleManualConfirm : undefined
             }

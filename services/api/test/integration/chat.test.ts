@@ -253,13 +253,13 @@ describe('chat (integration)', () => {
 
     notices.length = 0;
     const m = await chat.sendImage(b.customer, b.id, up.objectKey);
-    expect(m).toMatchObject({ type: 'IMAGE', senderRole: 'PATIENT', content: '📷 Hình ảnh', warning: null });
+    expect(m).toMatchObject({ type: 'IMAGE', senderRole: 'PATIENT', content: 'Hình ảnh', warning: null });
     expect(m.imageUrl).toMatch(/^https:\/\/s3\.test\/get\/chat-image\//);
     expect(m.imageUrl).not.toContain(up.objectKey); // the raw upload (with metadata) is never served
     const stored = (await pool.query(`SELECT content FROM conversations_messages WHERE id = $1`, [m.id])).rows[0].content as string;
     expect(stored).not.toBe(up.objectKey);
     expect(objects.get(stored)!.toString()).toBe('CLEAN:photo-with-gps');
-    expect(notices[0]).toMatchObject({ userId: b.nurse.id, body: '📷 Hình ảnh' });
+    expect(notices[0]).toMatchObject({ userId: b.nurse.id, body: 'Hình ảnh' });
 
     const conv = await chat.getConversation(b.nurse, b.id);
     expect(conv.messages.at(-1)).toMatchObject({ id: m.id, type: 'IMAGE', imageUrl: `https://s3.test/get/${stored}?sig=1` });

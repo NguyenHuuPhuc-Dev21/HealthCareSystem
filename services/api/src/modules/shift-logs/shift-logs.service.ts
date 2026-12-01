@@ -616,6 +616,7 @@ export function defaultShiftDeps() {
     withTx: <T>(fn: (db: Queryable) => Promise<T>) => withTransaction(fn),
     getNumber: getConfigNumber,
     selfieUrl: async (key: string) => {
+      if (!storage.isValidObjectKey(key)) return null;
       try {
         return (await storage.createDownloadUrl(key)).url;
       } catch (err) {

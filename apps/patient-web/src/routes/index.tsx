@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
-import { GuestOnly, LoginPhonePage, RequireAuth, VerifyOtpPage } from '../features/auth';
+import { isPolicyAcceptedInStorage, savePolicyAcceptanceInStorage } from '@healthcare-system/shared';
+import { PolicyGateModal } from '../components/PolicyGateModal';
+import { GuestOnly, LoginPhonePage, RequireAuth, useAuth, VerifyOtpPage } from '../features/auth';
+import { PATIENT_PENDING_POLICY_KEY } from '../features/auth/LoginPhonePage';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { PatientProfilesPage } from '../features/patient-profiles/PatientProfilesPage';
 import { BookingNewPage } from '../features/booking/BookingNewPage';
@@ -15,9 +19,30 @@ import { HomePage } from './HomePage';
 
 /** Các trang đã đăng nhập dùng chung một nguồn thông báo (huy hiệu chuông, WebSocket) thay vì mỗi trang tự dựng lại. */
 function AuthedShell() {
+  const { user, signOut } = useAuth();
+  const [, setPolicyTick] = useState(0);
+
+  const userPolicyKey = `carenest_patient_policy_${user?.id || user?.phone || 'default'}`;
+  let accepted = isPolicyAcceptedInStorage(userPolicyKey);
+  if (!accepted && isPolicyAcceptedInStorage(PATIENT_PENDING_POLICY_KEY)) {
+    savePolicyAcceptanceInStorage(userPolicyKey);
+    accepted = true;
+  }
+
   return (
     <NotificationProvider>
       <Outlet />
+      {!accepted && (
+        <PolicyGateModal
+          open
+          mode="gate"
+          onAccept={() => {
+            savePolicyAcceptanceInStorage(userPolicyKey);
+            setPolicyTick((t) => t + 1);
+          }}
+          onLogout={signOut}
+        />
+      )}
     </NotificationProvider>
   );
 }

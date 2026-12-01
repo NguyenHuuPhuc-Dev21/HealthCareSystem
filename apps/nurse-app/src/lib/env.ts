@@ -86,6 +86,10 @@ export const env = {
     return 'grace';
   },
   get supportHotline(): string {
-    return nativeConfig.SUPPORT_HOTLINE?.trim() || process.env.SUPPORT_HOTLINE || '1900 6868';
+    // Không có số mặc định (số bịa khiến điều dưỡng gọi nhầm): chưa cấu hình → '' và màn hình ẩn mục hotline.
+    return nativeConfig.SUPPORT_HOTLINE?.trim() || process.env.SUPPORT_HOTLINE?.trim() || '';
+  },
+  get supportHours(): string {
+    return nativeConfig.SUPPORT_HOURS?.trim() || process.env.SUPPORT_HOURS?.trim() || '';
   },
 };

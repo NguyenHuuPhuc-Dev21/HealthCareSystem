@@ -22,6 +22,7 @@ import {
   type DepositStatusDto,
 } from '@healthcare-system/shared';
 import { tokens } from '../styles/tokens';
+import { COMMISSION_PERCENT } from '../lib/policy-text';
 
 export type BannerKind = 'danger' | 'info' | 'neutral' | 'warning';
 
@@ -54,8 +55,8 @@ export function getCommissionBannerMeta(
     title: 'Quá hạn nộp hoa hồng — Tạm khóa nhận ca',
     message:
       count === 1
-        ? `Đơn ${overdueDebts[0].bookingCode} đã quá hạn nộp hoa hồng 15%. Vui lòng nộp ngay để mở lại quyền nhận ca.`
-        : `Có ${count} ca tiền mặt quá hạn nộp hoa hồng 15%. Vui lòng nộp ngay để mở lại quyền nhận ca.`,
+        ? `Đơn ${overdueDebts[0].bookingCode} đã quá hạn nộp hoa hồng ${COMMISSION_PERCENT}%. Vui lòng nộp ngay để mở lại quyền nhận ca.`
+        : `Có ${count} ca tiền mặt quá hạn nộp hoa hồng ${COMMISSION_PERCENT}%. Vui lòng nộp ngay để mở lại quyền nhận ca.`,
     actionLabel: 'Nộp ngay',
     actionRoute: 'CommissionPayment',
   };

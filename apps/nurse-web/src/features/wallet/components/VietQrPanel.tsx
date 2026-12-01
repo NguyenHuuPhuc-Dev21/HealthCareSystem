@@ -35,6 +35,8 @@ export interface VietQrPanelProps {
   onRecreate?: () => void;
   onPollStatus?: () => Promise<boolean>;
   onManualConfirm?: () => Promise<void>;
+  /** Khi nộp hoa hồng quá hạn 24h: mã VietQR vẫn hợp lệ để chuyển khoản gỡ khóa, không khóa giao diện. */
+  allowOverdue?: boolean;
 }
 
 function formatCountdown(expiresAt: string): { text: string; isExpired: boolean } {
@@ -61,6 +63,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
   onRecreate,
   onPollStatus,
   onManualConfirm,
+  allowOverdue = false,
 }) => {
   const data: GenericVietQrLink = paymentLink || {
     id: topupLink?.topupId,
@@ -104,7 +107,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
 
   // Polling trạng thái nạp mỗi 5 giây
   useEffect(() => {
-    if (countdown.isExpired || status === TxStatus.COMPLETED || status === TxStatus.FAILED) {
+    if ((!allowOverdue && countdown.isExpired) || status === TxStatus.COMPLETED || status === TxStatus.FAILED) {
       return;
     }
 
@@ -140,7 +143,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [topupLink, data.id, countdown.isExpired, status, onSuccess, onPollStatus]);
+  }, [topupLink, data.id, countdown.isExpired, allowOverdue, status, onSuccess, onPollStatus]);
 
   const handleSimulatePayment = async () => {
     setIsConfirming(true);
@@ -237,7 +240,11 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
           }}
         >
           <Clock size={15} />
-          {countdown.isExpired ? 'Đã hết hạn' : `Hết hạn sau: ${countdown.text}`}
+          {countdown.isExpired
+            ? allowOverdue
+              ? 'Quá hạn 24h · Nộp ngay để gỡ khóa'
+              : 'Đã hết hạn'
+            : `Hết hạn sau: ${countdown.text}`}
         </span>
       </div>
 
@@ -262,7 +269,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
               : `Hệ thống đã nhận ${formatVND(data.amount)} và gạch nợ hoa hồng cho ca.`)}
           </p>
         </div>
-      ) : countdown.isExpired ? (
+      ) : countdown.isExpired && !allowOverdue ? (
         <div
           style={{
             padding: '24px 20px',
@@ -491,7 +498,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                 }}
               >
                 <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
-                  ⚡ Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
+                  Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
                 </div>
                 <button
                   type="button"

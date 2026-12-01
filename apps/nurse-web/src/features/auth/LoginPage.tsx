@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { isPolicyAcceptedInStorage, savePolicyAcceptanceInStorage } from '@healthcare-system/shared';
 import { Button } from '../../components';
+import { PolicyGateModal } from '../../components/PolicyGateModal';
 import { requestOtp, USE_MOCK } from './auth.api';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
+
+export const NURSE_PENDING_POLICY_KEY = 'carenest_nurse_policy_pending';
 
 /** Logo CareNest: ô gạch teal + glyph nhà/trái tim y tế trắng (theo board SH). */
 export const CareNestLogo: React.FC = () => (
@@ -24,17 +28,27 @@ export const CareNestLogo: React.FC = () => (
 export const LoginPage: React.FC = () => {
     const navigate = useNavigate();
     const [phone, setPhone] = useState('');
+    const [policyAccepted, setPolicyAccepted] = useState(() =>
+        isPolicyAcceptedInStorage(NURSE_PENDING_POLICY_KEY),
+    );
+    const [showPolicyModal, setShowPolicyModal] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const landingUrl = import.meta.env.VITE_LANDING_URL ?? 'http://localhost:5177';
+    // localhost chỉ dùng khi chạy dev; bản build thiếu VITE_LANDING_URL thì ẩn nút thay vì trỏ về localhost.
+    const landingUrl: string = import.meta.env.VITE_LANDING_URL ?? (import.meta.env.DEV ? 'http://localhost:5177' : '');
 
     const phoneValid = /^0\d{9}$/.test(phone.replace(/\s/g, ''));
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!policyAccepted) {
+            setError('Bạn cần đọc và đồng ý với Chính sách & Điều khoản nền tảng trước khi tiếp tục.');
+            return;
+        }
         setError('');
         setLoading(true);
         const clean = phone.replace(/\s/g, '');
+        savePolicyAcceptanceInStorage(NURSE_PENDING_POLICY_KEY);
         try {
             const res = await requestOtp(clean);
             if (!res.success) {
@@ -54,12 +68,14 @@ export const LoginPage: React.FC = () => {
     return (
         <div className="auth-zone">
             <div className="auth-card">
-                <div className="auth-back-row">
-                    <a href={landingUrl} className="auth-back-btn" title="Quay lại trang chủ CareNest">
-                        <ArrowLeft size={16} aria-hidden="true" />
-                        <span>Quay lại trang chủ</span>
-                    </a>
-                </div>
+                {landingUrl ? (
+                    <div className="auth-back-row">
+                        <a href={landingUrl} className="auth-back-btn" title="Quay lại trang chủ CareNest">
+                            <ArrowLeft size={16} aria-hidden="true" />
+                            <span>Quay lại trang chủ</span>
+                        </a>
+                    </div>
+                ) : null}
                 <CareNestLogo />
                 <div className="auth-badge-wrap">
                     <span className="auth-badge">CỔNG ĐIỀU DƯỠNG</span>
@@ -90,7 +106,57 @@ export const LoginPage: React.FC = () => {
                             Vui lòng kiểm tra lại số điện thoại và thử lại sau ít phút.
                         </div>
                     )}
-                    <Button type="submit" className="btn-block btn-lg" disabled={!phoneValid || loading}>
+                    <div style={{ margin: '14px 0 16px' }}>
+                        <label
+                            style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: 10,
+                                cursor: 'pointer',
+                                fontSize: 'var(--text-body)',
+                                color: 'var(--ink-primary)',
+                                lineHeight: 1.45,
+                            }}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={policyAccepted}
+                                onChange={(e) => {
+                                    const next = e.target.checked;
+                                    setPolicyAccepted(next);
+                                    if (next) savePolicyAcceptanceInStorage(NURSE_PENDING_POLICY_KEY);
+                                }}
+                                style={{ width: 18, height: 18, marginTop: 3, accentColor: 'var(--brand-jade)' }}
+                            />
+                            <span style={{ textAlign: 'left' }}>
+                                Tôi đã đọc và đồng ý với{' '}
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setShowPolicyModal(true);
+                                    }}
+                                    style={{
+                                        display: 'inline',
+                                        border: 0,
+                                        background: 'transparent',
+                                        padding: 0,
+                                        margin: 0,
+                                        color: 'var(--brand-jade)',
+                                        fontWeight: 700,
+                                        textDecoration: 'underline',
+                                        textAlign: 'left',
+                                        cursor: 'pointer',
+                                        font: 'inherit',
+                                        lineHeight: 'inherit',
+                                    }}
+                                >
+                                    Điều khoản sử dụng, Chính sách bảo mật (NĐ 13/2023) &amp; Quy tắc SLA.
+                                </button>
+                            </span>
+                        </label>
+                    </div>
+                    <Button type="submit" className="btn-block btn-lg" disabled={!phoneValid || !policyAccepted || loading}>
                         {loading ? 'Đang gửi mã…' : 'Nhận mã OTP →'}
                     </Button>
                 </form>
@@ -98,11 +164,16 @@ export const LoginPage: React.FC = () => {
                     Chưa có tài khoản? Chỉ cần nhập số điện thoại và nhận OTP — hệ thống sẽ hướng dẫn bạn
                     đăng ký hồ sơ điều dưỡng ngay sau đó.
                 </p>
-                <p className="small-print">
-                    Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng và chấp thuận việc xử lý dữ liệu cá
-                    nhân theo <strong>Nghị định 13/2023/NĐ-CP</strong>.
-                </p>
             </div>
+            <PolicyGateModal
+                open={showPolicyModal}
+                mode="preview"
+                onAccept={() => {
+                    setPolicyAccepted(true);
+                    savePolicyAcceptanceInStorage(NURSE_PENDING_POLICY_KEY);
+                }}
+                onClose={() => setShowPolicyModal(false)}
+            />
 
             {USE_MOCK && (
                 <div className="auth-card mock-card">

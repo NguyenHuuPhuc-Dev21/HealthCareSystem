@@ -4,6 +4,7 @@ import { ChevronRight, Clock, Star, User } from 'lucide-react-native';
 import type { DirectInvitation } from '@healthcare-system/shared';
 import { calculateJobNetAmount } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
+import { INVITE_WINDOW_MINUTES } from '../../../lib/policy-text';
 
 export interface DirectInviteCardProps {
   invite: DirectInvitation;
@@ -60,7 +61,7 @@ export const DirectInviteCard: React.FC<DirectInviteCardProps> = ({
     return (
       <View style={styles.expiredCard}>
         <Text style={styles.expiredText}>
-          Lời mời đã chuyển cho điều dưỡng khác do quá 15 phút.
+          Lời mời đã chuyển cho điều dưỡng khác do quá {INVITE_WINDOW_MINUTES} phút.
         </Text>
       </View>
     );

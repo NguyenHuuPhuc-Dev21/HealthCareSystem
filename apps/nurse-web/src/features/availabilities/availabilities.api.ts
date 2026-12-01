@@ -14,22 +14,10 @@ import { mockGetAvailabilities, mockUpdateAvailabilities } from './availabilitie
 /**
  * Lịch rảnh & Ngày nghỉ (FR-SCHED-01, màn N13).
  *
- * TRẠNG THÁI: BE-2 CHƯA có endpoint — mặc định chạy MOCK
- * (VITE_USE_MOCK_AVAILABILITY). Khi BE-2 xong, đặt cờ = false; nhánh thật dưới
- * đây đã viết sẵn theo contract ĐỀ XUẤT sau, chờ BE-2 (Oanh) chốt:
- *
- * - GET /api/v1/nurse/availabilities -> { recurringWindows, timeOffExceptions,
- *   dateAvailabilities, bookings } (camelCase, đúng quy ước BE-1 đã dùng).
- *   LƯU Ý: SRS §8 hiện chỉ liệt kê PUT — GET là đề xuất bổ sung.
- * - PUT /api/v1/nurse/availabilities — ghi đè toàn bộ lịch (đúng SRS §8);
- *   server phải từ chối (409 AVAILABILITY_LOCKED) nếu bản ghi mới xóa/sửa một
- *   khung đang bao trọn ca CONFIRMED/IN_PROGRESS.
- * - 2 điểm mở cần BE-2 quyết cùng DB:
- *   (1) Khung QUA ĐÊM (endTime <= startTime, vd 19:00–06:00 — có trên board N13
- *       và trong ví dụ của chính FR-SCHED-01) đang vướng CHECK (end_time >
- *       start_time) của bảng nurse_availabilities.
- *   (2) "Mở rảnh riêng một ngày" (dateAvailabilities) chưa có giá trị enum nào
- *       trong schema (chỉ có RECURRING_AVAILABLE | TIME_OFF_EXCEPTION).
+ * Nối trực tiếp API thật BE-2 (services/api/src/modules/nurse-availabilities):
+ * - GET /api/v1/nurse/availabilities -> { recurringWindows, timeOffExceptions, dateAvailabilities, bookings }
+ * - PUT /api/v1/nurse/availabilities — ghi đè toàn bộ lịch; hỗ trợ khung qua đêm (endTime < startTime)
+ *   và dateAvailabilities; từ chối 409 nếu xóa/sửa khung đang bao trọn ca CONFIRMED/IN_PROGRESS.
  */
 
 function currentSession(): { phone: string } {

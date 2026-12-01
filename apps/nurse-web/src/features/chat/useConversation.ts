@@ -1,14 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatMessageDto, ConversationDto } from '@healthcare-system/shared';
 import { MessageType } from '@healthcare-system/shared';
-import { getConversation, markRead, sendMessage, subscribeConversation } from './chat.api';
+import {
+  connectConversationSocket,
+  getConversation,
+  markRead,
+  sendImageMessage,
+  sendMessage,
+  type CallErrorEvent,
+  type CallSignalEvent,
+  type CallSignalKind,
+  type ConversationSocketHandle,
+} from './chat.api';
 
 export interface OptimisticChatMessage extends ChatMessageDto {
   status?: 'sending' | 'sent' | 'error';
   errorMessage?: string;
 }
 
-export function useConversation(bookingId: string | undefined, isPanelOpen: boolean = false) {
+export function useConversation(
+  bookingId: string | undefined,
+  isPanelOpen: boolean = false,
+  callHandlers?: {
+    onCallSignal?: (signal: CallSignalEvent) => void;
+    onCallError?: (err: CallErrorEvent) => void;
+  }
+) {
   const [conversation, setConversation] = useState<ConversationDto | null>(null);
   const [messages, setMessages] = useState<OptimisticChatMessage[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -20,6 +37,10 @@ export function useConversation(bookingId: string | undefined, isPanelOpen: bool
 
   const conversationRef = useRef(conversation);
   conversationRef.current = conversation;
+
+  const socketRef = useRef<ConversationSocketHandle | null>(null);
+  const callHandlersRef = useRef(callHandlers);
+  callHandlersRef.current = callHandlers;
 
   // Load conversation
   const loadConversation = useCallback(async () => {
@@ -66,32 +87,35 @@ export function useConversation(bookingId: string | undefined, isPanelOpen: bool
 
     const convId = conversation.id;
 
-    // Real-time subscription
-    const unsubscribe = subscribeConversation(convId, (newMsg) => {
-      setMessages((prev) => {
-        // If an optimistic message with matching content and sender exists, update it
-        const optIndex = prev.findIndex(
-          (m) =>
-            m.id.startsWith('temp-') &&
-            m.senderRole === newMsg.senderRole &&
-            m.content === newMsg.content
-        );
-        if (optIndex !== -1) {
-          const copy = [...prev];
-          copy[optIndex] = { ...newMsg, status: 'sent' };
-          return copy;
-        }
-        // avoid duplicate by id
-        if (prev.some((m) => m.id === newMsg.id)) return prev;
-        return [...prev, { ...newMsg, status: 'sent' }];
-      });
+    // Real-time subscription (tin nhắn + WebRTC CALL_SIGNAL)
+    const socket = connectConversationSocket(convId, {
+      onMessage: (newMsg) => {
+        setMessages((prev) => {
+          const optIndex = prev.findIndex(
+            (m) =>
+              m.id.startsWith('temp-') &&
+              m.senderRole === newMsg.senderRole &&
+              m.content === newMsg.content
+          );
+          if (optIndex !== -1) {
+            const copy = [...prev];
+            copy[optIndex] = { ...newMsg, status: 'sent' };
+            return copy;
+          }
+          if (prev.some((m) => m.id === newMsg.id)) return prev;
+          return [...prev, { ...newMsg, status: 'sent' }];
+        });
 
-      if (isPanelOpenRef.current) {
-        markRead(convId, newMsg.id).catch(() => {});
-      } else if (newMsg.senderRole !== 'NURSE') {
-        setUnreadCount((c) => c + 1);
-      }
+        if (isPanelOpenRef.current) {
+          markRead(convId, newMsg.id).catch(() => {});
+        } else if (newMsg.senderRole !== 'NURSE') {
+          setUnreadCount((c) => c + 1);
+        }
+      },
+      onCallSignal: (sig) => callHandlersRef.current?.onCallSignal?.(sig),
+      onCallError: (err) => callHandlersRef.current?.onCallError?.(err),
     });
+    socketRef.current = socket;
 
     // 5-second polling fallback when panel is open
     let pollInterval: any = null;
@@ -121,7 +145,8 @@ export function useConversation(bookingId: string | undefined, isPanelOpen: bool
     }
 
     return () => {
-      unsubscribe();
+      socket.close();
+      socketRef.current = null;
       if (pollInterval) clearInterval(pollInterval);
     };
   }, [conversation?.id, isPanelOpen, bookingId]);
@@ -246,6 +271,58 @@ export function useConversation(bookingId: string | undefined, isPanelOpen: bool
     [bookingId, messages]
   );
 
+  const sendImage = useCallback(
+    async (file: File): Promise<boolean> => {
+      if (!bookingId) return false;
+      const tempId = `temp-img-${Date.now()}`;
+      const previewUrl = URL.createObjectURL(file);
+      const optimisticMsg: OptimisticChatMessage = {
+        id: tempId,
+        conversationId: conversation?.id || `conv-${bookingId}`,
+        senderRole: 'NURSE',
+        type: MessageType.IMAGE,
+        content: '[Ảnh đính kèm]',
+        imageUrl: previewUrl,
+        createdAt: new Date().toISOString(),
+        status: 'sending',
+      };
+      setMessages((prev) => [...prev, optimisticMsg]);
+
+      try {
+        const res = await sendImageMessage(bookingId, file);
+        if (res.success && res.data) {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === tempId ? { ...res.data, status: 'sent' } : m))
+          );
+          return true;
+        }
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === tempId
+              ? { ...m, status: 'error', errorMessage: res.error?.message || 'Gửi ảnh thất bại' }
+              : m
+          )
+        );
+        return false;
+      } catch {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === tempId ? { ...m, status: 'error', errorMessage: 'Lỗi mạng khi tải ảnh' } : m
+          )
+        );
+        return false;
+      }
+    },
+    [bookingId, conversation?.id]
+  );
+
+  const sendCallSignal = useCallback(
+    (payload: { callId: string; kind: CallSignalKind; payload?: unknown }): boolean => {
+      return socketRef.current?.sendSignal(payload) ?? false;
+    },
+    []
+  );
+
   return {
     conversation,
     messages,
@@ -253,6 +330,8 @@ export function useConversation(bookingId: string | undefined, isPanelOpen: bool
     error,
     unreadCount,
     send,
+    sendImage,
+    sendCallSignal,
     retry,
     reload: loadConversation,
   };

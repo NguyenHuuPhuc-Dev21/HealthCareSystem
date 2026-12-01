@@ -93,7 +93,7 @@ export const chatHandlers: Record<string, MockHandler> = {
     if (!ctx) return fail(404, 'CONVERSATION_NOT_FOUND', 'Không tìm thấy cuộc trò chuyện.');
     const s = settle(userId, params.id, loadStored(userId, params.id));
     const banner = ctx.open
-      ? '🔒 Kênh chat an toàn: số điện thoại được ẩn hoàn toàn, mọi trao đổi được lưu lại làm bằng chứng khi có tranh chấp.'
+      ? 'Kênh chat an toàn: số điện thoại được ẩn hoàn toàn, mọi trao đổi được lưu lại làm bằng chứng khi có tranh chấp.'
       : ctx.b.executionStatus === 'COMPLETED' ? 'Ca đã kết thúc — cuộc trò chuyện chỉ còn để xem lại.' : 'Chat chỉ mở sau khi có điều dưỡng xác nhận ca.';
     const data: Conversation = {
       id: params.id, bookingId: params.id, bookingCode: ctx.b.code, counterpartName: ctx.nurseName, counterpartPhoneMasked: '•••• ••• •••', isOpen: ctx.open,
@@ -127,7 +127,7 @@ export const chatHandlers: Record<string, MockHandler> = {
 
     if (body?.type === 'IMAGE') {
       if (!body.imageKey?.startsWith(`chat/${userId}/`)) return fail(400, 'IMAGE_KEY_INVALID', 'Ảnh không hợp lệ.');
-      msg = { id: `m-${now}`, conversationId: params.id, senderRole: 'PATIENT', type: 'IMAGE', content: '📷 Hình ảnh', imageUrl: placeholder('Ảnh đã gửi (mô phỏng)'), createdAt: iso(now), readAt: null };
+      msg = { id: `m-${now}`, conversationId: params.id, senderRole: 'PATIENT', type: 'IMAGE', content: 'Hình ảnh', imageUrl: placeholder('Ảnh đã gửi (mô phỏng)'), createdAt: iso(now), readAt: null };
     } else {
       const content = (body?.content ?? '').trim();
       if (!content || content.length > CHAT_TEXT_MAX) return fail(400, 'VALIDATION_ERROR', `Tin nhắn từ 1 đến ${CHAT_TEXT_MAX} ký tự.`);

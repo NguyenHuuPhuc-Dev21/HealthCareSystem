@@ -1,16 +1,11 @@
-/**
- * Nhãn tiếng Việt cho dữ liệu lâm sàng hiển thị cho điều dưỡng.
- *
- * TẠM (BE-3 dựng lại vì file này chưa được commit trong fix/nurse-uiux-audit) — FE-2 thay bằng bản gốc nếu khác.
- */
+/** Nhãn tiếng Việt cho mức vận động của người bệnh (mobility_status_enum). */
 const MOBILITY_LABELS: Record<string, string> = {
   NORMAL: 'Tự đi lại',
-  PARTIAL: 'Hỗ trợ di chuyển',
+  PARTIAL: 'Cần hỗ trợ một phần',
   BEDRIDDEN: 'Nằm tại giường',
 };
 
-/** NORMAL / PARTIAL / BEDRIDDEN → nhãn; giá trị đã là nhãn (dữ liệu mock) thì giữ nguyên. */
-export function mobilityLabel(mobility: string | null | undefined): string {
-  if (!mobility) return 'Chưa rõ';
-  return MOBILITY_LABELS[mobility] ?? mobility;
+export function mobilityLabel(value?: string | null): string {
+  if (!value) return 'Chưa cập nhật';
+  return MOBILITY_LABELS[value] ?? value;
 }

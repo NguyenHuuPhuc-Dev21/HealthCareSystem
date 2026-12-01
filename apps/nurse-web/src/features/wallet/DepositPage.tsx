@@ -249,7 +249,7 @@ export const DepositPage: React.FC = () => {
             }}
           >
             <div style={{ color: 'var(--success)', fontWeight: 700 }}>
-              🧪 <b>Chọn kịch bản ký quỹ để kiểm thử (W02):</b>
+              <b>Chọn kịch bản ký quỹ để kiểm thử (W02):</b>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <button

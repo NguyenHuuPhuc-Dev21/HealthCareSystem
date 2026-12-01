@@ -116,7 +116,7 @@ export function useConversation(bookingId: string | undefined, viewerRole: ChatR
     async (file: File) => {
       if (!bookingId) return;
       const tmpId = `tmp-${Date.now()}`;
-      setMessages((prev) => [...prev, { id: tmpId, conversationId: bookingId, senderRole: viewerRole, type: 'IMAGE', content: '📷 Đang gửi ảnh…', createdAt: new Date().toISOString(), status: 'sending' }]);
+      setMessages((prev) => [...prev, { id: tmpId, conversationId: bookingId, senderRole: viewerRole, type: 'IMAGE', content: 'Đang gửi ảnh…', createdAt: new Date().toISOString(), status: 'sending' }]);
       const res = await sendImage(bookingId, file);
       if (res.success) settle(tmpId, res.data);
       else fail(tmpId, getErrorMessage(res.error, 'Chưa gửi được ảnh.'));

@@ -120,13 +120,13 @@ export const NurseHomePage: React.FC = () => {
   const timeGreeting = useMemo(() => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 12) {
-      return { title: 'Chào buổi sáng', icon: '☀️' };
+      return { title: 'Chào buổi sáng' };
     } else if (hour >= 12 && hour < 18) {
-      return { title: 'Chào buổi chiều', icon: '🌤️' };
+      return { title: 'Chào buổi chiều' };
     } else if (hour >= 18 && hour < 22) {
-      return { title: 'Chào buổi tối', icon: '🌙' };
+      return { title: 'Chào buổi tối' };
     } else {
-      return { title: 'Chúc ca đêm an toàn', icon: '✨' };
+      return { title: 'Chúc ca đêm an toàn' };
     }
   }, []);
 
@@ -176,7 +176,7 @@ export const NurseHomePage: React.FC = () => {
       <div className="page-head" style={{ marginBottom: 18 }}>
         <div>
           <h1>
-            {timeGreeting.title}, điều dưỡng {fullName} {timeGreeting.icon}
+            {timeGreeting.title}, điều dưỡng {fullName}
           </h1>
           <div
             style={{
@@ -448,7 +448,7 @@ export const NurseHomePage: React.FC = () => {
                       </span>
                       {' · '}
                       <span style={{ color: 'var(--brand-jade)', fontWeight: 600 }}>
-                        📍 Cách khoảng {job.distanceKm} km
+                        Cách khoảng {job.distanceKm} km
                       </span>
                     </div>
                   </div>

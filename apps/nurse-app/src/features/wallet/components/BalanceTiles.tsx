@@ -15,6 +15,7 @@ import {
   type WalletSummaryDto,
 } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
+import { SETTLEMENT_COOLING_HOURS } from '../../../lib/policy-text';
 
 interface BalanceTilesProps {
   summary: WalletSummaryDto;
@@ -67,7 +68,7 @@ export const BalanceTiles: React.FC<BalanceTilesProps> = ({
               <Text style={styles.tileTitle}>Đang tạm giữ</Text>
             </View>
             <Text style={styles.tileSub}>
-              Tiền khách đã trả trước, quyết toán vào ví khả dụng sau 24h
+              Tiền khách đã trả trước, quyết toán vào ví khả dụng sau {SETTLEMENT_COOLING_HOURS}h
             </Text>
           </View>
           <Text style={styles.amountMedium}>

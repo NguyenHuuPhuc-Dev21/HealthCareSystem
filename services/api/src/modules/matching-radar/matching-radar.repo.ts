@@ -109,6 +109,17 @@ export async function insertRadarOffers(
 export type OfferRow = { id: string; offer_type: string; status: string; round_no: number; radius_km: number | null; expires_at: Date | null };
 
 /** The nurse's offer for this booking that is still open (SENT and not past its deadline). */
+export async function updateNurseLocation(db: Queryable, nurseId: string, lat: number, lng: number): Promise<void> {
+  await db.query(
+    `UPDATE nurse_profiles
+        SET current_lat = $2,
+            current_lng = $3,
+            updated_at = now()
+      WHERE user_id = $1`,
+    [nurseId, lat, lng],
+  );
+}
+
 export async function findLiveOffer(db: Queryable, bookingId: string, nurseId: string, offerType: string, now: Date): Promise<OfferRow | null> {
   const { rows } = await db.query<OfferRow>(
     `SELECT id, offer_type, status, round_no, radius_km, expires_at

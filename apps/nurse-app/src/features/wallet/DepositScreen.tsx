@@ -48,6 +48,7 @@ import { GraceProgressCard } from './components/GraceProgressCard';
 import { PenaltyItem } from './components/PenaltyItem';
 import { VietQrSheet } from './components/VietQrSheet';
 import { useWalletSummary } from './useWalletSummary';
+import { COMMISSION_PERCENT } from '../../lib/policy-text';
 
 type DepositScreenNavigationProp = NativeStackNavigationProp<
   ActiveStackParamList,
@@ -122,7 +123,7 @@ export const DepositScreen: React.FC<DepositScreenProps> = ({ navigation }) => {
   const shortfall = status?.shortfall ?? Math.max(minDeposit - depositBalance, 0);
   const isNegative = depositBalance < 0;
   const custodyPartner =
-    status?.custodyPartnerName || 'BIDV — CN Sở Giao Dịch 1 (Lưu ký CareNest)';
+    status?.custodyPartnerName || 'Ngân hàng đối tác lưu ký';
 
   const progressPercent = Math.min(
     100,
@@ -452,7 +453,7 @@ export const DepositScreen: React.FC<DepositScreenProps> = ({ navigation }) => {
                 <Text style={styles.ruleItem}>
                   • <Text style={styles.ruleBold}>Hoa hồng sàn:</Text> Tuyệt đối{' '}
                   <Text style={styles.ruleBold}>KHÔNG trừ vào ví ký quỹ</Text>. Điều dưỡng tự nộp
-                  15% hoa hồng ca tiền mặt tại mục "Nộp hoa hồng".
+                  {COMMISSION_PERCENT}% hoa hồng ca tiền mặt tại mục "Nộp hoa hồng".
                 </Text>
                 <Text style={styles.ruleItem}>
                   • <Text style={styles.ruleBold}>Quyền khiếu nại:</Text> Mọi khoản trừ đều có mã

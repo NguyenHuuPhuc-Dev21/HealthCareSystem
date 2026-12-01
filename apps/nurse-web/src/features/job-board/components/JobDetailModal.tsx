@@ -76,17 +76,23 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
       titleId="job-detail-dialog-title"
       overlayClassName="job-detail-overlay"
       panelClassName="job-detail-dialog elder"
-      panelStyle={{ padding: '26px 28px' }}
+      panelStyle={{
+        padding: 0,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        maxHeight: '90vh',
+      }}
     >
-        {/* Header */}
+        {/* Header cố định */}
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
             borderBottom: '1px solid var(--line)',
-            paddingBottom: 16,
-            marginBottom: 20,
+            padding: '22px 28px 16px',
+            flexShrink: 0,
           }}
         >
           <div>
@@ -128,8 +134,18 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
           <ModalCloseButton onClick={onClose} />
         </div>
 
-        {/* 2-column Grid matching Screen N5 */}
-        <div className="cols-2" style={{ gap: 20, alignItems: 'flex-start' }}>
+        {/* 2-column Grid matching Screen N5 (cuộn riêng phần thân) */}
+        <div
+          className="cols-2 hover-scroll"
+          style={{
+            gap: 20,
+            alignItems: 'flex-start',
+            padding: '20px 28px',
+            overflowY: 'auto',
+            flex: 1,
+            minHeight: 0,
+          }}
+        >
           {/* Column 1: Patient profile & Medical Prescriptions */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             {/* Patient Card */}
@@ -366,15 +382,16 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Bottom Actions */}
+        {/* Modal Bottom Actions cố định */}
         <div
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
             gap: 12,
             borderTop: '1px solid var(--line)',
-            paddingTop: 18,
-            marginTop: 22,
+            padding: '16px 28px 22px',
+            flexShrink: 0,
+            background: 'var(--surface-paper)',
           }}
         >
           <button className="btn btn-secondary btn-lg" type="button" style={{ height: 50 }} onClick={onClose}>

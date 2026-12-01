@@ -40,6 +40,7 @@ import type { ActiveStackParamList, MainTabParamList } from '../../navigation/ty
 import { calculateGphnDaysRemaining } from '../credentials/credentials.api';
 import { NOTIFICATION_LABELS } from '../notifications/notification-labels';
 import { useTrustScoreSummary } from '../trust-score/useTrustScoreSummary';
+import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT, MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
 
 type AccountNavProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'ProfileTab'>,
@@ -172,7 +173,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
               {user?.full_name || 'Điều dưỡng CareNest'}
             </Text>
             <Text style={styles.userPhone}>
-              {formatMaskedPhone(user?.phone || '') || 'Chưa cập nhật SĐT'} · Đà Nẵng
+              {formatMaskedPhone(user?.phone || '') || 'Chưa cập nhật SĐT'}
             </Text>
           </View>
         </View>
@@ -283,7 +284,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
               <Text style={[styles.menuTitle, largeFont && styles.menuTitleLarge]}>
                 Ví ký quỹ &amp; Quyền lợi
               </Text>
-              <Text style={styles.menuSub}>Quản lý ký quỹ 300.000đ, nạp bù &amp; ân hạn</Text>
+              <Text style={styles.menuSub}>Quản lý ký quỹ {MIN_DEPOSIT_TEXT}đ, nạp bù &amp; ân hạn</Text>
             </View>
             <ChevronRight color={tokens.colors.inkSecondary} size={20} />
           </TouchableOpacity>
@@ -303,7 +304,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
               <Text style={[styles.menuTitle, largeFont && styles.menuTitleLarge]}>
                 Nộp hoa hồng ca tiền mặt
               </Text>
-              <Text style={styles.menuSub}>Nộp 15% hoa hồng ca thu tiền mặt trong 24 giờ</Text>
+              <Text style={styles.menuSub}>Nộp {COMMISSION_PERCENT}% hoa hồng ca thu tiền mặt trong {COMMISSION_DUE_HOURS} giờ</Text>
             </View>
             <ChevronRight color={tokens.colors.inkSecondary} size={20} />
           </TouchableOpacity>

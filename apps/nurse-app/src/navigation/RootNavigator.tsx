@@ -313,7 +313,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
                   patientAge={shift.patientAge}
                   patientAddress={shift.patientAddress}
                   mobilityNote={shift.mobilityNote || 'Chưa có ghi chú vận động'}
-                  allergies={shift.allergies || 'Chưa ghi nhận dị ứng'}
+                  allergies={shift.allergies || 'Chưa có thông tin dị ứng — hỏi người nhà trước khi dùng thuốc'}
                   isInvasive={shift.isInvasive}
                   prescriptionSummary={shift.prescriptionSummary}
                   onOpenChat={() =>

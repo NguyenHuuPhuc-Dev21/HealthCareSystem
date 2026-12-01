@@ -27,7 +27,7 @@ function Bubble({ m, mine, isLastMine, onRetry, onDiscard }: { m: UiChatMessage;
     return <li className="chat-sys"><span>{m.content}</span></li>;
   }
   if (m.type === 'VOICE_CALL_LOG') {
-    return <li className="chat-sys"><span>📞 {m.content}</span></li>;
+    return <li className="chat-sys"><span>{m.content}</span></li>;
   }
 
   return (
