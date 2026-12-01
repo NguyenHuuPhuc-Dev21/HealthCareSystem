@@ -10,6 +10,7 @@ import type { QueueItem, QueueQuery, QueueTab } from './nurse-verification.types
 import { TIER_LABEL } from './nurse-verification.types';
 import { ageTone, documentsSegments, formatAge, formatShortDateTime, suggestionLabel } from './format';
 import { useQueueSummary } from './useQueueSummary';
+import { ReviewKindTabs } from '../customer-ekyc/ReviewKindTabs';
 
 const TABS: Array<{ key: QueueTab; label: string }> = [
   { key: 'NEW', label: 'Chờ duyệt mới' },
@@ -62,6 +63,8 @@ export function VerificationQueuePage() {
         <h1>Duyệt hồ sơ điều dưỡng</h1>
         <p>Đội ngũ vận hành thẩm định CCCD, bằng cấp và GPHN trước khi kích hoạt tài khoản</p>
       </div>
+
+      <ReviewKindTabs />
 
       {flash && <Alert tone="success">{flash}</Alert>}
 
