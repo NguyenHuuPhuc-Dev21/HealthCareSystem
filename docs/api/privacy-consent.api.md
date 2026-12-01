@@ -150,7 +150,10 @@ Auth: `PATIENT`. The caller's own requests, newest first.
 ### `GET /admin/privacy-requests?status=PENDING&limit=20&offset=0`
 
 Auth: `ADMIN`. Oldest first (work queue). `status` optional; `limit` 1–100 (default 20); `offset` ≥ 0 (default 0).
-**200** `{ "success": true, "data": { "items": [ …same item shape… ], "total": 42, "limit": 20, "offset": 0 } }`
+**200** `{ "success": true, "data": { "items": [ …same item shape + admin context… ], "total": 42, "limit": 20, "offset": 0 } }`
+Admin context on each item: `customerName`, `customerPhone`, `patientProfileName` (current name — "Đã ẩn danh" once done),
+`profileDeleted` (profile already anonymized), `hasOpenDispute` (a booking of the profile has an OPEN / UNDER_REVIEW
+dispute → `DONE` would be refused with `409 PROFILE_UNDER_DISPUTE`). Used by admin-web "Yêu cầu dữ liệu".
 **Errors:** `400 VALIDATION_ERROR`
 
 ### `PATCH /admin/privacy-requests/:requestId`
