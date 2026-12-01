@@ -197,7 +197,7 @@ export const WalletPage: React.FC = () => {
             }}
           >
             <div style={{ color: 'var(--success)', fontWeight: 600 }}>
-              🧪 <b>Thử nghiệm kịch bản ký quỹ:</b>
+              <b>Thử nghiệm kịch bản ký quỹ:</b>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button

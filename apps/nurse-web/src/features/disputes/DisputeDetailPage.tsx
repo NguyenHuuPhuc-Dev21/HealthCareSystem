@@ -464,12 +464,12 @@ export const DisputeDetailPage: React.FC = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {dispute.resolution.trustScoreDelta && (
                     <div style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', fontWeight: 700 }}>
-                      ⚠️ Trừ {Math.abs(dispute.resolution.trustScoreDelta)} điểm uy tín của bạn theo quy định.
+                      Trừ {Math.abs(dispute.resolution.trustScoreDelta)} điểm uy tín của bạn theo quy định.
                     </div>
                   )}
                   {dispute.resolution.depositDeducted && (
                     <div style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', fontWeight: 700 }}>
-                      ⚠️ Khấu trừ {dispute.resolution.depositDeducted.toLocaleString('vi-VN')} đ từ tài khoản ký quỹ để bồi thường thiệt hại.
+                      Khấu trừ {dispute.resolution.depositDeducted.toLocaleString('vi-VN')} đ từ tài khoản ký quỹ để bồi thường thiệt hại.
                     </div>
                   )}
                   <div

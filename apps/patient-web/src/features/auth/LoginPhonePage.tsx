@@ -1,8 +1,12 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { isPolicyAcceptedInStorage, savePolicyAcceptanceInStorage } from '@healthcare-system/shared';
 import { Alert, Button } from '../../components';
+import { PolicyGateModal } from '../../components/PolicyGateModal';
 import { ArrowLeft } from 'lucide-react';
+
+export const PATIENT_PENDING_POLICY_KEY = 'carenest_patient_policy_pending';
 import { formatPhoneInput, normalizeVnPhone } from '../../lib/phone';
 import { requestOtp } from './auth.api';
 import { getAuthErrorMessage } from './auth.messages';
@@ -23,6 +27,10 @@ export function LoginPhonePage() {
     return pending ? formatPhoneInput(`0${pending.phone.replace(/^\+84/, '')}`) : '';
   });
   const [error, setError] = useState<AuthMessage | null>(null);
+  const [policyAccepted, setPolicyAccepted] = useState(() =>
+    isPolicyAcceptedInStorage(PATIENT_PENDING_POLICY_KEY),
+  );
+  const [showPolicyModal, setShowPolicyModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const landingUrl = import.meta.env.VITE_LANDING_URL ?? 'http://localhost:5177';
@@ -38,6 +46,15 @@ export function LoginPhonePage() {
       return;
     }
 
+    if (!policyAccepted) {
+      setError({
+        title: 'Chưa chấp thuận chính sách.',
+        detail: 'Vui lòng đọc và đánh dấu đồng ý Chính sách & Điều khoản nền tảng trước khi tiếp tục.',
+      });
+      return;
+    }
+
+    savePolicyAcceptanceInStorage(PATIENT_PENDING_POLICY_KEY);
     setError(null);
     setLoading(true);
     const res = await requestOtp(normalized);
@@ -131,7 +148,52 @@ export function LoginPhonePage() {
 
         {error && <Alert title={error.title}>{error.detail}</Alert>}
 
-        <Button type="submit" size="lg" block loading={loading}>
+        <div style={{ margin: '14px 0 16px' }}>
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 10,
+              cursor: 'pointer',
+              fontSize: 14,
+              color: 'var(--ink, #102a24)',
+              lineHeight: 1.45,
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={policyAccepted}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setPolicyAccepted(next);
+                if (next) savePolicyAcceptanceInStorage(PATIENT_PENDING_POLICY_KEY);
+              }}
+              style={{ width: 18, height: 18, marginTop: 2, accentColor: 'var(--teal, #166b58)' }}
+            />
+            <span>
+              Tôi đã đọc và đồng ý với{' '}
+              <button
+                type="button"
+                onClick={() => setShowPolicyModal(true)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  padding: 0,
+                  color: 'var(--teal, #166b58)',
+                  fontWeight: 700,
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                }}
+              >
+                Điều khoản sử dụng, Chính sách bảo mật (NĐ 13/2023) &amp; Quy tắc SLA
+              </button>
+              .
+            </span>
+          </label>
+        </div>
+
+        <Button type="submit" size="lg" block loading={loading} disabled={!policyAccepted}>
           {loading ? 'Đang gửi mã…' : 'Nhận mã OTP →'}
         </Button>
       </form>
@@ -140,10 +202,15 @@ export function LoginPhonePage() {
         Chưa có tài khoản? Chỉ cần nhập số điện thoại và nhận OTP — hệ thống sẽ tự động hướng dẫn bạn tạo hồ sơ chăm sóc ngay sau đó.
       </p>
 
-      <p className="small-print">
-        Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng và chấp thuận việc
-        xử lý dữ liệu cá nhân theo <b>Nghị định 13/2023/NĐ-CP</b>.
-      </p>
+      <PolicyGateModal
+        open={showPolicyModal}
+        mode="preview"
+        onAccept={() => {
+          setPolicyAccepted(true);
+          savePolicyAcceptanceInStorage(PATIENT_PENDING_POLICY_KEY);
+        }}
+        onClose={() => setShowPolicyModal(false)}
+      />
     </AuthLayout>
   );
 }

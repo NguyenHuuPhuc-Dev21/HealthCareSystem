@@ -411,7 +411,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 </div>
               </div>
 
-              <Link to="/" role="menuitem">
+              <Link to="/profile" role="menuitem">
                 <span className="mi"><User size={18} /></span>
                 Hồ sơ cá nhân
               </Link>

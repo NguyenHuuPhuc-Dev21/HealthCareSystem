@@ -12,6 +12,7 @@ import {
   CreditCard,
   Lock,
   Check,
+  Copy,
   Navigation,
   Scale,
   ShieldAlert,
@@ -23,7 +24,7 @@ import { getJobById, acceptJob } from '../job-board/job-board.api';
 import { JobItem } from '../job-board/job-board.types';
 import { CheckInModal } from './components/CheckInModal';
 import { InvalidPrescriptionModal } from './components/InvalidPrescriptionModal';
-import { getShiftExecutionState } from './shift.api';
+import { getMyShifts, getShiftExecutionState } from './shift.api';
 import { ShiftExecutionState } from './shift.types';
 import { useAuth } from '../auth/AuthContext';
 import { USE_MOCK_AUTH } from '../../lib/mock-flags';
@@ -37,8 +38,57 @@ import {
   DEFAULT_RECORD_ACCESS_EXPIRY_HOURS,
   DEFAULT_SETTLEMENT_COOLING_HOURS,
   ExecutionStatus,
+  haversineDistanceMeters,
 } from '@healthcare-system/shared';
 import { CANCEL_FREE_HOURS, TRUST_CANCEL_EARLY, TRUST_CANCEL_LATE } from '../../lib/policy-text';
+
+function formatVnClock(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function formatVnDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('vi-VN');
+}
+
+function shiftExecStateToJobItem(s: ShiftExecutionState): JobItem {
+  const mappedStatus: JobItem['status'] =
+    s.executionStatus === ExecutionStatus.IN_PROGRESS
+      ? 'IN_PROGRESS'
+      : s.executionStatus === ExecutionStatus.CONFIRMED
+      ? 'CONFIRMED'
+      : 'CONFIRMED';
+
+  return {
+    id: s.bookingId,
+    code: s.bookingCode,
+    serviceName: s.serviceName,
+    serviceType: s.scheduledHours >= 4 ? 'shift' : 'procedure',
+    requiredTier: s.isInvasive ? 'TIER_2_SPECIALIST' : 'TIER_1_BASIC',
+    isInvasive: s.isInvasive,
+    hasPrescription: s.isInvasive,
+    date: formatVnDate(s.startTime),
+    startTime: formatVnClock(s.startTime),
+    endTime: formatVnClock(s.endTime),
+    district: '',
+    distanceKm: s.checkInDistanceMeters ? Math.round((s.checkInDistanceMeters / 1000) * 10) / 10 : 0,
+    patientName: s.patientName,
+    patientAge: s.patientAge,
+    mobilityStatus: s.mobilityStatus,
+    fullAddress: s.patientAddress,
+    totalAmount: s.totalAmount,
+    baseAmount: s.totalAmount,
+    durationHours: s.scheduledHours,
+    netAmount: Math.round(s.totalAmount * (1 - DEFAULT_PLATFORM_COMMISSION_RATE)),
+    paymentMethod: s.paymentMethod === 'CASH' ? 'CASH' : 'BANK_TRANSFER',
+    paymentStatus: s.paymentStatus === 'ESCROW_HELD' ? 'ESCROW_HELD' : 'UNPAID',
+    matchingMode: 'JOB_BOARD',
+    status: mappedStatus,
+  };
+}
 
 export const ShiftDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -75,27 +125,10 @@ export const ShiftDetailPage: React.FC = () => {
   const [cancelNotice, setCancelNotice] = useState<string | null>(null);
   const [existingDispute, setExistingDispute] = useState<DisputeDto | null>(null);
   const [showOpenDisputeModal, setShowOpenDisputeModal] = useState(false);
+  const [copiedAddress, setCopiedAddress] = useState(false);
+  const [liveDistanceKm, setLiveDistanceKm] = useState<number | null>(null);
   const cancelModalTitleId = useId();
   const cancelBaseId = useId();
-
-  useEffect(() => {
-    let alive = true;
-    async function loadExecState() {
-      if (!id) return;
-      try {
-        const res = await getShiftExecutionState(id);
-        if (alive && res.success && res.data) {
-          setShiftExecState(res.data);
-        }
-      } catch {
-        // Handled lazily when nurse opens check-in
-      }
-    }
-    loadExecState();
-    return () => {
-      alive = false;
-    };
-  }, [id]);
 
   useEffect(() => {
     let alive = true;
@@ -103,19 +136,37 @@ export const ShiftDetailPage: React.FC = () => {
       if (!id) return;
       setLoading(true);
       try {
-        const [jobRes, disputesRes] = await Promise.all([
-          getJobById(id),
-          getMyDisputes().catch(() => ({ success: false, data: [] })),
+        const [jobRes, execRes, disputesRes] = await Promise.all([
+          getJobById(id).catch(() => ({ success: false as const, data: null, message: undefined })),
+          getShiftExecutionState(id).catch(() => ({ success: false as const, data: undefined, message: undefined })),
+          getMyDisputes().catch(() => ({ success: false as const, data: [] })),
         ]);
         if (!alive) return;
-        if (jobRes.success && jobRes.data) {
-          setJob(jobRes.data);
+
+        if (execRes.success && execRes.data) {
+          setShiftExecState(execRes.data);
+        }
+
+        let resolvedJob: JobItem | null = jobRes.success && jobRes.data ? jobRes.data : null;
+        if (!resolvedJob && execRes.success && execRes.data) {
+          resolvedJob = shiftExecStateToJobItem(execRes.data);
+        }
+        if (!resolvedJob) {
+          const shiftsRes = await getMyShifts().catch(() => ({ success: false as const, data: [] as ShiftExecutionState[] }));
+          const matched = shiftsRes.success ? shiftsRes.data.find((s) => s.bookingId === id) : undefined;
+          if (matched) {
+            setShiftExecState(matched);
+            resolvedJob = shiftExecStateToJobItem(matched);
+          }
+        }
+
+        if (resolvedJob) {
+          setJob(resolvedJob);
           setError(null);
 
-          // Kiểm tra xem ca này đã có khiếu nại nào chưa
           if (disputesRes.success && disputesRes.data) {
             const found = disputesRes.data.find(
-              (d) => d.bookingId === id || d.bookingCode === jobRes.data?.code
+              (d) => d.bookingId === id || d.bookingCode === resolvedJob?.code
             );
             if (found) {
               setExistingDispute(found);
@@ -123,7 +174,7 @@ export const ShiftDetailPage: React.FC = () => {
           }
         } else {
           setJob(null);
-          setError(jobRes.message || 'Không tìm thấy ca làm việc. Ca có thể đã bị hủy hoặc không còn khả dụng.');
+          setError(jobRes.message || execRes.message || 'Không tìm thấy ca làm việc. Ca có thể đã bị hủy hoặc không còn khả dụng.');
         }
       } catch {
         if (alive) {
@@ -146,6 +197,39 @@ export const ShiftDetailPage: React.FC = () => {
       setShowChatPanel(true);
     }
   }, [searchParams]);
+
+  // Tính khoảng cách thực tế từ GPS trình duyệt tới vị trí bệnh nhân nếu chưa có distanceKm
+  useEffect(() => {
+    if (
+      !shiftExecState?.patientLatitude ||
+      !shiftExecState?.patientLongitude ||
+      (job && job.distanceKm > 0) ||
+      typeof navigator === 'undefined' ||
+      !navigator.geolocation
+    ) {
+      return;
+    }
+    let alive = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (!alive) return;
+        const meters = haversineDistanceMeters(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          shiftExecState.patientLatitude,
+          shiftExecState.patientLongitude
+        );
+        setLiveDistanceKm(Math.round((meters / 1000) * 10) / 10);
+      },
+      () => {
+        // Bỏ qua nếu người dùng chưa cấp quyền vị trí
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+    return () => {
+      alive = false;
+    };
+  }, [shiftExecState?.patientLatitude, shiftExecState?.patientLongitude, job]);
 
   const handleOpenCheckIn = async () => {
     if (shiftExecState) {
@@ -372,7 +456,7 @@ export const ShiftDetailPage: React.FC = () => {
             (existingDispute.status === DisputeStatus.OPEN ||
               existingDispute.status === DisputeStatus.UNDER_REVIEW) ? (
               <span className="chip" style={{ background: 'var(--alert-crimson-soft)', color: 'var(--alert-crimson-dark)', fontWeight: 700 }}>
-                ⚠️ Đang có khiếu nại
+                Đang có khiếu nại
               </span>
             ) : null}
             {job.status === 'IN_PROGRESS' || shiftExecState?.executionStatus === 'IN_PROGRESS' ? (
@@ -583,30 +667,82 @@ export const ShiftDetailPage: React.FC = () => {
                 </p>
               )}
 
-              <div className="map-ph" style={{ height: 180 }}>
-                <span className="gps-chip">
-                  <span className="gps-dot" />
-                  Cách bạn {job.distanceKm} km
-                </span>
-                <div className="pin">
-                  <MapPin size={32} color="var(--alert-crimson)" fill="var(--alert-crimson)" />
+              {shiftExecState?.patientLatitude && shiftExecState?.patientLongitude ? (
+                <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border-hairline)' }}>
+                  <iframe
+                    title={`Bản đồ vị trí ${job.patientName}`}
+                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${
+                      shiftExecState.patientLongitude - 0.004
+                    },${shiftExecState.patientLatitude - 0.004},${
+                      shiftExecState.patientLongitude + 0.004
+                    },${shiftExecState.patientLatitude + 0.004}&layer=mapnik&marker=${
+                      shiftExecState.patientLatitude
+                    },${shiftExecState.patientLongitude}`}
+                    style={{ width: '100%', height: 220, border: 0, display: 'block' }}
+                    loading="lazy"
+                  />
+                  {((job.distanceKm > 0 ? job.distanceKm : liveDistanceKm) ?? 0) > 0 && (
+                    <span className="gps-chip" style={{ position: 'absolute', top: 10, left: 10 }}>
+                      <span className="gps-dot" />
+                      Cách bạn {job.distanceKm > 0 ? job.distanceKm : liveDistanceKm} km
+                    </span>
+                  )}
                 </div>
-                <div className="pin-label">Nhà bệnh nhân {job.patientName}</div>
-              </div>
+              ) : (
+                <div className="map-ph" style={{ height: 180 }}>
+                  {job.distanceKm > 0 && (
+                    <span className="gps-chip">
+                      <span className="gps-dot" />
+                      Cách bạn {job.distanceKm} km
+                    </span>
+                  )}
+                  <div className="pin">
+                    <MapPin size={32} color="var(--alert-crimson)" fill="var(--alert-crimson)" />
+                  </div>
+                  <div className="pin-label">Khu vực nhà bệnh nhân {job.patientName}</div>
+                </div>
+              )}
 
               {job.fullAddress || job.district ? (
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  job.fullAddress || job.district
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary btn-block"
-                style={{ minHeight: 48, marginTop: 14 }}
-              >
-                <Navigation size={16} aria-hidden="true" style={{ marginRight: 6 }} />
-                Chỉ đường (Google Maps)
-              </a>
+                <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      job.fullAddress || job.district
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary btn-block"
+                    style={{ minHeight: 48, width: '100%', justifyContent: 'center' }}
+                  >
+                    <Navigation size={16} aria-hidden="true" style={{ marginRight: 6, flexShrink: 0 }} />
+                    <span>Chỉ đường (Google Maps)</span>
+                  </a>
+                  {job.fullAddress && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-block"
+                      style={{ minHeight: 48, width: '100%', justifyContent: 'center' }}
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(job.fullAddress!).then(() => {
+                          setCopiedAddress(true);
+                          setTimeout(() => setCopiedAddress(false), 2500);
+                        });
+                      }}
+                    >
+                      {copiedAddress ? (
+                        <>
+                          <Check size={16} aria-hidden="true" style={{ marginRight: 6, flexShrink: 0, color: 'var(--brand-jade)' }} />
+                          <span>Đã sao chép</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={16} aria-hidden="true" style={{ marginRight: 6, flexShrink: 0 }} />
+                          <span>Sao chép địa chỉ</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               ) : null}
 
               <div className="contact-person-card">

@@ -204,7 +204,16 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           </p>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div
+          className="hover-scroll"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: 460,
+            overflowY: 'auto',
+            paddingRight: 4,
+          }}
+        >
           {transactions.map((tx) => {
             const meta = getTxMeta(tx);
             const isPositive = tx.amount > 0;

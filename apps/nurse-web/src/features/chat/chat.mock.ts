@@ -65,7 +65,7 @@ function getInitialConversation(bookingId: string): ConversationDto {
           senderRole: 'SYSTEM',
           type: MessageType.SYSTEM_ALERT,
           content:
-            '🔒 Kênh liên lạc an toàn CareNest. Lịch sử trao đổi được bảo lưu làm bằng chứng khi khiếu nại (FR-CHAT-01).',
+            'Kênh liên lạc an toàn CareNest. Lịch sử trao đổi được bảo lưu làm bằng chứng khi khiếu nại (FR-CHAT-01).',
           createdAt: new Date(Date.now() - 5000000).toISOString(),
         },
         {
@@ -97,8 +97,8 @@ function getInitialConversation(bookingId: string): ConversationDto {
         senderRole: 'SYSTEM',
         type: MessageType.SYSTEM_ALERT,
         content: isConfirmed
-          ? '🔒 Kênh chat an toàn mở cho ca trực này.'
-          : '⚠️ Ca trực chưa được xác nhận. Kênh nhắn tin đang khóa.',
+          ? 'Kênh chat an toàn mở cho ca trực này.'
+          : 'Ca trực chưa được xác nhận. Kênh nhắn tin đang khóa.',
         createdAt: new Date().toISOString(),
       },
     ],

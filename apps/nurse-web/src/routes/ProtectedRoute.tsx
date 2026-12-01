@@ -1,7 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { ProfileStatus } from '@healthcare-system/shared';
+import {
+    isPolicyAcceptedInStorage,
+    ProfileStatus,
+    savePolicyAcceptanceInStorage,
+} from '@healthcare-system/shared';
+import { PolicyGateModal } from '../components/PolicyGateModal';
 import { useAuth } from '../features/auth/AuthContext';
+import { NURSE_PENDING_POLICY_KEY } from '../features/auth/LoginPage';
 import type { SessionData } from '../features/auth/auth.types';
 
 export type GateZone = 'onboarding' | 'pending' | 'active' | 'locked';
@@ -46,8 +52,35 @@ export const ProtectedRoute: React.FC<{ zone: GateZone; children: React.ReactNod
     zone,
     children,
 }) => {
-    const { session } = useAuth();
+    const { session, logout } = useAuth();
+    const [, setPolicyTick] = useState(0);
+
     if (!session) return <Navigate to="/login" replace />;
     if (zoneOf(session) !== zone) return <Navigate to={homePathOf(session)} replace />;
+
+    const userPolicyKey = `carenest_nurse_policy_${session.user.id || session.user.phone || 'default'}`;
+    let accepted = isPolicyAcceptedInStorage(userPolicyKey);
+    if (!accepted && isPolicyAcceptedInStorage(NURSE_PENDING_POLICY_KEY)) {
+        savePolicyAcceptanceInStorage(userPolicyKey);
+        accepted = true;
+    }
+
+    if (!accepted && zone !== 'locked') {
+        return (
+            <>
+                {children}
+                <PolicyGateModal
+                    open
+                    mode="gate"
+                    onAccept={() => {
+                        savePolicyAcceptanceInStorage(userPolicyKey);
+                        setPolicyTick((t) => t + 1);
+                    }}
+                    onLogout={logout}
+                />
+            </>
+        );
+    }
+
     return <>{children}</>;
 };

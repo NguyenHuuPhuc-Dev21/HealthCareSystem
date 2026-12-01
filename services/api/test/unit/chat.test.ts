@@ -67,7 +67,7 @@ describe('chat policy (FR-CHAT-01)', () => {
   it('IMAGE dto: placeholder text, never the object key; ICE servers parsed defensively; which signals need an open chat', () => {
     const img = { id: 'm2', booking_id: B.id, sender_id: 'c1', receiver_id: 'n1', message_type: 'IMAGE' as any, content: 'chat-image/c1/k.jpg',
       call_duration_sec: null, is_flagged: false, is_read: false, read_at: null, created_at: new Date('2026-11-25T02:00:00Z') };
-    expect(toMessageDto(img, B)).toMatchObject({ type: 'IMAGE', content: '📷 Hình ảnh', imageUrl: null });
+    expect(toMessageDto(img, B)).toMatchObject({ type: 'IMAGE', content: 'Hình ảnh', imageUrl: null });
     expect(JSON.stringify(toMessageDto(img, B))).not.toContain('chat-image/');
     expect(parseIceServers(undefined)).toEqual([]);
     expect(parseIceServers('not json')).toEqual([]);

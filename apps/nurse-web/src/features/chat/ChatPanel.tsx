@@ -1,15 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Image as ImageIcon,
   Lock,
+  Mic,
+  MicOff,
   Phone,
+  PhoneOff,
   RefreshCw,
   Send,
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { detectOffPlatformContact } from '@healthcare-system/shared';
+import { detectOffPlatformContact, MessageType } from '@healthcare-system/shared';
 import { useConversation } from './useConversation';
+import { useWebRtcCall } from './useWebRtcCall';
+import type { CallErrorEvent, CallSignalEvent } from './chat.api';
 import { useDialogA11y } from '../../components/Modal';
 
 export interface ChatPanelProps {
@@ -25,16 +31,30 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { conversation, messages, loading, send, retry } = useConversation(
+  const signalHandlerRef = useRef<(s: CallSignalEvent) => void>(() => {});
+  const callErrorHandlerRef = useRef<(e: CallErrorEvent) => void>(() => {});
+
+  const { conversation, messages, loading, send, sendImage, sendCallSignal, retry, reload } =
+    useConversation(bookingId, isOpen, {
+      onCallSignal: (s) => signalHandlerRef.current(s),
+      onCallError: (e) => callErrorHandlerRef.current(e),
+    });
+
+  const call = useWebRtcCall({
     bookingId,
-    isOpen
-  );
+    sendSignal: sendCallSignal,
+    onCallLogged: reload,
+  });
+  signalHandlerRef.current = call.handleSignal;
+  callErrorHandlerRef.current = call.handleCallError;
 
   const [inputText, setInputText] = useState('');
+  const [imageError, setImageError] = useState<string | null>(null);
   const [showWarningConfirm, setShowWarningConfirm] = useState(false);
   const [pendingText, setPendingText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   useDialogA11y({ open: isOpen, onClose, containerRef: drawerRef });
 
@@ -71,6 +91,28 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       setPendingText('');
       setShowWarningConfirm(false);
     }
+  };
+
+  const handleSelectImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImageError(null);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setImageError('Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setImageError('Ảnh tối đa 10 MB.');
+      return;
+    }
+    await sendImage(file);
+  };
+
+  const formatCallTimer = (sec: number) => {
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
   };
 
   const counterpartName = conversation?.counterpartName || 'Khách hàng';
@@ -128,11 +170,15 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             <button
               type="button"
               className="chat-action-btn chat-action-btn--phone"
-              /* Chưa có client gọi WebRTC (docs/api/chat.api.md) — không giả lập "đang kết nối"; số điện thoại luôn được che. */
-              title="Cuộc gọi trong ứng dụng sẽ có ở bản cập nhật sau — hiện hãy nhắn tin"
-              disabled
-              aria-disabled="true"
-              aria-label="Gọi thoại trong ứng dụng (sắp có)"
+              title={
+                isConversationOpen
+                  ? 'Gọi thoại ẩn danh trong ứng dụng'
+                  : 'Chỉ gọi được khi ca trực đang mở'
+              }
+              disabled={!isConversationOpen || call.state !== 'idle'}
+              aria-disabled={!isConversationOpen || call.state !== 'idle'}
+              aria-label="Gọi thoại trong ứng dụng"
+              onClick={() => void call.startCall()}
             >
               <Phone size={17} />
             </button>
@@ -147,6 +193,91 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             </button>
           </div>
         </div>
+
+        <audio ref={call.remoteAudioRef} autoPlay playsInline style={{ display: 'none' }} />
+
+        {/* Active WebRTC Call Banner */}
+        {call.state !== 'idle' && (
+          <div
+            role="status"
+            style={{
+              padding: '10px 14px',
+              background: call.state === 'error' ? 'var(--alert-crimson-soft)' : 'var(--brand-jade-soft)',
+              borderBottom: '1px solid var(--border-hairline)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              fontSize: 'var(--text-body)',
+              color: call.state === 'error' ? 'var(--alert-crimson)' : 'var(--ink-primary)',
+            }}
+          >
+            <div>
+              {call.state === 'calling' && <strong>Đang gọi cho người nhà...</strong>}
+              {call.state === 'ringing' && <strong>Cuộc gọi đến từ người nhà...</strong>}
+              {call.state === 'connected' && (
+                <strong>
+                  Đang trò chuyện · <span className="tabular-nums">{formatCallTimer(call.durationSec)}</span>
+                </strong>
+              )}
+              {call.state === 'error' && <span>{call.errorMessage || 'Không thể kết nối cuộc gọi.'}</span>}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {call.state === 'ringing' && (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => void call.acceptCall()}
+                    style={{ minHeight: 34, padding: '4px 12px' }}
+                  >
+                    Nghe máy
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={call.declineCall}
+                    style={{ minHeight: 34, padding: '4px 12px', color: 'var(--alert-crimson)' }}
+                  >
+                    Từ chối
+                  </button>
+                </>
+              )}
+              {call.state === 'connected' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={call.toggleMute}
+                  aria-label={call.isMuted ? 'Bật micro' : 'Tắt micro'}
+                  style={{ minHeight: 34, padding: '4px 10px' }}
+                >
+                  {call.isMuted ? <MicOff size={16} /> : <Mic size={16} />}
+                </button>
+              )}
+              {(call.state === 'calling' || call.state === 'connected') && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={call.endCall}
+                  style={{ minHeight: 34, padding: '4px 12px', color: 'var(--alert-crimson)' }}
+                >
+                  <PhoneOff size={15} /> Kết thúc
+                </button>
+              )}
+              {call.state === 'error' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={call.clearError}
+                  style={{ minHeight: 34, padding: '4px 10px' }}
+                >
+                  Đóng
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* 2. Top System Security Notice */}
         <div className="chat-system-notice">
@@ -201,7 +332,35 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   <div
                     className={`chat-bubble ${isMe ? 'chat-bubble--me' : 'chat-bubble--them'}`}
                   >
-                    <div>{m.content}</div>
+                    {m.type === MessageType.IMAGE && m.imageUrl ? (
+                      <a href={m.imageUrl} target="_blank" rel="noopener noreferrer">
+                        <img
+                          src={m.imageUrl}
+                          alt="Ảnh trao đổi trong ca trực"
+                          style={{
+                            maxWidth: 220,
+                            maxHeight: 220,
+                            borderRadius: 8,
+                            display: 'block',
+                            objectFit: 'cover',
+                          }}
+                        />
+                      </a>
+                    ) : m.type === MessageType.VOICE_CALL_LOG ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Phone size={14} aria-hidden="true" />
+                        <span>
+                          Cuộc gọi thoại:{' '}
+                          {m.content === 'COMPLETED'
+                            ? 'Đã kết nối'
+                            : m.content === 'DECLINED'
+                            ? 'Đã từ chối'
+                            : 'Nhỡ cuộc gọi'}
+                        </span>
+                      </div>
+                    ) : (
+                      <div>{m.content}</div>
+                    )}
 
                     {/* Flagged warning badge */}
                     {m.flagged && (
@@ -297,7 +456,36 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             </div>
           ) : (
             <form onSubmit={handleAttemptSend}>
+              {imageError && (
+                <div
+                  role="alert"
+                  style={{
+                    fontSize: 'var(--text-caption)',
+                    color: 'var(--alert-crimson)',
+                    marginBottom: 6,
+                  }}
+                >
+                  {imageError}
+                </div>
+              )}
               <div className="chat-input-row">
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleSelectImage}
+                  style={{ display: 'none' }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => imageInputRef.current?.click()}
+                  title="Gửi ảnh (JPG/PNG/WebP, tối đa 10 MB)"
+                  aria-label="Đính kèm ảnh"
+                  style={{ minHeight: 40, padding: '6px 10px', flexShrink: 0 }}
+                >
+                  <ImageIcon size={18} aria-hidden="true" />
+                </button>
                 <textarea
                   className="chat-input"
                   rows={1}

@@ -491,7 +491,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                 }}
               >
                 <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
-                  ⚡ Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
+                  Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
                 </div>
                 <button
                   type="button"

@@ -45,7 +45,7 @@ export function ChatEvidence({ bookingId }: { bookingId: string }) {
             {load.data.messages.map((m) => (
               <li key={m.id} className={`dsp-chat__row${m.senderRole === 'NURSE' ? ' is-nurse' : ''}${m.flagged ? ' is-flagged' : ''}`}>
                 <div className="dsp-chat__who"><b>{m.senderName}</b> <span>{m.senderRole === 'NURSE' ? 'Điều dưỡng' : m.senderRole === 'PATIENT' ? 'Khách' : 'Hệ thống'}</span><time>{formatDateTime(m.createdAt)}</time></div>
-                <p>{m.type === 'IMAGE' && m.imageUrl ? <a href={m.imageUrl} target="_blank" rel="noreferrer">📷 Mở ảnh</a> : m.content}</p>
+                <p>{m.type === 'IMAGE' && m.imageUrl ? <a href={m.imageUrl} target="_blank" rel="noreferrer">Mở ảnh</a> : m.content}</p>
                 {m.flagged && m.flagReasons.length > 0 && (
                   <small className="dsp-flag"><AlertTriangle size={12} aria-hidden="true" /> {m.flagReasons.map((r) => REASON_LABEL[r]).join(', ')}</small>
                 )}

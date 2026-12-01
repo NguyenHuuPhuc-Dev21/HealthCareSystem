@@ -249,7 +249,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ navigation }) => {
                   </Text>
                   <Text style={styles.settleCountdown}>
                     {item.disputeOpen
-                      ? '⚠️ Đang có khiếu nại — đồng hồ quyết toán tạm dừng'
+                      ? 'Đang có khiếu nại — đồng hồ quyết toán tạm dừng'
                       : '⏳ Sắp quyết toán vào ví khả dụng'}
                   </Text>
                 </View>

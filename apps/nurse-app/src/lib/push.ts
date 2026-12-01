@@ -323,7 +323,7 @@ export async function handleIncomingRemoteMessage(
 
     const title =
       remoteMessage.notification?.title ||
-      '🚨 Ca gấp Radar cần nhận ngay!';
+      'Ca gấp Radar cần nhận ngay!';
     const bonusText = payload.urgentBonus
       ? ` (+${payload.urgentBonus.toLocaleString('vi-VN')}đ thưởng)`
       : '';

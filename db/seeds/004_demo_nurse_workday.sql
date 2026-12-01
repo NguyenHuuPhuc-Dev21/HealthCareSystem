@@ -116,7 +116,7 @@ BEGIN
     (b2, code_prefix || 'A02', c_mai, p_lan, n_an, s_iv, 'JOB_BOARD', 'BANK_TRANSFER',
      ((d0 + 1) + time '08:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', ((d0 + 1) + time '09:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
      350000, 52500, 350000, 'CONFIRMED', 'ESCROW_HELD',
-     'prescriptions/demo/' || b2 || '.jpg', d0 - 1, FALSE, NULL, NULL, t0 - interval '1 day'),
+     'prescriptions/' || c_mai || '/' || b2 || '.jpg', d0 - 1, FALSE, NULL, NULL, t0 - interval '1 day'),
     -- B3: ngày kia 07:00–15:00, ca 8 giờ, tiền mặt
     (b3, code_prefix || 'A03', c_hung, p_thanh, n_an, s_shift8, 'JOB_BOARD', 'CASH',
      ((d0 + 2) + time '07:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', ((d0 + 2) + time '15:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
@@ -138,7 +138,7 @@ BEGIN
     -- B7: 10 ngày trước — tiêm insulin theo đơn
     (b7, code_prefix || 'A07', c_mai, p_lan, n_an, s_inj, 'JOB_BOARD', 'BANK_TRANSFER',
      ((d0 - 10) + time '18:00') AT TIME ZONE 'Asia/Ho_Chi_Minh', ((d0 - 10) + time '18:45') AT TIME ZONE 'Asia/Ho_Chi_Minh',
-     180000, 27000, 180000, 'COMPLETED', 'SETTLED', 'prescriptions/demo/' || b7 || '.jpg', d0 - 11, TRUE, NULL,
+     180000, 27000, 180000, 'COMPLETED', 'SETTLED', 'prescriptions/' || c_mai || '/' || b7 || '.jpg', d0 - 11, TRUE, NULL,
      ((d0 - 10) + time '19:45') AT TIME ZONE 'Asia/Ho_Chi_Minh', t0 - interval '12 days');
 
   -- 4. Nhật ký ca (shift_logs) -----------------------------------------------------
@@ -146,7 +146,7 @@ BEGIN
   INSERT INTO shift_logs (booking_id, checkin_time, checkin_lat, checkin_lng, checkin_distance_m, checkin_selfie_url,
                           initial_assessment, assessed_at, vital_signs_log, care_activities_log, progress_notes, updated_at)
   VALUES (
-    b1, t0 - interval '58 minutes', 10.7783000, 106.6921000, 35, 'checkin-selfies/demo/' || b1 || '.jpg',
+    b1, t0 - interval '58 minutes', 10.7783000, 106.6921000, 35, 'checkin-selfies/' || n_an || '/' || b1 || '.jpg',
     jsonb_build_object('actualMobility', 'PARTIAL', 'mentalStatus', 'Tỉnh, tiếp xúc tốt, nói chậm',
                        'isConditionMatched', true, 'mismatchReason', null, 'requestedAction', null),
     t0 - interval '40 minutes',
@@ -174,7 +174,7 @@ BEGIN
   -- Các ca đã xong: điểm danh + ra về + bàn giao
   INSERT INTO shift_logs (booking_id, checkin_time, checkin_lat, checkin_lng, checkin_distance_m, checkin_selfie_url,
                           checkout_time, vital_signs_log, care_activities_log, handover_note, updated_at)
-  SELECT b.id, b.start_time + interval '3 minutes', p.lat, p.lng, 20, 'checkin-selfies/demo/' || b.id || '.jpg',
+  SELECT b.id, b.start_time + interval '3 minutes', p.lat, p.lng, 20, 'checkin-selfies/' || b.nurse_id || '/' || b.id || '.jpg',
          b.end_time - interval '2 minutes', '[]'::jsonb, '[]'::jsonb, h.note, b.end_time
     FROM bookings b
     JOIN patient_profiles p ON p.id = b.patient_profile_id

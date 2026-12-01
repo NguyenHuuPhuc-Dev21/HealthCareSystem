@@ -318,7 +318,7 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
             </span>
           ) : isOverdue ? (
             <span style={{ color: 'var(--alert-crimson)', fontWeight: 700 }}>
-              ⚠️ Nộp ngay để gỡ khóa tài khoản và tiếp tục nhận ca mới
+              Nộp ngay để gỡ khóa tài khoản và tiếp tục nhận ca mới
             </span>
           ) : (
             <span>Nội dung chuyển khoản tự động kèm mã ca <b>{debt.bookingCode}</b></span>

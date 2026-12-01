@@ -432,7 +432,7 @@ export const VietQrSheet: React.FC<VietQrSheetProps> = ({
                 {/* Hướng dẫn nhận diện */}
                 <View style={styles.noteBox}>
                   <Text style={styles.noteText}>
-                    💡 Tiền sẽ được cộng tự động vào Ví ký quỹ sau 5–15 giây kể từ khi ngân hàng hoàn
+                    Tiền sẽ được cộng tự động vào Ví ký quỹ sau 5–15 giây kể từ khi ngân hàng hoàn
                     tất chuyển khoản. Màn hình sẽ tự động cập nhật và đóng lại.
                   </Text>
                 </View>

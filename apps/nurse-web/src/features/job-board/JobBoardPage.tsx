@@ -116,6 +116,35 @@ export const JobBoardPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
+  // Poll Radar khẩn cấp khi điều dưỡng đang bật Radar (carenest_radar_active !== 'false')
+  useEffect(() => {
+    if (USE_MOCK_JOB_BOARD || radarJob) return;
+    let radarEnabled = true;
+    try {
+      const saved = localStorage.getItem('carenest_radar_active');
+      if (saved !== null) radarEnabled = JSON.parse(saved) !== false;
+    } catch {
+      radarEnabled = true;
+    }
+    if (!radarEnabled) return;
+
+    let cancelled = false;
+    const pollRadar = async () => {
+      const res = await getRadarJob();
+      if (!cancelled && res.success && res.data) {
+        setRadarJob(res.data);
+      }
+    };
+    void pollRadar();
+    const timer = setInterval(() => {
+      void pollRadar();
+    }, 15000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [radarJob]);
+
   const showToast = (type: 'success' | 'error', text: string) => {
     setFeedbackMessage({ type, text });
     setTimeout(() => {

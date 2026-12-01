@@ -22,6 +22,7 @@ import { DisputeListPage } from '../features/disputes/DisputeListPage';
 import { DisputeDetailPage } from '../features/disputes/DisputeDetailPage';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
 import { NotificationProvider } from '../features/notifications/NotificationContext';
+import { ProfilePage } from '../features/profile/ProfilePage';
 import { NurseLayout } from '../components/layout/NurseLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -239,6 +240,16 @@ export const AppRoutes: React.FC = () => {
               <ProtectedRoute zone="active">
                 <NurseLayout>
                   <NotificationsPage />
+                </NurseLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute zone="active">
+                <NurseLayout>
+                  <ProfilePage />
                 </NurseLayout>
               </ProtectedRoute>
             }

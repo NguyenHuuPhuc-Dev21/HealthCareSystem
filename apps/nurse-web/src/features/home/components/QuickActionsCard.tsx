@@ -52,7 +52,7 @@ export const QuickActionsCard: React.FC = () => {
           border: '1px solid var(--border-hairline)',
         }}
       >
-        💡 <b>Hỗ trợ khẩn cấp:</b> Trong lúc đang trực, bạn luôn có thể kích hoạt nút <b>Báo động SOS</b> ngay trên màn hình ca trực để tổng đài can thiệp ngay lập tức.
+        <b>Hỗ trợ khẩn cấp:</b> Trong lúc đang trực, bạn luôn có thể kích hoạt nút <b>Báo động SOS</b> ngay trên màn hình ca trực để tổng đài can thiệp ngay lập tức.
       </div>
     </aside>
   );

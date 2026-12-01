@@ -121,7 +121,7 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
 
         {!canAcceptCash && (
           <span style={{ color: 'var(--accent-ochre)', fontWeight: 700 }}>
-            ⚠️ Ca tiền mặt cần ký quỹ đủ {formatVND(minDeposit)}.
+            Ca tiền mặt cần ký quỹ đủ {formatVND(minDeposit)}.
           </span>
         )}
       </div>

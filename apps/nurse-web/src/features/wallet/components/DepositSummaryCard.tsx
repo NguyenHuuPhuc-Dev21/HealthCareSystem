@@ -293,13 +293,13 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
           {/* Cảnh báo khi vượt quá số còn thiếu */}
           {isExceeding && (
             <p style={{ color: 'var(--alert-crimson)', fontSize: 'var(--text-body)', fontWeight: 700, margin: '8px 0 0' }}>
-              ⚠️ Ký quỹ chỉ cần đủ {formatVND(minDeposit)} (số tiền nạp tối đa là {formatVND(shortfall)}).
+              Ký quỹ chỉ cần đủ {formatVND(minDeposit)} (số tiền nạp tối đa là {formatVND(shortfall)}).
             </p>
           )}
 
           {isBelowMin && (
             <p style={{ color: 'var(--accent-ochre)', fontSize: 'var(--text-body)', fontWeight: 600, margin: '8px 0 0' }}>
-              ⚠️ Số tiền nạp tối thiểu là 10.000 đ.
+              Số tiền nạp tối thiểu là 10.000 đ.
             </p>
           )}
         </div>

@@ -353,7 +353,7 @@ export const RadarScreen: React.FC<RadarScreenProps> = ({
             <View style={styles.bonusBanner}>
               <Zap size={15} color={tokens.colors.alertCrimson} />
               <Text style={styles.bonusText}>
-                🔥 Thưởng nóng +{urgentBonus.toLocaleString('vi-VN')}đ
+                Thưởng nóng +{urgentBonus.toLocaleString('vi-VN')}đ
               </Text>
             </View>
           )}

@@ -440,7 +440,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
           {job.status === 'MATCHING' && (
             <View style={styles.privacyNoteBox}>
               <Text style={styles.privacyNoteText}>
-                🔒 Số nhà cụ thể và số điện thoại người nhà sẽ tự động mở khóa ngay sau khi bạn nhận ca thành công (Quy định bảo vệ riêng tư dữ liệu y tế).
+                Số nhà cụ thể và số điện thoại người nhà sẽ tự động mở khóa ngay sau khi bạn nhận ca thành công (Quy định bảo vệ riêng tư dữ liệu y tế).
               </Text>
             </View>
           )}
