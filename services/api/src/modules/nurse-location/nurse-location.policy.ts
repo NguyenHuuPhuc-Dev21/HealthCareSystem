@@ -1,8 +1,21 @@
 /** nurse-location policy — who may see a nurse's position, and when. PURE. */
 import { ExecutionStatus, UserRole } from '@healthcare-system/shared';
 
-/** The nurse is on her way or at work: the only time the family / Admin may see where she is. */
-export const LIVE_STATUSES: ReadonlySet<string> = new Set([ExecutionStatus.CONFIRMED, ExecutionStatus.IN_PROGRESS]);
+/**
+ * When the family / Admin may see where the nurse is:
+ *  - IN_PROGRESS: she is at work (checked in);
+ *  - CONFIRMED: only after she pressed "Bắt đầu di chuyển" — before that she may be at home or on another job.
+ */
+export function sharesPosition(status: string, travelStartedAt: Date | string | null): boolean {
+  if (status === ExecutionStatus.IN_PROGRESS) return true;
+  return status === ExecutionStatus.CONFIRMED && travelStartedAt !== null;
+}
+
+/** The nurse may start travelling only for a booking she holds that is CONFIRMED (not yet checked in). */
+export function canStartTravel(b: { nurse_id: string | null; execution_status: string }, nurseId: string): 'OK' | 'NOT_YOURS' | 'NOT_CONFIRMED' {
+  if (b.nurse_id !== nurseId) return 'NOT_YOURS';
+  return b.execution_status === ExecutionStatus.CONFIRMED ? 'OK' : 'NOT_CONFIRMED';
+}
 
 /** The customer of the booking, its nurse, or an Admin. Anyone else → treated as not found (no existence leak). */
 export function canView(b: { customer_id: string; nurse_id: string | null }, viewer: { id: string; role: UserRole }): boolean {

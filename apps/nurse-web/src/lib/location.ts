@@ -75,6 +75,22 @@ export function syncBrowserLocationOnce(): void {
   );
 }
 
+/** Lấy GPS ngay và gửi lên server (vd. lúc bấm "Bắt đầu di chuyển") — không chờ nhịp 30 giây. */
+export function sendLocationNow(): void {
+  if (typeof window === 'undefined' || !navigator?.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      publish({ lat, lng, at: Date.now() });
+      void sendToServer(lat, lng);
+    },
+    () => undefined,
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 },
+  );
+}
+
 /**
  * Theo dõi vị trí liên tục khi ứng dụng điều dưỡng đang mở: mỗi lần GPS đổi thì cập nhật bản đồ trong app ngay,
  * và gửi lên backend tối đa mỗi 30 giây. Gia đình chỉ thấy vị trí này khi ca đã xác nhận hoặc đang làm
