@@ -1,8 +1,9 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { AlertTriangle, Camera } from 'lucide-react';
 import { rejectInvalidPrescription } from '../shift.api';
 import { DEFAULT_TRAVEL_SUPPORT_VND } from '@healthcare-system/shared';
 import { Modal, ModalCloseButton } from '../../../components';
+import { LiveCamera } from '../../../components/LiveCamera';
 
 interface InvalidPrescriptionModalProps {
   bookingId: string;
@@ -19,7 +20,8 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
 }) => {
   const titleId = useId();
   const baseId = useId();
-  const evidenceInputRef = useRef<HTMLInputElement>(null);
+  /** Camera sau mở trực tiếp trong trang — ảnh bằng chứng phải chụp tại chỗ, không chọn ảnh cũ. */
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [reason, setReason] = useState<string>('Thuốc/vật tư thực tế không khớp với y lệnh của bác sĩ');
   const [detailNote, setDetailNote] = useState<string>('');
   const [evidencePhoto, setEvidencePhoto] = useState<string | null>(null);
@@ -27,16 +29,10 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleCapturePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setEvidenceFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setEvidencePhoto(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+  const handleCaptured = (file: File, dataUrl: string) => {
+    setEvidenceFile(file);
+    setEvidencePhoto(dataUrl);
+    setCameraOpen(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -153,24 +149,23 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
 
           {/* Mandatory Photo Evidence */}
           <div style={{ marginBottom: 20 }}>
-            <label htmlFor={`${baseId}-evidence`} style={{ display: 'block', fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
+            <div id={`${baseId}-evidence`} style={{ display: 'block', fontSize: 'var(--text-caption)', fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>
               Chụp ảnh bằng chứng đối soát tại chỗ (bắt buộc):
-            </label>
-            <input
-              ref={evidenceInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleCapturePhoto}
-              className="sr-only"
-              id={`${baseId}-evidence`}
-            />
-            {evidencePhoto ? (
+            </div>
+            {cameraOpen ? (
+              <LiveCamera
+                facingMode="environment"
+                fileName={`evidence_invalid_order_${bookingCode.toLowerCase()}.jpg`}
+                onCapture={handleCaptured}
+                onCancel={() => setCameraOpen(false)}
+                height={220}
+              />
+            ) : evidencePhoto ? (
               <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1.5px solid var(--red)' }}>
                 <img src={evidencePhoto} alt="Ảnh bằng chứng đối soát y lệnh" style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }} />
                 <button
                   type="button"
-                  onClick={() => evidenceInputRef.current?.click()}
+                  onClick={() => setCameraOpen(true)}
                   style={{
                     position: 'absolute',
                     bottom: 8,
@@ -189,7 +184,8 @@ export const InvalidPrescriptionModal: React.FC<InvalidPrescriptionModalProps> =
             ) : (
               <button
                 type="button"
-                onClick={() => evidenceInputRef.current?.click()}
+                aria-describedby={`${baseId}-evidence`}
+                onClick={() => setCameraOpen(true)}
                 style={{
                   width: '100%',
                   minHeight: 120,
