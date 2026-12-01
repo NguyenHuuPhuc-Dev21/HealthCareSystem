@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Button } from '../../../components';
 import { Accessibility, Bed, Check, Footprints, Home, Hospital, MapPin } from 'lucide-react';
@@ -8,6 +8,7 @@ import {
   RELATIONSHIP_OPTIONS,
 } from '../patient-profiles.types';
 import type { MobilityStatus, PatientProfileDraft } from '../patient-profiles.types';
+import { reverseGeocode } from '../../../lib/geocode';
 import { ageFromBirthYear, validateDraft } from '../validation';
 import type { DraftErrors } from '../validation';
 
@@ -29,7 +30,9 @@ interface PatientProfileFormProps {
   footer?: ReactNode;
 }
 
-type GeoState = 'idle' | 'locating' | 'error';
+type GeoState = 'idle' | 'locating' | 'resolving' | 'error';
+/** Kết quả đổi toạ độ → địa chỉ sau khi ghim: điền vào ô, gợi ý (ô đã có chữ của người dùng) hoặc không tìm được. */
+type AddressLookup = { kind: 'filled' } | { kind: 'suggested'; address: string } | { kind: 'not-found' } | null;
 
 function renderMobilityIcon(status: MobilityStatus) {
   switch (status) {
@@ -59,6 +62,12 @@ export function PatientProfileForm({
 }: PatientProfileFormProps) {
   const [errors, setErrors] = useState<DraftErrors>({});
   const [geo, setGeo] = useState<GeoState>('idle');
+  const [lookup, setLookup] = useState<AddressLookup>(null);
+  // Giá trị mới nhất của form: đổi toạ độ → địa chỉ mất ~1 giây, không được ghi đè chữ người dùng gõ trong lúc chờ.
+  const latest = useRef(value);
+  latest.current = value;
+  // Địa chỉ do định vị điền lần trước: ghim lại thì được thay, còn chữ người dùng tự gõ thì không.
+  const autoFilled = useRef<string | null>(null);
 
   const set = <K extends keyof PatientProfileDraft>(key: K, v: PatientProfileDraft[K]) => {
     onChange({ ...value, [key]: v });
@@ -85,14 +94,40 @@ export function PatientProfileForm({
       return;
     }
     setGeo('locating');
+    setLookup(null);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        onChange({ ...value, lat: pos.coords.latitude, lng: pos.coords.longitude });
+      async (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        onChange({ ...latest.current, lat, lng });
+        if (errors.lat) setErrors((prev) => ({ ...prev, lat: undefined }));
+
+        // Đổi toạ độ → địa chỉ chữ, điền sẵn để người dùng kiểm tra (không bắt gõ tay từ đầu).
+        setGeo('resolving');
+        const address = await reverseGeocode(lat, lng);
         setGeo('idle');
+        if (!address) {
+          setLookup({ kind: 'not-found' });
+          return;
+        }
+        const current = latest.current.address_text.trim();
+        if (!current || current === autoFilled.current) {
+          autoFilled.current = address;
+          onChange({ ...latest.current, lat, lng, address_text: address });
+          setErrors((prev) => ({ ...prev, address_text: undefined }));
+          setLookup({ kind: 'filled' });
+        } else {
+          setLookup({ kind: 'suggested', address });
+        }
       },
       () => setGeo('error'),
       { enableHighAccuracy: true, timeout: 10000 }
     );
+  };
+
+  const applySuggestedAddress = (address: string) => {
+    autoFilled.current = address;
+    set('address_text', address);
+    setLookup({ kind: 'filled' });
   };
 
   const fieldError = (key: keyof PatientProfileDraft) =>
@@ -285,10 +320,40 @@ export function PatientProfileForm({
           ) : (
             <span className="hint">Chưa ghim vị trí — bắt buộc để ghép điều dưỡng gần bạn.</span>
           )}
-          <button type="button" className="link-button" onClick={pinCurrentLocation} disabled={geo === 'locating'}>
-            {geo === 'locating' ? 'Đang lấy vị trí…' : value.lat !== null ? 'Ghim lại' : <><MapPin size={16} style={{ marginRight: 6 }} /> Ghim vị trí hiện tại</>}
+          <button
+            type="button"
+            className="link-button"
+            onClick={pinCurrentLocation}
+            disabled={geo === 'locating' || geo === 'resolving'}
+          >
+            {geo === 'locating'
+              ? 'Đang lấy vị trí…'
+              : geo === 'resolving'
+                ? 'Đang tìm địa chỉ…'
+                : value.lat !== null
+                  ? 'Ghim lại'
+                  : <><MapPin size={16} style={{ marginRight: 6 }} /> Ghim vị trí hiện tại</>}
           </button>
         </div>
+        {lookup?.kind === 'filled' && (
+          <div className="geo-note" role="status">
+            Đã điền địa chỉ theo vị trí vừa ghim. Vui lòng kiểm tra và bổ sung số nhà, ngõ/hẻm
+            {value.location_type === 'HOSPITAL' ? ', tên khoa, số phòng' : ''} nếu chưa đúng.
+          </div>
+        )}
+        {lookup?.kind === 'suggested' && (
+          <div className="geo-note" role="status">
+            Địa chỉ theo vị trí vừa ghim: <b>{lookup.address}</b>{' '}
+            <button type="button" className="link-button" onClick={() => applySuggestedAddress(lookup.address)}>
+              Dùng địa chỉ này
+            </button>
+          </div>
+        )}
+        {lookup?.kind === 'not-found' && (
+          <div className="geo-note geo-note--warn" role="status">
+            Đã ghim vị trí nhưng chưa tìm được địa chỉ cho toạ độ này. Vui lòng nhập địa chỉ nơi chăm sóc.
+          </div>
+        )}
         {fieldError('lat')}
         {geo === 'error' && (
           <div className="field-error">Không lấy được vị trí. Hãy bật quyền vị trí của trình duyệt rồi thử lại.</div>

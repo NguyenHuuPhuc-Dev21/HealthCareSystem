@@ -22,9 +22,16 @@ import {
  * Icon: Lucide (nét, đơn sắc) — không dùng emoji. Sidebar thu gọn được;
  * bấm vào logo CareNest để thu gọn / mở rộng; trạng thái nhớ trong localStorage.
  */
-const NAV: Array<{ Icon: ComponentType<{ size?: number | string }>; label: string; to: string | null; badgeKey?: 'nurseQueue' }> = [
+const NAV: Array<{
+  Icon: ComponentType<{ size?: number | string }>;
+  label: string;
+  to: string | null;
+  badgeKey?: 'nurseQueue';
+  /** Đường dẫn khác cũng thuộc mục này (vd. eKYC khách hàng nằm trong "Duyệt hồ sơ"). */
+  alsoActive?: string[];
+}> = [
   { Icon: LayoutDashboard, label: 'Tổng quan', to: null },
-  { Icon: ClipboardCheck, label: 'Duyệt hồ sơ', to: '/nurse-verification', badgeKey: 'nurseQueue' },
+  { Icon: ClipboardCheck, label: 'Duyệt hồ sơ', to: '/nurse-verification', badgeKey: 'nurseQueue', alsoActive: ['/customer-ekyc'] },
   { Icon: CalendarDays, label: 'Đặt lịch', to: null },
   { Icon: Scale, label: 'Khiếu nại', to: '/disputes' },
   { Icon: Wallet, label: 'Tài chính', to: '/finance' },
@@ -120,7 +127,7 @@ export function AdminLayout({ fullName, badges = {}, onSignOut, children }: Admi
                 </span>
               );
             }
-            const active = pathname.startsWith(item.to);
+            const active = [item.to, ...(item.alsoActive ?? [])].some((p) => pathname.startsWith(p));
             return (
               <Link
                 key={item.label}
