@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Alert, Button, FormModal } from '../../../components';
 import { getErrorMessage } from '../../../lib/errors';
 import { formatDate, formatDateTime, formatVND } from '../../../lib/formatters';
@@ -64,15 +63,7 @@ export function UserDetailModal({ userId, onClose, onChanged }: UserDetailModalP
               <tbody>
                 <tr><th>Mã người dùng</th><td><code>{u.id}</code></td></tr>
                 <tr><th>Email</th><td>{u.email ?? '—'}</td></tr>
-                <tr>
-                  <th>CCCD</th>
-                  <td>
-                    {u.cccdMasked ?? '—'} · eKYC: {u.kycStatus}
-                    {u.role === 'PATIENT' && u.kycStatus === 'PENDING' && (
-                      <> · <Link to={`/customer-ekyc/${u.id}`}>Duyệt eKYC</Link></>
-                    )}
-                  </td>
-                </tr>
+                <tr><th>CCCD</th><td>{u.cccdMasked ?? '—'} · eKYC: {u.kycStatus}</td></tr>
                 <tr><th>Tham gia</th><td>{formatDate(u.createdAt)}</td></tr>
                 <tr><th>Đặt chỗ</th><td>{u.bookings.total} tổng · {u.bookings.open} đang mở · {u.bookings.inProgress} đang diễn ra</td></tr>
                 {u.role === 'NURSE' && (
