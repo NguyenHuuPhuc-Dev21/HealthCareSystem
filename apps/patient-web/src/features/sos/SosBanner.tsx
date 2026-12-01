@@ -73,9 +73,9 @@ export function SosBanner() {
                   </span>
                 )}
                 {a.lat !== null && a.lng !== null && (
-                  <a href={`https://www.google.com/maps?q=${a.lat},${a.lng}`} target="_blank" rel="noreferrer">
-                    <MapPin size={14} aria-hidden="true" /> Xem vị trí
-                  </a>
+                  <Link to={`/bookings/${a.bookingId}#map`}>
+                    <MapPin size={14} aria-hidden="true" /> Xem vị trí trên bản đồ
+                  </Link>
                 )}
               </p>
               {a.status === 'ACKNOWLEDGED' && a.acknowledgedAt && (

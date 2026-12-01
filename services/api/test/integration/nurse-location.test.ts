@@ -55,14 +55,33 @@ describe('nurse-location (integration)', () => {
     return rows[0].id;
   }
 
-  it('a report stamps location_updated_at; the customer sees it while the booking is live', async () => {
+  it('a report stamps location_updated_at; CONFIRMED shows it only after "Bắt đầu di chuyển" (0037)', async () => {
     const n = await nurse();
     const id = await booking(n, 'CONFIRMED');
-    expect((await service().forBooking({ id: customerId, role: UserRole.PATIENT }, id)).nurse).toBeNull(); // nothing reported yet
+    const asCustomer = () => service().forBooking({ id: customerId, role: UserRole.PATIENT }, id);
+    expect((await asCustomer()).nurse).toBeNull(); // nothing reported yet
 
     await pool.query('UPDATE nurse_profiles SET current_lat = 10.78, current_lng = 106.7 WHERE user_id = $1', [n]);
-    const r = await service().forBooking({ id: customerId, role: UserRole.PATIENT }, id);
-    expect(r).toMatchObject({ live: true, nurse: { lat: 10.78, lng: 106.7, stale: false }, care: { lat: 10.7769, lng: 106.7009 } });
+    expect(await asCustomer()).toMatchObject({ live: false, onTheWay: false, nurse: null }); // not on the way yet
+
+    const started = await service().startTravel(n, id);
+    expect(started).toMatchObject({ live: true, onTheWay: true, nurse: { lat: 10.78, lng: 106.7, stale: false } });
+    expect(await asCustomer()).toMatchObject({
+      live: true,
+      onTheWay: true,
+      travelStartedAt: started.travelStartedAt,
+      care: { lat: 10.7769, lng: 106.7009 },
+    });
+    expect((await service().startTravel(n, id)).travelStartedAt).toBe(started.travelStartedAt); // idempotent
+
+    const other = await nurse();
+    await expect(service().startTravel(other, id)).rejects.toMatchObject({ code: 'BOOKING_NOT_FOUND' });
+  });
+
+  it('start travel after check-in → 409 TRAVEL_NOT_ALLOWED', async () => {
+    const n = await nurse();
+    const id = await booking(n, 'IN_PROGRESS');
+    await expect(service().startTravel(n, id)).rejects.toMatchObject({ status: 409, code: 'TRAVEL_NOT_ALLOWED' });
   });
 
   it('completed booking: position hidden; another customer: 404', async () => {

@@ -6,7 +6,6 @@ import {
   Car,
   CheckCircle2,
   Clock,
-  ExternalLink,
   MapPin,
   PlayCircle,
   User,
@@ -107,10 +106,6 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
             const isInProgress = shift.executionStatus === ExecutionStatus.IN_PROGRESS;
             const isCompleted = shift.executionStatus === ExecutionStatus.COMPLETED;
             const isConfirmed = shift.executionStatus === ExecutionStatus.CONFIRMED;
-
-            const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-              shift.patientAddress
-            )}`;
 
             return (
               <React.Fragment key={shift.bookingId}>
@@ -271,16 +266,14 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                         </Link>
                       )}
 
-                      <a
-                        href={googleMapsUrl}
-                        target="_blank"
-                        rel="noreferrer"
+                      <Link
+                        to={`/shifts/${shift.bookingId}#map`}
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: 'var(--text-caption)' }}
                       >
-                        <ExternalLink size={13} />
-                        Chỉ đường Maps
-                      </a>
+                        <MapPin size={13} />
+                        Xem đường đi
+                      </Link>
                     </div>
                   </div>
                 </div>

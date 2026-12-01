@@ -1,7 +1,37 @@
 import { useEffect, useRef } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { DEFAULT_CENTER, MAP_COLORS, OSM_ATTRIBUTION, OSM_TILE_URL } from '../lib/map-style';
+import {
+  DEFAULT_CENTER,
+  MAP_COLORS,
+  MAP_MIN_ZOOM,
+  OSM_ATTRIBUTION,
+  OSM_TILE_URL,
+  SOVEREIGNTY_BADGE_CSS,
+  SOVEREIGNTY_FLAG_CSS,
+  SOVEREIGNTY_LABEL,
+  ISLAND_LABEL_CSS,
+  ISLAND_LABEL_MAX_ZOOM,
+  VIETNAM_ISLANDS,
+  VIETNAM_MAINLAND_BOUNDS,
+} from '../lib/map-style';
+
+/** Nhãn chủ quyền Việt Nam cố định ở góc dưới trái bản đồ. */
+const SovereigntyControl = L.Control.extend({
+  onAdd() {
+    const el = L.DomUtil.create('div');
+    el.style.cssText = SOVEREIGNTY_BADGE_CSS;
+    el.setAttribute('role', 'note');
+    const flag = L.DomUtil.create('span', '', el);
+    flag.style.cssText = SOVEREIGNTY_FLAG_CSS;
+    flag.setAttribute('aria-hidden', 'true');
+    flag.textContent = '★';
+    const text = L.DomUtil.create('span', '', el);
+    text.textContent = SOVEREIGNTY_LABEL;
+    L.DomEvent.disableClickPropagation(el);
+    return el;
+  },
+});
 
 export interface MapPoint {
   lat: number;
@@ -32,8 +62,35 @@ export function LiveMap({ nurse, care, route, height = 260, ariaLabel = 'Bản �
 
   useEffect(() => {
     if (!container.current || map.current) return;
-    const m = L.map(container.current, { scrollWheelZoom: false }).setView(DEFAULT_CENTER, 13);
-    L.tileLayer(OSM_TILE_URL, { attribution: OSM_ATTRIBUTION, maxZoom: 19 }).addTo(m);
+    // Phóng to / thu nhỏ: nút +/− ở góc phải (góc trái có nhãn khoảng cách đè lên), con lăn chuột,
+    // nhấp đúp hoặc hai ngón tay trên điện thoại.
+    // Khung nhìn giới hạn trong Việt Nam + biển Đông (xem map-style.ts — chủ quyền biển đảo).
+    const m = L.map(container.current, {
+      zoomControl: false,
+      scrollWheelZoom: true,
+      minZoom: MAP_MIN_ZOOM,
+      maxBounds: L.latLngBounds(VIETNAM_MAINLAND_BOUNDS),
+      maxBoundsViscosity: 1,
+    }).setView(DEFAULT_CENTER, 13);
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(m);
+    new SovereigntyControl({ position: 'bottomleft' }).addTo(m);
+    // Nhãn Hoàng Sa / Trường Sa (Việt Nam) — chỉ hiện khi thu nhỏ ra tới biển Đông.
+    const islands = L.layerGroup(
+      VIETNAM_ISLANDS.map((i) =>
+        L.marker([i.lat, i.lng], {
+          interactive: false,
+          keyboard: false,
+          icon: L.divIcon({ className: '', iconSize: undefined, html: `<span style="${ISLAND_LABEL_CSS}">${i.name}</span>` }),
+        }),
+      ),
+    );
+    const syncIslands = () => {
+      if (m.getZoom() <= ISLAND_LABEL_MAX_ZOOM) islands.addTo(m);
+      else islands.remove();
+    };
+    m.on('zoomend', syncIslands);
+    L.tileLayer(OSM_TILE_URL, { attribution: OSM_ATTRIBUTION, maxZoom: 19, minZoom: MAP_MIN_ZOOM }).addTo(m);
+    syncIslands();
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
     // Khung chứa có thể vừa đổi kích thước (thẻ mở ra) — vẽ lại lưới bản đồ cho khớp.
