@@ -79,6 +79,8 @@ function toDto(p: BackendProfile, pendingDeletionAt: string | null = null): Pati
     mobility_status: p.mobilityStatus,
     consent_timestamp: p.consent.acceptedAt,
     deletion_requested_at: pendingDeletionAt,
+    lat: p.lat,
+    lng: p.lng,
   };
 }
 
