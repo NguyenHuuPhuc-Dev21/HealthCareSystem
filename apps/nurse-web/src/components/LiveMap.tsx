@@ -32,7 +32,10 @@ export function LiveMap({ nurse, care, route, height = 260, ariaLabel = 'Bản �
 
   useEffect(() => {
     if (!container.current || map.current) return;
-    const m = L.map(container.current, { scrollWheelZoom: false }).setView(DEFAULT_CENTER, 13);
+    // Phóng to / thu nhỏ: nút +/− ở góc phải (góc trái có nhãn khoảng cách đè lên), con lăn chuột,
+    // nhấp đúp hoặc hai ngón tay trên điện thoại.
+    const m = L.map(container.current, { zoomControl: false, scrollWheelZoom: true }).setView(DEFAULT_CENTER, 13);
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(m);
     L.tileLayer(OSM_TILE_URL, { attribution: OSM_ATTRIBUTION, maxZoom: 19 }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
