@@ -14,6 +14,14 @@ export function createChatRouter(service: ChatService): Router {
   const viewer = (req: { user?: { id: string; role: string } }) => ({ id: req.user!.id, role: req.user!.role });
 
   router.get(
+    '/conversations',
+    ...participant,
+    asyncHandler(async (req, res) => {
+      res.json({ success: true, data: await service.listConversations(viewer(req)) });
+    }),
+  );
+
+  router.get(
     '/bookings/:id/conversation',
     ...participant,
     asyncHandler(async (req, res) => {

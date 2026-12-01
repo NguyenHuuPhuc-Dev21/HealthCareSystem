@@ -19,6 +19,7 @@ import {
 import { maskPhone } from '../../lib/phone';
 import { SosBanner } from '../../features/sos/SosBanner';
 import { useNotifications } from '../../features/notifications/NotificationProvider';
+import { useUnreadMessages } from '../../features/chat/useUnreadMessages';
 import { initialsOf, LogoMark } from './SetupLayout';
 
 /**
@@ -30,7 +31,7 @@ const NAV_ITEMS: Array<{ label: string; icon: ReactNode; to: string | null; matc
   { label: 'Trang chủ', icon: <Home size={20} />, to: '/' },
   { label: 'Dịch vụ', icon: <Stethoscope size={20} />, to: '/nurses', match: ['/nurses'] },
   { label: 'Đơn của tôi', icon: <ClipboardList size={20} />, to: '/bookings', match: ['/bookings', '/refunds', '/disputes'] },
-  { label: 'Tin nhắn', icon: <MessageSquare size={20} />, to: null },
+  { label: 'Tin nhắn', icon: <MessageSquare size={20} />, to: '/messages', match: ['/messages'] },
   { label: 'Tài khoản', icon: <UserRound size={20} />, to: '/patient-profiles', match: ['/patient-profiles'] },
 ];
 
@@ -63,6 +64,7 @@ interface PatientLayoutProps {
 export function PatientLayout({ fullName, phone, onSignOut, children }: PatientLayoutProps) {
   const location = useLocation();
   const { unreadCount } = useNotifications();
+  const unreadMessages = useUnreadMessages();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false); // chỉ dùng trên điện thoại
   const [menuOpen, setMenuOpen] = useState(false);
@@ -161,8 +163,16 @@ export function PatientLayout({ fullName, phone, onSignOut, children }: PatientL
                 aria-current={isActive(item) ? 'page' : undefined}
                 title={collapsed ? item.label : undefined}
               >
-                <span className="sidebar__icon" aria-hidden="true">{item.icon}</span>
-                <span className="sidebar__label">{item.label}</span>
+                <span className={`sidebar__icon${item.to === '/messages' ? ' bell-wrap' : ''}`} aria-hidden="true">
+                  {item.icon}
+                  {item.to === '/messages' && unreadMessages > 0 && (
+                    <span className="bell-badge">{unreadMessages > 99 ? '99+' : unreadMessages}</span>
+                  )}
+                </span>
+                <span className="sidebar__label">
+                  {item.label}
+                  {item.to === '/messages' && unreadMessages > 0 && <span className="sr-only">, {unreadMessages} tin chưa đọc</span>}
+                </span>
               </Link>
             ) : (
               <span key={item.label} className="is-disabled" aria-disabled="true" title="Đang phát triển">

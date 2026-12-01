@@ -7,7 +7,7 @@ export function routeForNotification(n: NotificationDto): string | null {
   const d = n.data ?? {};
   const bookingId = (d.bookingId ?? d.conversationId) as string | undefined;
   if (n.type.startsWith('DISPUTE')) return d.disputeId ? `/disputes?open=${encodeURIComponent(String(d.disputeId))}` : '/disputes';
-  if (n.type === 'NEW_MESSAGE') return bookingId ? `/bookings/${bookingId}?chat=1` : '/bookings';
+  if (n.type === 'NEW_MESSAGE') return bookingId ? `/messages?booking=${bookingId}` : '/messages';
   if (n.type.startsWith('SOS')) return bookingId ? `/bookings/${bookingId}` : '/bookings';
   if (n.type.includes('REFUND')) return '/refunds';
   if (n.type === 'BOOKING_EXPIRED' || n.type === 'BOOKING_CANCELLED') return '/bookings';

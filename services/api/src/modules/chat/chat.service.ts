@@ -57,7 +57,9 @@ import {
   CALL_SIGNAL_MAX_BYTES,
   CHAT_HISTORY_LIMIT,
   CHAT_IMAGE_URL_SECONDS,
+  CONVERSATION_LIST_LIMIT,
   type ChatBookingRow,
+  type ConversationSummaryDto,
   type ChatNotice,
   type ChatPublish,
   type ChatRole,
@@ -112,6 +114,58 @@ export class ChatService {
   }
 
   /** GET /bookings/:id/conversation */
+  /**
+   * GET /conversations — the viewer's conversations, newest activity first (patient-web "Tin nhắn", nurse inbox).
+   * Same participant rule as a single conversation: the customer, or the CURRENT nurse of the booking.
+   */
+  async listConversations(viewer: ChatViewer): Promise<{ items: ConversationSummaryDto[]; unreadTotal: number }> {
+    if (viewer.role !== 'PATIENT' && viewer.role !== 'NURSE') return { items: [], unreadTotal: 0 };
+    const rows = await repo.listConversations(this.deps.read, { id: viewer.id, role: viewer.role }, CONVERSATION_LIST_LIMIT);
+    const items = rows.map((r): ConversationSummaryDto => {
+      const last =
+        r.last_id && r.last_type && r.last_at
+          ? toMessageDto(
+              {
+                id: r.last_id,
+                booking_id: r.id,
+                sender_id: r.last_sender_id ?? '',
+                receiver_id: '',
+                message_type: r.last_type,
+                content: r.last_content,
+                call_duration_sec: r.last_call_sec,
+                is_flagged: false,
+                is_read: true,
+                read_at: null,
+                created_at: r.last_at,
+              },
+              { id: r.id, customer_id: r.customer_id },
+            )
+          : null;
+      return {
+        conversationId: r.id,
+        bookingId: r.id,
+        bookingCode: r.booking_code,
+        serviceName: r.service_name,
+        patientName: r.patient_name,
+        counterpartName: r.counterpart_name ?? (viewer.role === 'PATIENT' ? 'Điều dưỡng' : 'Khách hàng'),
+        executionStatus: r.execution_status,
+        isOpen: isChatOpen(r.execution_status),
+        startTime: new Date(r.start_time).toISOString(),
+        endTime: new Date(r.end_time).toISOString(),
+        lastMessage: last
+          ? {
+              type: last.type,
+              preview: last.content.length > 120 ? `${last.content.slice(0, 119)}…` : last.content,
+              fromMe: r.last_sender_id === viewer.id,
+              createdAt: last.createdAt,
+            }
+          : null,
+        unreadCount: Number(r.unread),
+      };
+    });
+    return { items, unreadTotal: items.reduce((n, i) => n + i.unreadCount, 0) };
+  }
+
   async getConversation(viewer: ChatViewer, bookingId: string): Promise<ConversationDto> {
     const { b, role } = await this.participant(this.deps.read, viewer, bookingId);
     const rows = await repo.listMessages(this.deps.read, b.id, CHAT_HISTORY_LIMIT);
@@ -371,6 +425,9 @@ export class ChatService {
   /** After COMMIT: socket event, then a notification if the receiver is not in the conversation. */
   private async deliver(b: ChatBookingRow, role: ChatRole, receiverId: string, dto: ChatMessageDto, preview: string): Promise<void> {
     this.safePublish(b.id, { type: 'NEW_MESSAGE', message: dto });
+    // The family reads chats in patient-web "Tin nhắn" (GET /conversations, unread badge) — no notification for it.
+    // The nurse still gets one: nurse-web has no inbox page yet.
+    if (role === 'NURSE') return;
     if (!this.deps.notify || this.deps.isWatching?.(b.id, receiverId)) return;
     try {
       await this.deps.notify({
