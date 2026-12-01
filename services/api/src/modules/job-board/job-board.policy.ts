@@ -32,6 +32,21 @@ export function eligibleFor(nurse: NurseGateRow, b: BoardBookingRow, rule: Depos
   return eligibilityBlocker(nurse, b, new Date(b.start_time), rule, nowMs) === null;
 }
 
+/**
+ * The board only shows bookings within `radiusKm` of the nurse (RADAR_EXPANDED_RADIUS_KM, 10 km — the same
+ * reach as Radar and nurse search). Unknown nurse position or unknown care location → not shown: the
+ * distance cannot be checked (nurse-web asks the nurse to turn location on).
+ */
+export function withinBoardRadius(
+  nurse: Pick<NurseGateRow, 'current_lat' | 'current_lng'>,
+  b: Pick<BoardBookingRow, 'care_lat' | 'care_lng'>,
+  radiusKm: number,
+): boolean {
+  if (b.care_lat === null || b.care_lng === null) return false;
+  const km = distanceKm(nurse, { lat: Number(b.care_lat), lng: Number(b.care_lng) });
+  return km !== null && km <= radiusKm;
+}
+
 export function toJobItem(
   b: BoardBookingRow,
   nurse: Pick<NurseGateRow, 'current_lat' | 'current_lng'>,

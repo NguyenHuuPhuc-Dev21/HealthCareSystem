@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, Send, X } from 'lucide-react';
 import { Alert, Button } from '../../components';
 import { PatientLayout } from '../../components/layout/PatientLayout';
+import { TimeInput24 } from '../../components/TimeInput24';
 import { getErrorMessage } from '../../lib/errors';
 import { formatDateTime } from '../../lib/formatters';
 import { useAuth } from '../auth';
@@ -294,7 +295,7 @@ export function BookingNewPage() {
             </div>
             <div className="field">
               <label htmlFor="bk-time">Giờ bắt đầu</label>
-              <input id="bk-time" type="time" className="input" value={draft.slot.startTime} onChange={(e) => set('slot', { ...draft.slot, startTime: e.target.value })} />
+              <TimeInput24 id="bk-time" ariaLabel="Giờ bắt đầu" selectClassName="input" value={draft.slot.startTime} onChange={(v) => set('slot', { ...draft.slot, startTime: v })} />
             </div>
           </div>
           {service && service.unit !== 'PER_TIME' ? (

@@ -180,8 +180,29 @@ export interface PrivacyRequestView {
   processedAt: string | null;
 }
 
+/** Admin list row: the request + who asked and for which profile (admin needs this to act). */
+export type AdminPrivacyRequestRow = PrivacyRequestRow & {
+  customer_name: string | null;
+  customer_phone: string | null;
+  profile_name: string | null;
+  profile_deleted_at: Date | null;
+  has_open_dispute: boolean;
+};
+
+/** GET /admin/privacy-requests item: PrivacyRequestView + the context an Admin needs to decide. */
+export interface AdminPrivacyRequestView extends PrivacyRequestView {
+  customerName: string | null;
+  customerPhone: string | null;
+  /** Current profile name ("Đã ẩn danh" once processed). */
+  patientProfileName: string | null;
+  /** The profile is already anonymized / deleted. */
+  profileDeleted: boolean;
+  /** A booking of this profile has an OPEN / UNDER_REVIEW dispute → DONE would be refused (409 PROFILE_UNDER_DISPUTE). */
+  hasOpenDispute: boolean;
+}
+
 export interface PrivacyRequestPage {
-  items: PrivacyRequestView[];
+  items: AdminPrivacyRequestView[];
   total: number;
   limit: number;
   offset: number;

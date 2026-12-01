@@ -31,7 +31,7 @@ const NAV: Array<{
   alsoActive?: string[];
 }> = [
   { Icon: LayoutDashboard, label: 'Tổng quan', to: null },
-  { Icon: ClipboardCheck, label: 'Duyệt hồ sơ', to: '/nurse-verification', badgeKey: 'nurseQueue', alsoActive: ['/customer-ekyc'] },
+  { Icon: ClipboardCheck, label: 'Duyệt hồ sơ', to: '/nurse-verification', badgeKey: 'nurseQueue', alsoActive: ['/customer-ekyc', '/privacy-requests'] },
   { Icon: CalendarDays, label: 'Đặt lịch', to: null },
   { Icon: Scale, label: 'Khiếu nại', to: '/disputes' },
   { Icon: Wallet, label: 'Tài chính', to: '/finance' },

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './features/auth';
 import { AppRoutes } from './routes';
+import { endSessionIfAllTabsWereClosed } from './lib/tab-session';
 import './styles/tokens.css';
 import './styles/base.css';
 
@@ -14,7 +15,8 @@ async function enableMocking() {
   }
 }
 
-enableMocking().then(() => {
+// Đóng hết tab → lần mở sau phải đăng nhập lại (lib/tab-session.ts)
+Promise.all([enableMocking(), endSessionIfAllTabsWereClosed()]).then(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <BrowserRouter>

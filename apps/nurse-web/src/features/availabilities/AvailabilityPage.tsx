@@ -14,6 +14,7 @@ import {
     X,
 } from 'lucide-react';
 import { getAvailabilities, updateAvailabilities } from './availabilities.api';
+import { TimeInput24 } from '../../components/TimeInput24';
 import { DEFAULT_TRAVEL_BUFFER_MINUTES } from '@healthcare-system/shared';
 import type {
     ConfirmedBooking,
@@ -404,18 +405,21 @@ export const AvailabilityPage: React.FC = () => {
                                         <div className="avail-add-inline__inputs">
                                             <div className="field-group">
                                                 <label>Từ giờ</label>
-                                                <input
-                                                    type="time"
+                                                <TimeInput24
+                                                    ariaLabel="Từ giờ"
                                                     value={addStart}
-                                                    onChange={(e) => setAddStart(e.target.value)}
+                                                    onChange={setAddStart}
+                                                    selectStyle={{ height: 44, padding: '0 10px', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 'var(--text-body-lg)', background: '#fff' }}
                                                 />
                                             </div>
                                             <div className="field-group">
                                                 <label>Đến giờ</label>
-                                                <input
-                                                    type="time"
+                                                <TimeInput24
+                                                    ariaLabel="Đến giờ"
+                                                    endOfDay
                                                     value={addEnd}
-                                                    onChange={(e) => setAddEnd(e.target.value)}
+                                                    onChange={setAddEnd}
+                                                    selectStyle={{ height: 44, padding: '0 10px', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 'var(--text-body-lg)', background: '#fff' }}
                                                 />
                                             </div>
                                             <div className="avail-add-inline__actions">
@@ -613,18 +617,19 @@ export const AvailabilityPage: React.FC = () => {
                                 <div className="avail-custom-hours">
                                     <div className="avail-custom-hours__label">Mở rảnh riêng ngày này:</div>
                                     <div className="avail-custom-hours__row">
-                                        <input
-                                            type="time"
-                                            aria-label="Giờ bắt đầu mở rảnh riêng"
+                                        <TimeInput24
+                                            ariaLabel="Giờ bắt đầu mở rảnh riêng"
                                             value={openStart}
-                                            onChange={(e) => setOpenStart(e.target.value)}
+                                            onChange={setOpenStart}
+                                            selectStyle={{ height: 40, padding: '0 8px', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 'var(--text-body)', background: '#fff' }}
                                         />
                                         <span style={{ fontSize: 'var(--text-body)', color: 'var(--slate)' }}>đến</span>
-                                        <input
-                                            type="time"
-                                            aria-label="Giờ kết thúc mở rảnh riêng"
+                                        <TimeInput24
+                                            ariaLabel="Giờ kết thúc mở rảnh riêng"
+                                            endOfDay
                                             value={openEnd}
-                                            onChange={(e) => setOpenEnd(e.target.value)}
+                                            onChange={setOpenEnd}
+                                            selectStyle={{ height: 40, padding: '0 8px', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 'var(--text-body)', background: '#fff' }}
                                         />
                                         <button
                                             type="button"

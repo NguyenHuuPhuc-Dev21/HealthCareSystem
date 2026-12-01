@@ -12,7 +12,7 @@ import {
 import { escrowWebhookSchema } from '../../src/modules/gateway-webhooks/gateway-webhooks.schema';
 import { receivingAccountFromEnv, simulatorEnabled } from '../../src/modules/gateway-webhooks/gateway-webhooks.service';
 import type { PaymentBookingRow } from '../../src/modules/gateway-webhooks/gateway-webhooks.types';
-import { ageOn, eligibleFor, givenName, toDirectInvitation, toJobItem } from '../../src/modules/job-board/job-board.policy';
+import { ageOn, eligibleFor, givenName, toDirectInvitation, toJobItem, withinBoardRadius } from '../../src/modules/job-board/job-board.policy';
 import type { BoardBookingRow } from '../../src/modules/job-board/job-board.types';
 import type { NurseGateRow } from '../../src/modules/matching-radar/matching-radar.types';
 
@@ -289,5 +289,16 @@ describe('booking-expiry sweep (fake DB): one failing booking never stops the ot
       console.error = errors;
     }
     expect(updates).toEqual(['a', 'c']);
+  });
+});
+
+describe('job-board — board reach (withinBoardRadius)', () => {
+  const care = { care_lat: '16.0544', care_lng: '108.2022' }; // Đà Nẵng
+  it('inside 10 km → shown; farther, or position unknown → hidden', () => {
+    expect(withinBoardRadius({ current_lat: '16.0600', current_lng: '108.2100' }, care, 10)).toBe(true); // ~1 km
+    expect(withinBoardRadius({ current_lat: '16.1544', current_lng: '108.2022' }, care, 10)).toBe(false); // ~11 km
+    expect(withinBoardRadius({ current_lat: '10.7769', current_lng: '106.7009' }, care, 10)).toBe(false); // TP.HCM ~600 km
+    expect(withinBoardRadius({ current_lat: null, current_lng: null }, care, 10)).toBe(false);
+    expect(withinBoardRadius({ current_lat: '16.0600', current_lng: '108.2100' }, { care_lat: null, care_lng: null }, 10)).toBe(false);
   });
 });

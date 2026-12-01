@@ -10,6 +10,7 @@ import { NurseReviewPage } from '../features/nurse-verification/NurseReviewPage'
 import { VerificationQueuePage } from '../features/nurse-verification/VerificationQueuePage';
 import { CustomerEkycQueuePage } from '../features/customer-ekyc/CustomerEkycQueuePage';
 import { CustomerEkycReviewPage } from '../features/customer-ekyc/CustomerEkycReviewPage';
+import { PrivacyRequestsPage } from '../features/privacy-requests/PrivacyRequestsPage';
 import { UsersPage } from '../features/users/UsersPage';
 import { ConfigsPage } from '../features/configs/ConfigsPage';
 import { CatalogPage } from '../features/catalog/CatalogPage';
@@ -35,6 +36,8 @@ export const AppRoutes = () => {
         {/* eKYC khách hàng (FR-AUTH-03) — cùng mục "Duyệt hồ sơ" trên sidebar */}
         <Route path="/customer-ekyc" element={<CustomerEkycQueuePage />} />
         <Route path="/customer-ekyc/:customerId" element={<CustomerEkycReviewPage />} />
+        {/* Yêu cầu xoá / ẩn danh dữ liệu người bệnh (NĐ 13) — cũng thuộc "Duyệt hồ sơ" */}
+        <Route path="/privacy-requests" element={<PrivacyRequestsPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/configs" element={<ConfigsPage />} />
         <Route path="/catalog" element={<CatalogPage />} />

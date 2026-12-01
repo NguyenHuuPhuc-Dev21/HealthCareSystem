@@ -244,6 +244,14 @@ describe("privacy-consent — yêu cầu xóa / ẩn danh (integration)", () => 
       offset: first.total - 1,
     });
     expect(last.items[0].requestId).toBe(created.requestId);
+    // Admin sees who asked and for which profile, and whether a dispute would block DONE
+    expect(last.items[0]).toMatchObject({
+      customerName: expect.any(String),
+      customerPhone: expect.any(String),
+      patientProfileName: expect.any(String),
+      profileDeleted: false,
+      hasOpenDispute: false,
+    });
     expect(last).toMatchObject({
       limit: 1,
       offset: first.total - 1,

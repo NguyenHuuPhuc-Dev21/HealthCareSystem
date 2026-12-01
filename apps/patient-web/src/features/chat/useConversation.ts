@@ -34,7 +34,8 @@ export function useConversation(bookingId: string | undefined, viewerRole: ChatR
     setConversation(conv);
     setMessages((prev) => {
       const pending = prev.filter((m) => m.status === 'sending' || m.status === 'error');
-      return [...conv.messages.map((m) => ({ ...m, status: 'sent' as const })), ...pending];
+      const ids = new Set(conv.messages.map((m) => m.id));
+      return [...conv.messages.map((m) => ({ ...m, status: 'sent' as const })), ...pending.filter((m) => !ids.has(m.id))];
     });
   }, []);
 
@@ -88,7 +89,13 @@ export function useConversation(bookingId: string | undefined, viewerRole: ChatR
   }, [messages, active, conversation, viewerRole]);
 
   const settle = useCallback((tmpId: string, res: SendMessageResult) => {
-    setMessages((prev) => prev.map((m) => (m.id === tmpId ? { ...res, status: 'sent' as const } : m)));
+    // WebSocket / polling có thể đã đưa tin thật (cùng id) vào trước khi request gửi trả về — hay gặp với ảnh vì
+    // tải ảnh lâu hơn. Khi đó chỉ bỏ tin tạm, không thay tin tạm bằng bản thứ hai (người gửi thấy 2 ảnh).
+    setMessages((prev) =>
+      prev.some((m) => m.id === res.id)
+        ? prev.filter((m) => m.id !== tmpId)
+        : prev.map((m) => (m.id === tmpId ? { ...res, status: 'sent' as const } : m)),
+    );
     if (res.warning) setWarning({ messageId: res.id, text: res.warning.message });
   }, []);
 

@@ -2,6 +2,7 @@ import type { NurseSearchFilters, NurseTier, NurseGender } from '../nurse-search
 import { EMPTY_FILTERS, SHIFT_HOURS, allowedDurations, fitDuration } from '../nurse-search.types';
 import type { PatientProfileDto } from '../../patient-profiles/patient-profiles.types';
 import { findService, useServiceCatalog } from '../../service-catalog/service-catalog';
+import { TimeInput24 } from '../../../components/TimeInput24';
 
 interface NurseFiltersProps {
   value: NurseSearchFilters;
@@ -104,12 +105,11 @@ export function NurseFilters({ value, onChange, profiles, disabled }: NurseFilte
             onChange={(e) => set('date', e.target.value)}
             disabled={disabled}
           />
-          <input
-            type="time"
-            className="input"
-            aria-label="Giờ bắt đầu"
+          <TimeInput24
+            ariaLabel="Giờ bắt đầu"
+            selectClassName="input"
             value={value.startTime}
-            onChange={(e) => set('startTime', e.target.value)}
+            onChange={(v) => set('startTime', v)}
             disabled={disabled}
           />
         </div>

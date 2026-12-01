@@ -31,10 +31,21 @@ const ON_BOARD = `
   AND NOT EXISTS (SELECT 1 FROM booking_offers o
                    WHERE o.booking_id = b.id AND o.offer_type = 'DIRECT_REQUEST' AND o.status = 'SENT')`;
 
-export async function listBoardBookings(db: Queryable, now: Date, excludeCustomerId: string, limit: number): Promise<BoardBookingRow[]> {
+/** Square around the nurse (cheap SQL pre-filter); the exact distance is checked in code (job-board.policy). */
+export type BoardBox = { minLat: number; maxLat: number; minLng: number; maxLng: number };
+
+export async function listBoardBookings(
+  db: Queryable,
+  now: Date,
+  excludeCustomerId: string,
+  limit: number,
+  box: BoardBox,
+): Promise<BoardBookingRow[]> {
   const { rows } = await db.query<BoardBookingRow>(
-    `${BOOKING_SELECT} WHERE ${ON_BOARD} AND b.customer_id <> $2 ORDER BY b.start_time, b.id LIMIT $3`,
-    [now, excludeCustomerId, limit],
+    `${BOOKING_SELECT} WHERE ${ON_BOARD} AND b.customer_id <> $2
+        AND p.lat BETWEEN $4 AND $5 AND p.lng BETWEEN $6 AND $7
+      ORDER BY b.start_time, b.id LIMIT $3`,
+    [now, excludeCustomerId, limit, box.minLat, box.maxLat, box.minLng, box.maxLng],
   );
   return rows;
 }

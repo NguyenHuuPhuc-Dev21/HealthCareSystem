@@ -91,11 +91,15 @@ export function useConversation(
     const socket = connectConversationSocket(convId, {
       onMessage: (newMsg) => {
         setMessages((prev) => {
+          if (prev.some((m) => m.id === newMsg.id)) return prev;
+          // Tin tạm của chính mình: chữ khớp theo nội dung; ảnh khớp theo loại (nội dung ảnh trên server khác bản tạm)
           const optIndex = prev.findIndex(
             (m) =>
               m.id.startsWith('temp-') &&
               m.senderRole === newMsg.senderRole &&
-              m.content === newMsg.content
+              (newMsg.type === MessageType.IMAGE
+                ? m.type === MessageType.IMAGE && m.status === 'sending'
+                : m.content === newMsg.content)
           );
           if (optIndex !== -1) {
             const copy = [...prev];
@@ -239,7 +243,9 @@ export function useConversation(
         const res = await sendMessage(bookingId, target.content);
         if (res.success && res.data) {
           setMessages((prev) =>
-            prev.map((m) => (m.id === tempId ? { ...res.data, status: 'sent' } : m))
+            prev.some((m) => m.id === res.data.id)
+              ? prev.filter((m) => m.id !== tempId)
+              : prev.map((m) => (m.id === tempId ? { ...res.data, status: 'sent' } : m))
           );
         } else {
           setMessages((prev) =>
@@ -291,9 +297,13 @@ export function useConversation(
       try {
         const res = await sendImageMessage(bookingId, file);
         if (res.success && res.data) {
+          // WebSocket có thể đã thay / thêm tin thật trước khi request tải ảnh trả về → không thêm bản thứ hai
           setMessages((prev) =>
-            prev.map((m) => (m.id === tempId ? { ...res.data, status: 'sent' } : m))
+            prev.some((m) => m.id === res.data.id)
+              ? prev.filter((m) => m.id !== tempId)
+              : prev.map((m) => (m.id === tempId ? { ...res.data, status: 'sent' } : m))
           );
+          URL.revokeObjectURL(previewUrl);
           return true;
         }
         setMessages((prev) =>

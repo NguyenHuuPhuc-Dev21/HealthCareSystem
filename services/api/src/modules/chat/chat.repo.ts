@@ -2,7 +2,7 @@
  * chat — SQL (BE-2 · Phase 6). Phone numbers are never read here: nothing can leak them.
  */
 import type { Queryable } from '../../core/database';
-import type { ChatBookingRow, MessageRow } from './chat.types';
+import type { ChatBookingRow, ConversationListRow, MessageRow } from './chat.types';
 
 const BOOKING_SELECT = `
   SELECT b.id, b.booking_code, b.customer_id, b.nurse_id, b.execution_status::text AS execution_status,
@@ -100,4 +100,43 @@ export async function canWatch(db: Queryable, bookingId: string, user: { id: str
   }
   const { rows } = await db.query(`SELECT 1 FROM bookings WHERE id = $1 AND (customer_id = $2 OR nurse_id = $2)`, [bookingId, user.id]);
   return rows.length > 0;
+}
+
+/**
+ * The viewer's conversations (GET /conversations): bookings with an assigned nurse where she/he is the customer or
+ * that nurse, chat still open or already holding messages. Latest message + messages received and not read yet.
+ */
+export async function listConversations(
+  db: Queryable,
+  viewer: { id: string; role: 'PATIENT' | 'NURSE' },
+  limit: number,
+): Promise<ConversationListRow[]> {
+  const { rows } = await db.query<ConversationListRow>(
+    `SELECT b.id, b.booking_code, b.customer_id, b.execution_status::text AS execution_status, b.start_time, b.end_time,
+            s.name AS service_name, p.full_name AS patient_name,
+            CASE WHEN $2 = 'PATIENT' THEN n.full_name ELSE c.full_name END AS counterpart_name,
+            lm.id AS last_id, lm.message_type::text AS last_type, lm.content AS last_content,
+            lm.call_duration_sec AS last_call_sec, lm.sender_id AS last_sender_id, lm.created_at AS last_at,
+            (SELECT count(*) FROM conversations_messages u
+              WHERE u.booking_id = b.id AND u.receiver_id = $1 AND u.is_read = FALSE) AS unread
+       FROM bookings b
+       JOIN users c ON c.id = b.customer_id
+       JOIN patient_profiles p ON p.id = b.patient_profile_id
+       JOIN service_categories s ON s.id = b.service_id
+       LEFT JOIN users n ON n.id = b.nurse_id
+       LEFT JOIN LATERAL (
+         SELECT m.id, m.message_type, m.content, m.call_duration_sec, m.sender_id, m.created_at
+           FROM conversations_messages m
+          WHERE m.booking_id = b.id
+          ORDER BY m.created_at DESC, m.id DESC
+          LIMIT 1
+       ) lm ON TRUE
+      WHERE b.nurse_id IS NOT NULL
+        AND (($2 = 'PATIENT' AND b.customer_id = $1) OR ($2 = 'NURSE' AND b.nurse_id = $1))
+        AND (b.execution_status IN ('CONFIRMED', 'IN_PROGRESS') OR lm.id IS NOT NULL)
+      ORDER BY COALESCE(lm.created_at, b.start_time) DESC, b.id
+      LIMIT $3`,
+    [viewer.id, viewer.role, limit],
+  );
+  return rows;
 }

@@ -10,6 +10,24 @@ assigned. Open while the booking is `CONFIRMED` or `IN_PROGRESS`; before that an
 **No phone number ever leaves the API**: messages carry the sender's role (`PATIENT` / `NURSE` / `SYSTEM`), not user ids;
 the counterpart is `counterpartPhoneMasked: "•••• ••• •••"` (SRS: "che hoàn toàn"). Calls happen in the app.
 
+## `GET /conversations` — PATIENT / NURSE
+
+The caller's conversations (patient-web "Tin nhắn"): bookings with an assigned nurse where the caller is the customer
+or that nurse, chat open (`CONFIRMED` / `IN_PROGRESS`) or already holding messages; newest activity first, max 100.
+
+```json
+{ "items": [ { "conversationId": "<bookingId>", "bookingId": "…", "bookingCode": "HC-…", "serviceName": "…",
+               "patientName": "…", "counterpartName": "Nguyễn Thị Hoa", "executionStatus": "CONFIRMED", "isOpen": true,
+               "startTime": "…", "endTime": "…",
+               "lastMessage": { "type": "TEXT", "preview": "Em tới rồi ạ", "fromMe": false, "createdAt": "…" },
+               "unreadCount": 1 } ],
+  "unreadTotal": 1 }
+```
+
+`unreadCount` = messages received by the caller and not yet marked read (`POST /conversations/:id/read`).
+A message from the nurse does **not** create a notification for the family any more — patient-web shows it in
+"Tin nhắn" with an unread badge. A message from the family still notifies the nurse (nurse-web has no inbox yet).
+
 ## `GET /bookings/:id/conversation` — PATIENT (who booked) / NURSE (assigned)
 
 ```json
