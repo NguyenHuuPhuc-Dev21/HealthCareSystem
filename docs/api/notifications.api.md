@@ -51,6 +51,7 @@ Missing / invalid token → HTTP 401 before the upgrade. The server pings every 
 | `DEPOSIT_PENALTY` | nurse | NORMAL | deposit damages from a dispute |
 | `PENALTY_REVERSED` | nurse | NORMAL | penalty appeal upheld |
 | `SETTLEMENT_DONE` | nurse | NORMAL | shift / cancellation share paid out |
+| `URGENT_BONUS_PAID` | nurse | NORMAL | urgent bonus for a shift taken over from a late cancellation (SRS §5.2 row 7), with its settlement |
 | `DEPOSIT_WITHHELD` | nurse | NORMAL | part of a payout kept to fill the deposit (ADR-0004) |
 | `WITHDRAWAL_UPDATE` | nurse | NORMAL | withdrawal paid or rejected |
 | `DEPOSIT_REFUND_STATUS` | nurse | NORMAL | closure refund WAITING_HOLD / READY / REFUNDED / REJECTED |

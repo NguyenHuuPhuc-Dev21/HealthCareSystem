@@ -52,6 +52,8 @@ export interface CommissionPayment {
 export interface CommissionResult {
   outcome: CommissionOutcome;
   bookingId: string | null;
+  /** COMMISSION_PAID only: URGENT_BONUS credited with it (settlements.bonus). */
+  urgentBonus?: number;
 }
 
 export interface OverdueSweepResult {

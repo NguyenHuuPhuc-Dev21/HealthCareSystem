@@ -67,3 +67,14 @@ export function cancellationGross(c: CancellationShareRow, commissionRate: numbe
   }
   return { gross: nurse + platform, commission: platform };
 }
+
+/**
+ * Urgent bonus for the nurse who took over a shift another nurse gave back late (SRS §5.2 row 7).
+ * Funded ONLY by the late-cancel fines the platform actually collected for this booking: what was promised
+ * (bookings.urgent_bonus_amount) capped at the fines still standing (not reversed by an upheld appeal).
+ */
+export function urgentBonusDue(promised: number, standingFines: number): number {
+  const p = Math.trunc(Number(promised) || 0);
+  const f = Math.trunc(Number(standingFines) || 0);
+  return Math.max(0, Math.min(p, f));
+}

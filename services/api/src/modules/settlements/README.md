@@ -10,6 +10,7 @@ FR-PAY-02 · BR-04 §2.1 · ADR-0004 D2. Migration `0018_settlements.sql`.
 | `settlements.policy.ts` | pure: when a shift may settle, the split, cancellation shares |
 | `settlements.repo.ts` | SQL |
 | `settlements.service.ts` | `settleShift`, `settleCancellationShare` (caller's transaction) + service (confirm, dispute release, sweep) |
+| `settlements.bonus.ts` | `payUrgentBonus` — urgent bonus of a shift taken over from a late cancellation (also called by cash-commission) |
 | `settlements.routes.ts` | `POST /bookings/:id/confirm-completion` (customer) |
 | `settlements.jobs.ts` | `settlements.sweep` every 5 minutes |
 
@@ -42,6 +43,12 @@ opening.**
 | customer escrow | `ESCROW_RELEASE −gross` | `escrow-release:<bookingId>` |
 | nurse available | `ESCROW_RELEASE +payout` | `settle:<bookingId>:payout` |
 | nurse deposit | `DEPOSIT_WITHHOLD +withheld` | `settle:<bookingId>:withhold` |
+| nurse available | `URGENT_BONUS +bonus` (worked shift only) | `settle:<bookingId>:urgent-bonus` |
+
+**Urgent bonus** (SRS §5.2 row 7): `bonus = min(bookings.urgent_bonus_amount, Σ NURSE_LATE_CANCEL fines on the booking
+from other nurses not reversed)` — funded only by the fines collected. Paid with the settlement of the worked shift, or
+with the commission payment of a cash shift (`cash-commission.ledger`). A fine reversed by an appeal after the payout
+is borne by the platform (no clawback).
 
 The platform's 15% is `settlements.commission_amount` (Σ = platform revenue for admin-finance). Before paying, the
 customer escrow held for the booking (holds − refunds − releases) must equal `gross`; otherwise
