@@ -6,6 +6,7 @@ export type NurseLocationRow = {
   customer_id: string;
   nurse_id: string | null;
   execution_status: ExecutionStatus;
+  travel_started_at: Date | null;
   care_lat: string | null;
   care_lng: string | null;
   address_text: string | null;
@@ -24,8 +25,12 @@ export interface NurseLocationDto {
   bookingId: string;
   bookingCode: string;
   executionStatus: ExecutionStatus;
-  /** true while the booking is CONFIRMED or IN_PROGRESS — only then is the nurse's position shared. */
+  /** true while the nurse's position is shared: IN_PROGRESS, or CONFIRMED after "Bắt đầu di chuyển". */
   live: boolean;
+  /** When the nurse pressed "Bắt đầu di chuyển" (ISO), or null. */
+  travelStartedAt: string | null;
+  /** CONFIRMED and travelling — the apps draw the route to the care location. */
+  onTheWay: boolean;
   /** The nurse's last reported position; null when not live, not reported yet, or no nurse assigned. */
   nurse: (LatLng & { updatedAt: string; stale: boolean }) | null;
   /** Where the care takes place (the patient profile's pinned location). */

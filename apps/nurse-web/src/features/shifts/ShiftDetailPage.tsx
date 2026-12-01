@@ -15,6 +15,7 @@ import {
   Copy,
   Scale,
   ShieldAlert,
+  Navigation,
 } from 'lucide-react';
 import { DisputeDto, DisputeStatus } from '@healthcare-system/shared';
 import { getMyDisputes } from '../disputes/disputes.api';
@@ -31,7 +32,8 @@ import { useAuth } from '../auth/AuthContext';
 import { USE_MOCK_AUTH } from '../../lib/mock-flags';
 import { Modal, ModalCloseButton } from '../../components';
 import { LiveMap } from '../../components/LiveMap';
-import { subscribeLiveLocation, type NursePosition } from '../../lib/location';
+import { sendLocationNow, subscribeLiveLocation, type NursePosition } from '../../lib/location';
+import { getTravelState, startTravel } from './travel.api';
 import { formatRoute, useRoute } from '../../lib/route';
 import { ChatPanel } from '../chat/ChatPanel';
 import { useConversation } from '../chat/useConversation';
@@ -142,7 +144,38 @@ export const ShiftDetailPage: React.FC = () => {
     shiftExecState?.patientLatitude && shiftExecState?.patientLongitude
       ? { lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude }
       : null;
-  const routeToPatient = useRoute(myPosition, patientPoint);
+  // "Bắt đầu di chuyển": chỉ khi ca đã xác nhận. Sau khi bấm, người nhà thấy vị trí + lộ trình của bạn.
+  const isConfirmed = shiftExecState?.executionStatus === ExecutionStatus.CONFIRMED;
+  const [travelStartedAt, setTravelStartedAt] = useState<string | null>(null);
+  const [travelBusy, setTravelBusy] = useState(false);
+  const [travelError, setTravelError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!id || !isConfirmed) return;
+    let alive = true;
+    void getTravelState(id).then((res) => {
+      if (alive && res.success) setTravelStartedAt(res.data.travelStartedAt);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [id, isConfirmed]);
+  const onTheWay = isConfirmed && travelStartedAt !== null;
+  const handleStartTravel = async () => {
+    if (!id || travelBusy) return;
+    setTravelBusy(true);
+    setTravelError(null);
+    sendLocationNow();
+    const res = await startTravel(id);
+    setTravelBusy(false);
+    if (res.success) {
+      setTravelStartedAt(res.data.travelStartedAt);
+      setToastMessage('Đã bắt đầu di chuyển — người nhà đang theo dõi lộ trình của bạn.');
+    } else {
+      setTravelError(res.message);
+    }
+  };
+  // Lộ trình chỉ vẽ khi đang di chuyển tới nhà bệnh nhân (chưa bấm thì chỉ hiện hai điểm).
+  const routeToPatient = useRoute(onTheWay ? myPosition : null, patientPoint);
   const hasPatientPoint = patientPoint !== null;
   // Mở từ nút "Xem đường đi" (…#map) ở trang chủ → cuộn tới bản đồ khi đã có toạ độ nhà bệnh nhân.
   useEffect(() => {
@@ -724,6 +757,36 @@ export const ShiftDetailPage: React.FC = () => {
                   </div>
                   <div className="pin-label">Khu vực nhà bệnh nhân {job.patientName}</div>
                 </div>
+              )}
+
+              {isConfirmed && !onTheWay && (
+                <div style={{ display: 'grid', gap: 6, marginTop: 14 }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-block"
+                    style={{ minHeight: 52, width: '100%', justifyContent: 'center' }}
+                    onClick={() => void handleStartTravel()}
+                    disabled={travelBusy}
+                  >
+                    <Navigation size={18} aria-hidden="true" style={{ marginRight: 6, flexShrink: 0 }} />
+                    <span>{travelBusy ? 'Đang bắt đầu…' : 'Bắt đầu di chuyển'}</span>
+                  </button>
+                  <p style={{ fontSize: 'var(--text-caption)', color: 'var(--muted)', margin: 0 }}>
+                    Bấm khi bạn chuẩn bị đi: bản đồ hiện lộ trình tới nhà bệnh nhân, người nhà nhận thông báo và theo dõi được
+                    vị trí của bạn tới khi điểm danh.
+                  </p>
+                  {travelError && (
+                    <p role="alert" style={{ fontSize: 'var(--text-caption)', color: 'var(--red)', margin: 0 }}>
+                      {travelError}
+                    </p>
+                  )}
+                </div>
+              )}
+              {onTheWay && travelStartedAt && (
+                <p role="status" className="gps-chip" style={{ marginTop: 14, display: 'inline-flex' }}>
+                  <span className="gps-dot" />
+                  Đang di chuyển từ {formatVnClock(travelStartedAt)} — người nhà đang xem lộ trình của bạn
+                </p>
               )}
 
               {job.fullAddress || job.district ? (

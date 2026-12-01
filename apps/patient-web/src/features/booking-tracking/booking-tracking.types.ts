@@ -130,7 +130,12 @@ export interface NurseLocation {
   bookingId: string;
   bookingCode: string;
   executionStatus: string;
+  /** true khi được xem vị trí điều dưỡng: đang làm ca, hoặc đã xác nhận + điều dưỡng bấm "Bắt đầu di chuyển". */
   live: boolean;
+  /** Lúc điều dưỡng bấm "Bắt đầu di chuyển" (ISO) hoặc null. */
+  travelStartedAt: string | null;
+  /** Đã xác nhận và đang trên đường tới → vẽ lộ trình. */
+  onTheWay: boolean;
   nurse: { lat: number; lng: number; updatedAt: string; stale: boolean } | null;
   care: { lat: number; lng: number; addressText: string | null } | null;
   staleAfterMinutes: number;
