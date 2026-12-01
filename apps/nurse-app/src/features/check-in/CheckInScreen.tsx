@@ -245,19 +245,14 @@ export const CheckInScreen: React.FC<CheckInScreenProps> = ({
     }
 
     setLoading(true);
-    const formData = new FormData();
-    formData.append('bookingId', bookingId);
-    formData.append('latitude', String(deviceLat));
-    formData.append('longitude', String(deviceLng));
-    formData.append('isMockLocation', String(isMockLocation));
-    formData.append('selfie', {
-      uri: selfieUri,
-      name: `checkin_${bookingCode}.jpg`,
-      type: 'image/jpeg',
-    } as any);
-
     try {
-      const res = await submitCheckIn(bookingId, formData);
+      // Ảnh selfie tải qua presigned URL rồi gửi selfieKey (shift-execution.api.md §2) — không gửi multipart
+      const res = await submitCheckIn(bookingId, {
+        latitude: deviceLat,
+        longitude: deviceLng,
+        isMockLocation,
+        selfieUri,
+      });
       setLoading(false);
       if (res.success) {
         onCheckInSuccess(res.data?.checked_in_at || new Date().toISOString());

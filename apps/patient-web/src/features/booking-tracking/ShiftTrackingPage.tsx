@@ -19,6 +19,7 @@ import { CareLog } from './components/CareLog';
 import { CheckInCard } from './components/CheckInCard';
 import { ExtendModal } from './components/ExtendModal';
 import { ExtensionsCard } from './components/ExtensionsCard';
+import { SurchargeCard } from './components/SurchargeCard';
 import { VitalsPanel } from './components/VitalsPanel';
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; data: BookingTracking };
@@ -203,6 +204,8 @@ export function ShiftTrackingPage() {
         )}
 
         {booking && <EscrowIndicator booking={{ ...booking, totalAmount: booking.pricing.totalAmount }} />}
+
+        <SurchargeCard bookingId={data.bookingId} surcharge={data.conditionSurcharge} onChanged={(msg) => { setNotice(msg ?? null); refresh(); }} />
 
         <ExtensionsCard bookingId={data.bookingId} extensions={data.extensions} onChanged={refresh} />
 
