@@ -15,7 +15,9 @@ import type { Booking } from './booking.types';
 
 const TOTAL_SECONDS = 15 * 60; // PAYMENT_TIMEOUT_MINUTES
 const POLL_MS = 4000;
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
+/** Nút giả lập: khi chạy mock, hoặc chạy API thật ở local với VITE_ENABLE_PAYMENT_SIMULATOR=true (không bao giờ ở bản build production). */
+const USE_MOCK =
+  import.meta.env.VITE_USE_MOCK === 'true' || (import.meta.env.DEV && import.meta.env.VITE_ENABLE_PAYMENT_SIMULATOR === 'true');
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; booking: Booking };
 

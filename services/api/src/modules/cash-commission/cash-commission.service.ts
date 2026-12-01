@@ -18,6 +18,7 @@ import { signData, vietQrImageUrl } from '../gateway-webhooks/gateway-webhooks.p
 import { getGatewayWebhooksService, receivingAccountFromEnv, simulatorEnabled } from '../gateway-webhooks/gateway-webhooks.service';
 import type { ReceivingAccount } from '../gateway-webhooks/gateway-webhooks.types';
 import { commissionStatus, makeCommissionCode, sortDebts } from './cash-commission.policy';
+import type { PendingCommissionNotice } from './cash-commission.types';
 import { commissionOverdue } from '../notifications/notifications.notices';
 import { notifyUser, sendNotices } from '../notifications/notifications.service';
 import type { Notify } from '../notifications/notifications.types';
@@ -59,6 +60,29 @@ export class CashCommissionService {
         paidAt: r.paid_at ? new Date(r.paid_at).toISOString() : undefined,
       })),
     );
+  }
+
+  /**
+   * GET /wallets/me/pending-commission (nurse-app wallet banner): the most urgent commission still to pay — overdue
+   * first, then the nearest deadline — or `hasPendingCommission: false`.
+   */
+  async pendingNotice(nurseId: string): Promise<PendingCommissionNotice> {
+    const next = (await this.listDebts(nurseId)).find((d) => d.status !== 'PAID');
+    if (!next) return { hasPendingCommission: false };
+    const hoursRemaining = Math.max(0, Math.ceil((Date.parse(next.dueAt) - this.nowMs()) / 3_600_000));
+    return {
+      hasPendingCommission: true,
+      bookingId: next.bookingId,
+      bookingCode: next.bookingCode,
+      amount: next.commissionAmount,
+      dueAt: next.dueAt,
+      hoursRemaining,
+      overdue: next.status === 'OVERDUE',
+      description:
+        next.status === 'OVERDUE'
+          ? `Hoa hồng ca ${next.bookingCode} đã quá hạn nộp. Tài khoản bị tạm khóa nhận ca cho tới khi nộp đủ.`
+          : `Hoa hồng 15% ca tiền mặt ${next.bookingCode} cần nộp trong ${hoursRemaining} giờ.`,
+    };
   }
 
   /** One payment code per booking: asking again returns the same transfer details. */

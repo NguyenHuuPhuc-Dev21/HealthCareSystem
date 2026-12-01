@@ -30,9 +30,9 @@ Always after the transaction: a user must never be told about a change that roll
 - **BE-1:** `cancellation-policy` (nurse cancel: `notifyUser` directly; customer cancel: `bookingNotify`),
   `shift-extend` and `prescription-rejection` (`bookingNotify`). `bookingNotify({ NURSE: type, PATIENT: type })`
   wraps a module's untyped notice: the type follows the recipient's role and `data.bookingId` is set.
-- **BE-2 (not wired yet):** `matching-radar`, `tier-lifecycle` accept an optional `notify` too. One line in their
-  singleton turns it on, e.g. `notify: bookingNotify({ NURSE: 'RADAR_URGENT', PATIENT: 'BOOKING_MATCHED' }, { priority: NotificationPriority.HIGH })`
-  — left to the owner (`RADAR_URGENT` should be HIGH).
+- **BE-2:** `matching-radar` (singleton: `RADAR_URGENT` HIGH to the nurses offered, `BOOKING_MATCHED` to the family when
+  claimed) and `tier-lifecycle` (worker.ts `setTierLifecycleNotifier`: `GPHN_EXPIRING` to the demoted nurse,
+  `BOOKING_NURSE_CANCELLED` to the families re-matched). `priority` may be per role.
 
 ## Environment
 

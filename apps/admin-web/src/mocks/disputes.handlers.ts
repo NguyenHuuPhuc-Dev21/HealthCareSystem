@@ -131,7 +131,7 @@ export const adminDisputeHandlers: Record<string, MockHandler> = {
       ...d, status: resolution, updatedAt: new Date().toISOString(),
       resolution: {
         outcome: resolution, note: notes, trustScoreDelta: result.trustScoreDelta, depositDeducted: result.depositDeducted, resolvedAt: new Date().toISOString(),
-        refundedToPatient: result.refunded > 0, releasedToNurse: result.released > 0 || result.penaltyReversed > 0,
+        refundedToPatient: result.refunded > 0, releasedToNurse: Number(result.released) > 0 || Number(result.penaltyReversed) > 0,
       },
     };
     save(list);

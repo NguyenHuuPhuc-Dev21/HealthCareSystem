@@ -244,6 +244,66 @@ describe('deposits (integration)', () => {
     });
   });
 
+  describe('bank catalogue and appeal evidence (FE-2 · migration 0034)', () => {
+    it('GET /banks lists the active Napas banks in order; a bank outside the list is refused; the short name is normalised', async () => {
+      const banks = await service.listBanks();
+      expect(banks.length).toBeGreaterThanOrEqual(40);
+      expect(banks[0]).toEqual({ code: 'VCB', bin: '970436', shortName: 'Vietcombank', name: 'Ngân hàng TMCP Ngoại thương Việt Nam' });
+      expect(banks.map((b) => b.shortName)).toEqual(expect.arrayContaining(['MBBank', 'ACB', 'Techcombank']));
+
+      const nurse = await createNurse({ deposit: 300_000 });
+      await expect(service.setBankAccount(nurse, { bank_name: 'Ngân hàng Ma', account_no: '123456789', account_holder: 'TRAN VAN HUNG' })).rejects.toMatchObject({
+        status: 400,
+        code: 'INVALID_BANK',
+      });
+      expect(await service.setBankAccount(nurse, { bank_name: 'techcombank', account_no: '19033456789', account_holder: 'TRAN VAN HUNG' })).toMatchObject({
+        bankName: 'Techcombank',
+      });
+    });
+
+    it('appeal evidence: upload URLs only for her own appealable penalty, images/PDF only; the keys are attached to the appeal', async () => {
+      const withUrls = new DepositsService({
+        read: { query },
+        withTx: (fn) => withTransaction((c) => fn(c)),
+        custodyAccount: () => CUSTODY,
+        uploadUrl: async (key) => `put://${key}`,
+      });
+      const nurse = await createNurse({ deposit: 300_000 });
+      const booking = await createBooking(nurse, { status: 'CANCELLED' });
+      const p = await tx((db) =>
+        deductPenalty(db, { nurseId: nurse, bookingId: booking, reason: PenaltyReason.NURSE_NO_SHOW, amount: 50_000, slaRuleRef: 'SRS §5.2 row 8' }, Date.now()),
+      );
+      const urls = await withUrls.evidenceUploadUrls(nurse, p!.transactionId, ['tin-nhan.png', 'giay-kham.pdf']);
+      expect(urls.map((u) => u.uploadUrl)).toEqual(urls.map((u) => `put://${u.fileId}`));
+      expect(urls[0]!.fileId).toMatch(new RegExp(`^dispute-evidence/${nurse}/`));
+      await expect(withUrls.evidenceUploadUrls(nurse, p!.transactionId, ['clip.mp4'])).rejects.toMatchObject({ code: 'UNSUPPORTED_FILE_TYPE' });
+      await expect(withUrls.evidenceUploadUrls(await createNurse(), p!.transactionId, ['a.png'])).rejects.toMatchObject({ status: 404 });
+
+      // Someone else's file (e.g. a patient record) is never accepted as evidence.
+      const stranger = await createNurse();
+      await expect(
+        withUrls.appealPenalty(nurse, p!.transactionId, {
+          reason: 'Tôi đến đúng giờ nhưng khách không mở cửa, có tin nhắn làm bằng chứng.',
+          evidenceKeys: [`dispute-evidence/${stranger}/x.png`],
+        }),
+      ).rejects.toMatchObject({ status: 400, code: 'INVALID_EVIDENCE' });
+      await expect(
+        withUrls.appealPenalty(nurse, p!.transactionId, {
+          reason: 'Tôi đến đúng giờ nhưng khách không mở cửa, có tin nhắn làm bằng chứng.',
+          evidenceKeys: [`patient-records/${nurse}/x.pdf`],
+        }),
+      ).rejects.toMatchObject({ code: 'INVALID_EVIDENCE' });
+
+      const { disputeId } = await withUrls.appealPenalty(nurse, p!.transactionId, {
+        reason: 'Tôi đến đúng giờ nhưng khách không mở cửa, có tin nhắn làm bằng chứng.',
+        evidenceKeys: urls.map((u) => u.publicUrl),
+      });
+      const n = (await pool.query(`SELECT jsonb_array_length(evidence_urls) AS n FROM disputes WHERE id = $1`, [disputeId])).rows[0].n;
+      expect(n).toBe(2);
+      await expect(withUrls.evidenceUploadUrls(nurse, p!.transactionId, ['a.png'])).rejects.toMatchObject({ code: 'ALREADY_APPEALED' });
+    });
+  });
+
   describe('closure → refund', () => {
     it('needs a bank account; WAITING_HOLD until 7 days after the last check-out; cancel before READY', async () => {
       const nurse = await createNurse({ deposit: 300_000 });

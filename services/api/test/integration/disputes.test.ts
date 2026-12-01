@@ -107,6 +107,22 @@ describe('disputes (integration)', () => {
     await closePool();
   });
 
+  it('evidence before opening (patient-web): a party gets upload URLs, then opens with those keys; others / closed window refused', async () => {
+    const nurse = await createNurse();
+    const b = await shift(nurse);
+    const urls = await service.preOpenEvidenceUploadUrls(customer.id, b.id, ['vet-thuong.jpg', 'hoa-don.pdf']);
+    expect(urls).toHaveLength(2);
+    expect(urls[0]!.uploadUrl).toBe(`put://${urls[0]!.fileId}`);
+    await expect(service.preOpenEvidenceUploadUrls(await createTestUser(pool), b.id, ['a.jpg'])).rejects.toMatchObject({ status: 403 });
+    await expect(service.preOpenEvidenceUploadUrls(customer.id, b.id, ['clip.mp4'])).rejects.toMatchObject({ code: 'UNSUPPORTED_FILE_TYPE' });
+    const late = await shift(nurse, { checkoutHoursAgo: 25 });
+    await expect(service.preOpenEvidenceUploadUrls(customer.id, late.id, ['a.jpg'])).rejects.toMatchObject({ code: 'DISPUTE_WINDOW_CLOSED' });
+
+    const { dispute_id } = await service.open(customer.id, b.id, { description: 'Vết thương chưa được thay băng đúng cách.', evidenceKeys: urls.map((u) => u.publicUrl) });
+    expect((await service.get(customer.id, false, dispute_id)).evidences).toHaveLength(2);
+    await expect(service.preOpenEvidenceUploadUrls(customer.id, b.id, ['a.jpg'])).rejects.toMatchObject({ code: 'DISPUTE_EXISTS' });
+  });
+
   it('opening freezes the settlement; one per booking; parties only; within the window; own evidence only', async () => {
     const nurse = await createNurse();
     const b = await shift(nurse);

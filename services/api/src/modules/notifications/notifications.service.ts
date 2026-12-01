@@ -186,19 +186,25 @@ async function roleFromDb(userId: string): Promise<RecipientRole | null> {
  */
 export function bookingNotify(
   types: Partial<Record<RecipientRole, string>>,
-  o: { notify?: Notify; roleOf?: (userId: string) => Promise<RecipientRole | null>; priority?: NotificationPriority } = {},
+  o: {
+    notify?: Notify;
+    roleOf?: (userId: string) => Promise<RecipientRole | null>;
+    /** One priority for everyone, or per role (e.g. HIGH only for the nurse offered an urgent shift). */
+    priority?: NotificationPriority | Partial<Record<RecipientRole, NotificationPriority>>;
+  } = {},
 ): (n: LegacyNotice) => Promise<void> {
   const notify = o.notify ?? notifyUser;
   const roleOf = o.roleOf ?? roleFromDb;
   return async (n) => {
     const role = await roleOf(n.userId);
+    const priority = typeof o.priority === 'object' ? (role ? o.priority[role] : undefined) : o.priority;
     await notify({
       userId: n.userId,
       bookingId: n.bookingId ?? null,
       type: (role && types[role]) || UNTYPED_NOTIFICATION,
       title: n.title,
       body: n.body ?? '',
-      priority: o.priority,
+      priority,
       data: n.bookingId ? { bookingId: n.bookingId } : undefined,
     });
   };

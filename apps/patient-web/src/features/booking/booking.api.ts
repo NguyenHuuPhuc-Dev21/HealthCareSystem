@@ -61,6 +61,13 @@ export function getBooking(id: string) {
 }
 
 /** Chỉ dùng khi chạy mock: giả lập webhook cổng thanh toán xác nhận đã nhận tiền. */
+/**
+ * Giả lập cổng thanh toán đã nhận tiền. Chạy mock → route mock; chạy API thật (local/demo, backend bật
+ * PAYMENT_SIMULATOR_ENABLED=true) → POST /payments/dev/simulate-escrow (BE-3 gateway-webhooks).
+ */
 export function simulatePaymentForMock(id: string) {
-  return apiClient<Booking>(`/mock/bookings/${id}/simulate-payment`, { method: 'POST' });
+  if (import.meta.env.VITE_USE_MOCK === 'true') {
+    return apiClient<Booking>(`/mock/bookings/${id}/simulate-payment`, { method: 'POST' });
+  }
+  return apiClient<Booking>('/payments/dev/simulate-escrow', { method: 'POST', body: JSON.stringify({ bookingId: id }) });
 }

@@ -240,10 +240,11 @@ export async function addVitalSigns(
   }
 
   try {
+    // Backend shift-logs (BE-2): body `{ vitals }` (schema strict)
     const res = await apiClient<MobileShiftExecutionState>(`/bookings/${bookingId}/vitals`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(vitals),
+      body: JSON.stringify({ vitals }),
     });
 
     if (!res.success && (!res.error?.code || res.error?.code === 'NETWORK_ERROR')) {
@@ -502,10 +503,11 @@ export async function executeQueuedShiftAction(action: QueuedAction): Promise<bo
 
     switch (action.type) {
       case 'ADD_VITALS': {
+        // Hàng đợi offline lưu object chỉ số → gửi lại đúng dạng `{ vitals }` của backend
         const res = await apiClient(`/bookings/${action.bookingId}/vitals`, {
           method: 'POST',
           headers,
-          body: JSON.stringify(action.payload),
+          body: JSON.stringify({ vitals: action.payload }),
         });
         return res.success;
       }

@@ -62,10 +62,12 @@ export interface ResolveResult {
   updated: boolean;
   outcome: Resolution;
   refunded: number;
-  released: number;
+  /** Backend (disputes.service) trả boolean: đã giải ngân phần của điều dưỡng hay chưa; mock trả số tiền. */
+  released: boolean | number;
   trustScoreDelta: number;
   depositDeducted: number;
-  penaltyReversed: number;
+  /** Backend trả boolean: khoản phạt ký quỹ đã được hoàn lại (kháng cáo được chấp nhận); mock trả số tiền. */
+  penaltyReversed: boolean | number;
 }
 
 export type ChatMessageType = 'TEXT' | 'IMAGE' | 'VOICE_CALL_LOG' | 'SYSTEM_ALERT';

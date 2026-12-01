@@ -6,6 +6,7 @@
  *  POST  /bookings/:id/disputes              customer or nurse; IN_PROGRESS or ≤ SETTLEMENT_COOLING_HOURS after check-out.
  *                                            Under the booking lock: dispute_status = OPEN → the settlement is frozen.
  *  POST  /disputes/:id/evidence-upload-urls  presigned PUT URLs (dispute-evidence, ≤ 5 files)
+ *  POST  /bookings/:id/disputes/evidence-upload-urls  same, BEFORE opening (a party, while a dispute may be opened)
  *  POST  /disputes/:id/rebuttal              the counter-party, once, before rebuttal_due_at → UNDER_REVIEW
  *  GET   /nurse/disputes · /patient/disputes · /disputes/:id · /admin/disputes
  *  PATCH /admin/disputes/:id/resolve         RESOLVED_NURSE → 85% released (settlements) / penalty appeal upheld → PENALTY_REVERSAL
@@ -115,6 +116,24 @@ export class DisputesService {
     const d = await repo.findDispute(this.deps.read, disputeId);
     if (!d || !isParty(d, actorId)) throw notFound('DISPUTE_NOT_FOUND', 'Dispute not found');
     if (d.status !== 'OPEN' && d.status !== 'UNDER_REVIEW') throw conflict('DISPUTE_CLOSED', 'This dispute is already resolved');
+    return this.presignEvidence(actorId, fileNames);
+  }
+
+  /**
+   * Evidence uploaded BEFORE the dispute exists (patient-web / nurse-app: pick photos, then open with their keys).
+   * Same checks as opening — a party of the booking, inside the dispute window, none open yet — so nobody gets
+   * upload URLs for a booking they could not dispute. The keys are then checked again by open().
+   */
+  async preOpenEvidenceUploadUrls(actorId: string, bookingId: string, fileNames: string[]): Promise<PresignedUploadUrlDto[]> {
+    const [b, windowHours] = await Promise.all([repo.findBooking(this.deps.read, bookingId), this.cfg('SETTLEMENT_COOLING_HOURS')]);
+    if (!b) throw forbidden('FORBIDDEN', 'You do not have access to this booking'); // no existence leak
+    const err = openError(b, actorId, windowHours, this.nowMs());
+    if (err === 'NOT_A_PARTY') throw forbidden('FORBIDDEN', 'You do not have access to this booking');
+    if (err) throw conflict(err, 'A dispute cannot be opened for this booking now');
+    return this.presignEvidence(actorId, fileNames);
+  }
+
+  private async presignEvidence(actorId: string, fileNames: string[]): Promise<PresignedUploadUrlDto[]> {
     if (fileNames.length < 1 || fileNames.length > MAX_EVIDENCE_FILES) {
       throw badRequest('VALIDATION_ERROR', `Between 1 and ${MAX_EVIDENCE_FILES} files`);
     }

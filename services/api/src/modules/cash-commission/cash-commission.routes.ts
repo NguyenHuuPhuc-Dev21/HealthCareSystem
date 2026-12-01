@@ -30,6 +30,14 @@ export function createCashCommissionRouter(service: CashCommissionService, opts:
     }),
   );
 
+  router.get(
+    '/wallets/me/pending-commission',
+    ...nurseOnly,
+    asyncHandler(async (req, res) => {
+      res.json({ success: true, data: await service.pendingNotice(req.user!.id) });
+    }),
+  );
+
   router.post(
     '/bookings/:id/commission-payment-link',
     ...nurseOnly,

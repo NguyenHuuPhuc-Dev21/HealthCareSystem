@@ -4,17 +4,22 @@
 import type { Queryable } from '../../core/database';
 import type { DisputeBookingRow, DisputeRow, Resolution } from './disputes.types';
 
-export async function lockBooking(db: Queryable, bookingId: string): Promise<DisputeBookingRow | null> {
+export async function lockBooking(db: Queryable, bookingId: string, lock = true): Promise<DisputeBookingRow | null> {
   const { rows } = await db.query<DisputeBookingRow>(
     `SELECT b.id, b.booking_code, b.customer_id, b.nurse_id, b.payment_method::text AS payment_method,
             b.payment_status::text AS payment_status, b.execution_status::text AS execution_status,
             b.dispute_status::text AS dispute_status, b.settled_at, l.checkout_time
        FROM bookings b LEFT JOIN shift_logs l ON l.booking_id = b.id
       WHERE b.id = $1
-      FOR UPDATE OF b`,
+      ${lock ? 'FOR UPDATE OF b' : ''}`,
     [bookingId],
   );
   return rows[0] ?? null;
+}
+
+/** Same row as lockBooking, without the lock (read-only checks). */
+export async function findBooking(db: Queryable, bookingId: string): Promise<DisputeBookingRow | null> {
+  return lockBooking(db, bookingId, false);
 }
 
 export async function insertDispute(
