@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pendingTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -193,12 +193,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pendingCustomer: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   pendingDate: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 2,
   },
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   rateNowText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   sectionTitle: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 10,
@@ -257,12 +257,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   customerName: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   dateText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 2,
   },
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.accentOchreSoft,
   },
   visibilityText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   textPublic: {
@@ -291,8 +291,8 @@ const styles = StyleSheet.create({
     color: tokens.colors.accentOchre,
   },
   starsText: {
-    fontSize: 16,
-    color: '#D97706',
+    fontSize: tokens.type.bodyLg,
+    color: tokens.colors.accentOchre,
   },
   tagsRow: {
     flexDirection: 'row',
@@ -306,12 +306,12 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   tagText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
   commentText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
   },
@@ -321,13 +321,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   emptyTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginTop: 4,
   },
   emptySub: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     textAlign: 'center',
     lineHeight: 20,

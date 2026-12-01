@@ -9,7 +9,10 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import { showToast } from '../../components/Toast';
 import { useNavigation } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowLeft } from 'lucide-react-native';
 import { tokens } from '../../styles/tokens';
 import {
   getAvailabilities,
@@ -152,10 +155,7 @@ export const AvailabilityScreen: React.FC = () => {
       return [...unaffected, ...replicated];
     });
 
-    Alert.alert(
-      'Sao chép thành công',
-      `Đã sao chép toàn bộ ${sourceWindows.length} khung giờ sang ${targetDays.length} ngày đã chọn.`
-    );
+    showToast(`Đã sao chép ${sourceWindows.length} khung giờ sang ${targetDays.length} ngày`);
   };
 
   // Handlers for TimeOff
@@ -196,7 +196,7 @@ export const AvailabilityScreen: React.FC = () => {
         });
         setInitialSnapshot(snapshot);
 
-        Alert.alert('Thành công', 'Lịch rảnh và ngày nghỉ của bạn đã được cập nhật thành công.');
+        showToast('Đã lưu lịch rảnh và ngày nghỉ');
       } else {
         if (res.error?.code === 'AVAILABILITY_LOCKED') {
           Alert.alert('Lỗi khóa khung giờ', res.error.message);
@@ -221,19 +221,38 @@ export const AvailabilityScreen: React.FC = () => {
   }
 
   return (
-    <View style={styles.root}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       {/* Top Header */}
       <View style={styles.topHeader}>
-        <Text style={styles.screenTitle}>Lịch rảnh & Ngày nghỉ</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={{
+              width: 44,
+              height: 44,
+              marginLeft: -8,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 10,
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Quay lại"
+          >
+            <ArrowLeft size={22} color={tokens.colors.inkPrimary} />
+          </TouchableOpacity>
+          <Text style={styles.screenTitle}>Lịch rảnh & Ngày nghỉ</Text>
+        </View>
         <Text style={styles.screenSubtitle}>
           Thiết lập khung giờ rảnh cố định theo tuần và đăng ký các ngày nghỉ cụ thể (FR-SCHED-01).
         </Text>
 
         {/* 2-Section Tabs */}
-        <View style={styles.segmentedTabs}>
+        <View style={styles.segmentedTabs} accessibilityRole="tablist">
           <TouchableOpacity
             style={[styles.segTab, activeTab === 'WEEKLY' && styles.segTabActive]}
             onPress={() => setActiveTab('WEEKLY')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'WEEKLY' }}
           >
             <Text style={[styles.segTabText, activeTab === 'WEEKLY' && styles.segTabTextActive]}>
               Khung giờ rảnh theo tuần
@@ -242,6 +261,8 @@ export const AvailabilityScreen: React.FC = () => {
           <TouchableOpacity
             style={[styles.segTab, activeTab === 'TIMEOFF' && styles.segTabActive]}
             onPress={() => setActiveTab('TIMEOFF')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'TIMEOFF' }}
           >
             <Text style={[styles.segTabText, activeTab === 'TIMEOFF' && styles.segTabTextActive]}>
               Lịch tháng & Ngày nghỉ
@@ -315,7 +336,7 @@ export const AvailabilityScreen: React.FC = () => {
         onRemoveTimeOff={handleRemoveTimeOff}
         onClose={() => setTimeOffSheetVisible(false)}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -332,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.canvas,
   },
   loadingText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginTop: 12,
   },
@@ -344,13 +365,13 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.colors.borderHairline,
   },
   screenTitle: {
-    fontSize: 22,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   screenSubtitle: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 14,
@@ -376,7 +397,7 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   segTabText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -392,13 +413,13 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   monthSectionTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   monthSectionDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 14,
@@ -418,12 +439,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bottomInfoTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   bottomInfoSub: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -441,7 +462,7 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
   },
 });

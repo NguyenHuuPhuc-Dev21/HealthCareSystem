@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   },
   bookingCodeText: {
     fontFamily: 'monospace',
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     backgroundColor: tokens.colors.canvas,
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   cashChipText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     fontWeight: '500',
   },
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   badgePaidText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -277,15 +277,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: tokens.colors.alertCrimsonBorder,
   },
   badgeOverdueText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
   },
@@ -301,19 +301,19 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   badgePendingText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
   badgeUrgent: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#FDE68A',
+    backgroundColor: tokens.colors.accentOchreSoft,
+    borderColor: tokens.colors.accentOchreBorder,
   },
   badgeUrgentText: {
     color: tokens.colors.accentOchre,
   },
   serviceNameText: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     lineHeight: 23,
@@ -332,11 +332,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   detailLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   detailValueBold: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -346,12 +346,12 @@ const styles = StyleSheet.create({
     borderTopColor: tokens.colors.borderHairline,
   },
   commissionLabel: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   commissionValue: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '900',
     color: tokens.colors.brandJadeDark,
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   },
   policyText: {
     flex: 1,
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     lineHeight: 18,
   },
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   },
   payButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
   },
   paidInfoBox: {
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   paidInfoText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },

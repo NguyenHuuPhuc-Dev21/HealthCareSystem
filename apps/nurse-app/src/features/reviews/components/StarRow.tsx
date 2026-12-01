@@ -40,8 +40,8 @@ export const StarRow: React.FC<StarRowProps> = ({
             >
               <Star
                 size={34}
-                color={filled ? '#F59E0B' : '#CBD5E1'}
-                fill={filled ? '#F59E0B' : 'transparent'}
+                color={filled ? tokens.colors.accentOchre : tokens.colors.borderStrong}
+                fill={filled ? tokens.colors.accentOchre : 'transparent'}
               />
             </TouchableOpacity>
           );
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.sm,
   },
   label: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },

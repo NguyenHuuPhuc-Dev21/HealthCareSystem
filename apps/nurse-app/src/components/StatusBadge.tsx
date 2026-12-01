@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   text: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
 });

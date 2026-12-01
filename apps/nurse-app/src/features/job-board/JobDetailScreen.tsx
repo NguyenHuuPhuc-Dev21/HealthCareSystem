@@ -161,7 +161,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
               {
                 text: 'Nạp ký quỹ',
                 onPress: () => {
-                  navigation.navigate('MainTabs' as any, { screen: 'ProfileTab' });
+                  navigation.navigate('Deposit');
                 },
               },
             ]
@@ -173,9 +173,9 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
             [
               { text: 'Đóng', style: 'cancel' },
               {
-                text: 'Nạp ký quỹ (A10)',
+                text: 'Nạp ký quỹ',
                 onPress: () => {
-                  navigation.navigate('MainTabs' as any, { screen: 'ProfileTab' });
+                  navigation.navigate('Deposit');
                 },
               },
             ]
@@ -274,7 +274,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
         {/* Direct Invite Banner */}
         {(isDirectInvite || job.isDirectInvite) && (
           <View style={styles.directInviteBanner}>
-            <Star size={20} color="#D97706" fill="#D97706" />
+            <Star size={20} color={tokens.colors.accentOchre} fill={tokens.colors.accentOchre} />
             <View style={{ flex: 1 }}>
               <Text style={styles.directInviteBannerTitle}>
                 Khách chọn đích danh bạn
@@ -289,7 +289,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
         {/* Locked warning banner */}
         {isLocked && (
           <View style={styles.lockedBanner}>
-            <Lock size={20} color="#DC2626" />
+            <Lock size={20} color={tokens.colors.alertCrimson} />
             <View style={{ flex: 1 }}>
               <Text style={styles.lockedBannerTitle}>Ca bị khóa theo cấp bậc</Text>
               <Text style={styles.lockedBannerDesc}>
@@ -441,7 +441,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
         {job.hasPrescription && (
           <View style={styles.card}>
             <View style={styles.sectionHeader}>
-              <FileCheck2 size={20} color="#D97706" />
+              <FileCheck2 size={20} color={tokens.colors.accentOchre} />
               <Text style={styles.sectionTitle}>Y lệnh & Toa thuốc đính kèm</Text>
             </View>
 
@@ -492,7 +492,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
           {Boolean(job.urgentBonus) && (
             <View style={styles.priceLine}>
               <Text style={styles.priceLineLabel}>Thưởng nóng / khẩn cấp:</Text>
-              <Text style={[styles.priceLineValue, { color: '#DC2626' }]}>
+              <Text style={[styles.priceLineValue, { color: tokens.colors.alertCrimson }]}>
                 +{job.urgentBonus!.toLocaleString('vi-VN')}đ
               </Text>
             </View>
@@ -532,7 +532,7 @@ export const JobDetailScreen: React.FC<JobDetailScreenProps> = ({
         {/* Cancellation Penalty Policy */}
         <View style={styles.penaltyCard}>
           <View style={styles.penaltyHeader}>
-            <ShieldAlert size={18} color="#DC2626" />
+            <ShieldAlert size={18} color={tokens.colors.alertCrimson} />
             <Text style={styles.penaltyTitle}>Quy định hủy ca & Phạt cam kết</Text>
           </View>
           <Text style={styles.penaltyDesc}>
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1.5,
     borderColor: '#F87171',
     borderRadius: 14,
@@ -657,29 +657,29 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   lockedBannerTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
     marginBottom: 2,
   },
   lockedBannerDesc: {
-    fontSize: 13.5,
-    color: '#991B1B',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.alertCrimsonDark,
     lineHeight: 18,
   },
   graceBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: tokens.colors.successSoft,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: tokens.colors.successBorder,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
   },
   graceBannerText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: '#065F46',
     flex: 1,
@@ -704,13 +704,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   serviceName: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
-    lineHeight: 25,
+    lineHeight: 26,
   },
   codeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 4,
   },
@@ -726,11 +726,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   rowLabel: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   rowValue: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     flex: 1,
@@ -738,19 +738,19 @@ const styles = StyleSheet.create({
   noteBox: {
     marginTop: 8,
     padding: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: tokens.colors.subtle,
     borderRadius: 10,
     borderLeftWidth: 4,
     borderLeftColor: tokens.colors.brandJade,
   },
   noteLabel: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     marginBottom: 4,
   },
   noteContent: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
   },
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -772,12 +772,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   gridLabel: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginBottom: 2,
   },
   gridValue: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
@@ -785,11 +785,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   textAmber: {
-    color: '#D97706',
+    color: tokens.colors.accentOchre,
     fontWeight: '700',
   },
   addressText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     lineHeight: 22,
@@ -797,16 +797,16 @@ const styles = StyleSheet.create({
   privacyNoteBox: {
     marginTop: 10,
     padding: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: tokens.colors.subtle,
     borderRadius: 8,
   },
   privacyNoteText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },
   prescriptionInfoText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     marginBottom: 12,
   },
@@ -817,10 +817,10 @@ const styles = StyleSheet.create({
     gap: 8,
     height: 48,
     borderRadius: 10,
-    backgroundColor: '#D97706',
+    backgroundColor: tokens.colors.accentOchre,
   },
   viewPrescriptionText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -831,42 +831,42 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   priceLineLabel: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   priceLineValue: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
   priceLineTotal: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   priceLineDeduction: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
   },
   netHighlightBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: tokens.colors.successSoft,
     padding: 14,
     borderRadius: 12,
     marginTop: 10,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: tokens.colors.successBorder,
   },
   netHighlightLabel: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: '#065F46',
   },
   netHighlightValue: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.brandJade,
   },
@@ -877,20 +877,20 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   paymentMethodLabel: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
   paymentMethodValue: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
   penaltyCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: tokens.colors.alertCrimsonBorder,
     marginBottom: 16,
   },
   penaltyHeader: {
@@ -900,13 +900,13 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   penaltyTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
   },
   penaltyDesc: {
-    fontSize: 13,
-    color: '#7F1D1D',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.alertCrimsonDark,
     lineHeight: 18,
   },
   bottomBar: {
@@ -928,7 +928,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   acceptMainButtonText: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -938,14 +938,14 @@ const styles = StyleSheet.create({
   disabledActionBox: {
     height: 54,
     borderRadius: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: tokens.colors.subtle,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   disabledActionText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#9CA3AF',
   },
@@ -953,7 +953,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: tokens.colors.accentOchreSoft,
     borderWidth: 1.5,
     borderColor: '#F0C36D',
     borderRadius: 14,
@@ -961,14 +961,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   directInviteBannerTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
-    color: '#92400E',
+    color: tokens.colors.accentOchreDark,
     marginBottom: 2,
   },
   directInviteBannerDesc: {
-    fontSize: 13.5,
-    color: '#78350F',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.accentOchreDark,
     lineHeight: 18,
   },
   directActionsRow: {
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   directDeclineBtnText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -1004,7 +1004,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   directAcceptBtnText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: '#FFFFFF',
   },

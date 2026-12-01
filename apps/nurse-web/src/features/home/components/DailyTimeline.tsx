@@ -12,7 +12,9 @@ import {
   User,
 } from 'lucide-react';
 import { ExecutionStatus } from '@healthcare-system/shared';
+import { formatClock } from '../../../lib/formatters';
 import type { ShiftExecutionState } from '../../shifts/shift.types';
+import { TRAVEL_BUFFER_MINUTES } from '../../../lib/policy-text';
 
 export interface DailyTimelineProps {
   shifts: ShiftExecutionState[];
@@ -39,7 +41,7 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              fontSize: 13.5,
+              fontSize: 'var(--text-caption)',
               fontWeight: 600,
               color: 'var(--brand-jade)',
               marginBottom: 4,
@@ -48,13 +50,13 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
             <Activity size={16} aria-hidden="true" />
             <span>LỊCH TRÌNH LÂM SÀNG</span>
           </div>
-          <h2 style={{ fontSize: 19, fontWeight: 700, margin: 0, color: 'var(--ink-primary)' }}>
+          <h2 style={{ fontSize: 'var(--text-title)', fontWeight: 700, margin: 0, color: 'var(--ink-primary)' }}>
             Nhịp làm việc hôm nay
           </h2>
         </div>
         <span
           className="chip grey"
-          style={{ fontSize: 13, padding: '4px 10px', borderRadius: 999 }}
+          style={{ fontSize: 'var(--text-caption)', padding: '4px 10px', borderRadius: 999 }}
         >
           {todayFormatted}
         </span>
@@ -76,12 +78,12 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
           }}
         >
           <Calendar size={36} style={{ color: 'var(--ink-muted)', marginBottom: 10 }} aria-hidden="true" />
-          <h3 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 6px', color: 'var(--ink-primary)' }}>
+          <h3 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 700, margin: '0 0 6px', color: 'var(--ink-primary)' }}>
             Chưa có ca trực nào trong ngày
           </h3>
           <p
             style={{
-              fontSize: 14.5,
+              fontSize: 'var(--text-body)',
               color: 'var(--ink-secondary)',
               margin: '0 auto 16px',
               maxWidth: 480,
@@ -159,9 +161,9 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                         >
                           <span
                             className="status-pill status-pill--jade tabular-nums"
-                            style={{ fontSize: 13, fontWeight: 700, padding: '2px 8px' }}
+                            style={{ fontSize: 'var(--text-caption)', fontWeight: 700, padding: '2px 8px' }}
                           >
-                            {shift.startTime} – {shift.endTime}
+                            {formatClock(shift.startTime)} – {formatClock(shift.endTime)}
                           </span>
                           <span
                             className={`status-pill ${
@@ -171,7 +173,7 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                                 ? 'status-pill--jade'
                                 : 'status-pill--neutral'
                             }`}
-                            style={{ fontSize: 12.5 }}
+                            style={{ fontSize: 'var(--text-caption)' }}
                           >
                             {isInProgress
                               ? 'Đang thực hiện'
@@ -179,14 +181,14 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                               ? 'Đã hoàn tất'
                               : 'Đã lên lịch'}
                           </span>
-                          <span style={{ fontSize: 13, color: 'var(--ink-secondary)' }}>
+                          <span style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>
                             Mã: {shift.bookingCode}
                           </span>
                         </div>
 
                         <h3
                           style={{
-                            fontSize: 16.5,
+                            fontSize: 'var(--text-body-lg)',
                             fontWeight: 700,
                             color: 'var(--ink-primary)',
                             margin: '4px 0 2px',
@@ -199,14 +201,14 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                       <div className="tabular-nums" style={{ textAlign: 'right' }}>
                         <div
                           style={{
-                            fontSize: 16.5,
+                            fontSize: 'var(--text-body-lg)',
                             fontWeight: 700,
                             color: 'var(--brand-jade)',
                           }}
                         >
                           {shift.totalAmount.toLocaleString('vi-VN')} đ
                         </div>
-                        <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                        <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>
                           {shift.scheduledHours} giờ chăm sóc
                         </div>
                       </div>
@@ -218,7 +220,7 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                         gap: 8,
-                        fontSize: 14,
+                        fontSize: 'var(--text-body)',
                         color: 'var(--ink-secondary)',
                         margin: '10px 0 14px',
                         padding: '10px 12px',
@@ -274,7 +276,7 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                         target="_blank"
                         rel="noreferrer"
                         className="btn btn-secondary btn-sm"
-                        style={{ fontSize: 13 }}
+                        style={{ fontSize: 'var(--text-caption)' }}
                       >
                         <ExternalLink size={13} />
                         Chỉ đường Maps
@@ -288,7 +290,7 @@ export const DailyTimeline: React.FC<DailyTimelineProps> = ({ shifts, loading = 
                   <div className="timeline-buffer" role="note" aria-label="Khoảng đệm di chuyển">
                     <Car size={18} style={{ flexShrink: 0 }} aria-hidden="true" />
                     <div>
-                      <b>Khoảng đệm di chuyển 60 phút (SRS §5.1)</b> — Nghỉ ngơi, chuẩn bị vô khuẩn
+                      <b>Khoảng đệm di chuyển {TRAVEL_BUFFER_MINUTES} phút</b> — Nghỉ ngơi, chuẩn bị vô khuẩn
                       và di chuyển an toàn giữa 2 ca trực.
                     </div>
                   </div>

@@ -76,11 +76,22 @@ export const HandoverCheckoutTab: React.FC<HandoverCheckoutTabProps> = ({
       return;
     }
 
-    onSubmitCheckOut({
-      finalHr: finalHr.trim(),
-      finalBp: finalBp.trim(),
-      handoverNote: handoverNote.trim(),
-    });
+    Alert.alert(
+      'Xác nhận kết thúc ca trực',
+      'Sau khi lưu báo cáo và kết thúc ca, bạn không thể chỉnh sửa hồ sơ ca này. Bạn chắc chắn muốn hoàn tất?',
+      [
+        { text: 'Kiểm tra lại', style: 'cancel' },
+        {
+          text: 'Xác nhận kết thúc ca',
+          onPress: () =>
+            onSubmitCheckOut({
+              finalHr: finalHr.trim(),
+              finalBp: finalBp.trim(),
+              handoverNote: handoverNote.trim(),
+            }),
+        },
+      ]
+    );
   };
 
   // Trạng thái sau check-out: Nếu là ca tiền mặt, hiển thị thẻ nộp hoa hồng ngay
@@ -242,13 +253,13 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   cardTitle: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
   cardSub: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
     marginBottom: 14,
@@ -262,11 +273,11 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.colors.borderHairline,
   },
   gateLabel: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   gateState: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   rowInputs: {
@@ -274,7 +285,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   inputLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
     marginBottom: 6,
@@ -285,7 +296,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
     borderRadius: 10,
     paddingHorizontal: 12,
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     backgroundColor: tokens.colors.canvas,
@@ -296,7 +307,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: tokens.colors.canvas,
     padding: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     minHeight: 96,
     textAlignVertical: 'top',
     color: tokens.colors.inkPrimary,
@@ -310,7 +321,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   noticeText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
@@ -324,23 +335,23 @@ const styles = StyleSheet.create({
   },
   checkoutBtnText: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
   },
   cashPreNotice: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: tokens.colors.accentOchreSoft,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: tokens.colors.accentOchreBorder,
     borderRadius: 12,
     padding: 12,
   },
   cashPreNoticeText: {
     flex: 1,
-    fontSize: 13.5,
-    color: '#92400E',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.accentOchreDark,
     lineHeight: 19,
     fontWeight: '500',
   },
@@ -363,14 +374,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   postCheckoutTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
     lineHeight: 23,
     marginBottom: 6,
   },
   postCheckoutSub: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
@@ -385,7 +396,7 @@ const styles = StyleSheet.create({
   },
   payNowBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
   },
   dismissBtn: {
@@ -398,7 +409,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dismissBtnText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },

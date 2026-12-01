@@ -41,7 +41,7 @@ function getTxMeta(tx: WalletTransactionDto): TxMeta {
       };
     case TxType.DEPOSIT_WITHHOLD:
       return {
-        icon: <Shield size={20} color="#0284C7" aria-hidden="true" />,
+        icon: <Shield size={20} color="var(--info)" aria-hidden="true" />,
         ticClass: 'tic pending',
         title: tx.bookingCode
           ? `Giữ lại vào ký quỹ (ân hạn) ca ${tx.bookingCode}`
@@ -50,14 +50,14 @@ function getTxMeta(tx: WalletTransactionDto): TxMeta {
       };
     case TxType.WITHDRAW:
       return {
-        icon: <Building2 size={20} color="var(--brand-jade, #166B58)" aria-hidden="true" />,
+        icon: <Building2 size={20} color="var(--brand-jade, var(--brand-jade))" aria-hidden="true" />,
         ticClass: 'tic',
         title: 'Rút tiền về ngân hàng',
         badgeLabel: 'Chuyển khoản',
       };
     case TxType.COMMISSION_PAYMENT:
       return {
-        icon: <CreditCard size={20} color="#D97706" aria-hidden="true" />,
+        icon: <CreditCard size={20} color="var(--accent-ochre)" aria-hidden="true" />,
         ticClass: 'tic pending',
         title: tx.bookingCode
           ? `Nộp hoa hồng ca tiền mặt ${tx.bookingCode}`
@@ -66,14 +66,14 @@ function getTxMeta(tx: WalletTransactionDto): TxMeta {
       };
     case TxType.PENALTY_DEDUCT:
       return {
-        icon: <AlertTriangle size={20} color="#DC2626" aria-hidden="true" />,
+        icon: <AlertTriangle size={20} color="var(--alert-crimson)" aria-hidden="true" />,
         ticClass: 'tic rejected',
         title: tx.bookingCode ? `Phạt vi phạm SLA ca ${tx.bookingCode}` : 'Phạt trừ ký quỹ SLA',
         badgeLabel: 'Trừ ký quỹ',
       };
     case TxType.PENALTY_REVERSAL:
       return {
-        icon: <RotateCcw size={20} color="var(--brand-jade, #166B58)" aria-hidden="true" />,
+        icon: <RotateCcw size={20} color="var(--brand-jade, var(--brand-jade))" aria-hidden="true" />,
         ticClass: 'tic',
         title: tx.bookingCode
           ? `Hoàn lại khoản phạt ca ${tx.bookingCode}`
@@ -82,21 +82,21 @@ function getTxMeta(tx: WalletTransactionDto): TxMeta {
       };
     case TxType.TOPUP:
       return {
-        icon: <Shield size={20} color="var(--brand-jade, #166B58)" aria-hidden="true" />,
+        icon: <Shield size={20} color="var(--brand-jade, var(--brand-jade))" aria-hidden="true" />,
         ticClass: 'tic',
         title: 'Nạp ký quỹ qua VietQR',
         badgeLabel: 'Ví ký quỹ',
       };
     case TxType.DEPOSIT_REFUND:
       return {
-        icon: <RefreshCw size={20} color="var(--brand-jade, #166B58)" aria-hidden="true" />,
+        icon: <RefreshCw size={20} color="var(--brand-jade, var(--brand-jade))" aria-hidden="true" />,
         ticClass: 'tic',
         title: 'Hoàn ký quỹ khi đóng tài khoản',
         badgeLabel: 'Chi hoàn',
       };
     default:
       return {
-        icon: <FileText size={20} color="var(--text-secondary, #64748B)" aria-hidden="true" />,
+        icon: <FileText size={20} color="var(--text-secondary, var(--ink-secondary))" aria-hidden="true" />,
         ticClass: 'tic',
         title: tx.description || 'Giao dịch ví',
         badgeLabel: 'Giao dịch',
@@ -124,10 +124,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     <div className="card" style={{ padding: '22px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <h3 style={{ color: 'var(--navy, #0F172A)', fontSize: '18px', margin: 0, fontWeight: 800 }}>
+          <h3 style={{ color: 'var(--navy, var(--ink-primary))', fontSize: 'var(--text-title)', margin: 0, fontWeight: 800 }}>
             Lịch sử giao dịch
           </h3>
-          <p style={{ fontSize: '14px', color: 'var(--text-secondary, #64748B)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '4px 0 0' }}>
             Sổ cái minh bạch, ghi nhận liên tục — không sửa, không xóa
           </p>
         </div>
@@ -154,7 +154,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
               onClick={() => onFilterChange(tab.key)}
               style={{
                 padding: '6px 16px',
-                fontSize: '14.5px',
+                fontSize: 'var(--text-body)',
                 fontWeight: isActive ? 900 : 500,
                 borderRadius: 8,
                 borderWidth: isActive ? 2 : 1,
@@ -177,7 +177,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           style={{
             padding: '36px 16px',
             textAlign: 'center',
-            color: 'var(--text-secondary, #64748B)',
+            color: 'var(--text-secondary, var(--ink-secondary))',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
@@ -186,19 +186,19 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                 width: 56,
                 height: 56,
                 borderRadius: '50%',
-                background: 'var(--surface-subtle, #F1F5F9)',
+                background: 'var(--surface-subtle, var(--surface-subtle))',
                 display: 'grid',
                 placeItems: 'center',
-                color: 'var(--text-secondary, #64748B)',
+                color: 'var(--text-secondary, var(--ink-secondary))',
               }}
             >
               <Inbox size={28} />
             </div>
           </div>
-          <p style={{ fontWeight: 800, fontSize: '16px', color: 'var(--navy, #0F172A)', margin: 0 }}>
+          <p style={{ fontWeight: 800, fontSize: 'var(--text-body-lg)', color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
             Chưa có giao dịch nào phù hợp
           </p>
-          <p style={{ fontSize: '14px', margin: '6px 0 0' }}>
+          <p style={{ fontSize: 'var(--text-body)', margin: '6px 0 0' }}>
             Các biến động số dư khi quyết toán, rút tiền hoặc nạp ký quỹ sẽ hiển thị tại đây.
           </p>
         </div>
@@ -217,15 +217,15 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <b style={{ color: 'var(--navy, #0F172A)', fontSize: '15.5px' }}>{meta.title}</b>
+                    <b style={{ color: 'var(--navy, var(--ink-primary))', fontSize: 'var(--text-body)' }}>{meta.title}</b>
                     <span
                       style={{
-                        fontSize: '12px',
+                        fontSize: 'var(--text-caption)',
                         fontWeight: 700,
                         padding: '2px 7px',
                         borderRadius: 6,
-                        background: 'var(--surface-subtle, #F1F5F9)',
-                        color: 'var(--text-secondary, #64748B)',
+                        background: 'var(--surface-subtle, var(--surface-subtle))',
+                        color: 'var(--text-secondary, var(--ink-secondary))',
                       }}
                     >
                       {meta.badgeLabel}
@@ -235,8 +235,8 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                   <p
                     style={{
                       margin: '4px 0 0',
-                      color: 'var(--text-secondary, #64748B)',
-                      fontSize: '14px',
+                      color: 'var(--text-secondary, var(--ink-secondary))',
+                      fontSize: 'var(--text-body)',
                       lineHeight: 1.4,
                     }}
                   >
@@ -246,8 +246,8 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                   <div
                     style={{
                       marginTop: 4,
-                      fontSize: '13px',
-                      color: 'var(--muted, #94A3B8)',
+                      fontSize: 'var(--text-caption)',
+                      color: 'var(--muted, var(--border-strong))',
                     }}
                   >
                     {formatDateTime(tx.createdAt)}
@@ -257,7 +257,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                 <div
                   className={`amt ${isNegative ? 'neg' : isPositive ? 'pos' : ''}`}
                   style={{
-                    fontSize: '17px',
+                    fontSize: 'var(--text-body-lg)',
                     fontWeight: 900,
                     textAlign: 'right',
                     fontVariantNumeric: 'tabular-nums',
@@ -282,7 +282,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
             disabled={loadingMore}
             style={{
               padding: '10px 24px',
-              fontSize: '15px',
+              fontSize: 'var(--text-body)',
               fontWeight: 700,
               borderRadius: 10,
               cursor: 'pointer',

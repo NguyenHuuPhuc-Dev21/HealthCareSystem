@@ -1,4 +1,6 @@
 import React, { useId, useState, useEffect } from 'react';
+import { mobilityLabel } from '../../lib/clinical-labels';
+import { formatIsoDate } from '../../lib/formatters';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -36,6 +38,7 @@ import {
   DEFAULT_SETTLEMENT_COOLING_HOURS,
   ExecutionStatus,
 } from '@healthcare-system/shared';
+import { CANCEL_FREE_HOURS, TRUST_CANCEL_EARLY, TRUST_CANCEL_LATE } from '../../lib/policy-text';
 
 export const ShiftDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -197,7 +200,7 @@ export const ShiftDetailPage: React.FC = () => {
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '60px 0' }}>
-        <p style={{ fontSize: 18, color: 'var(--ink-secondary)' }}>Đang tải thông tin chi tiết ca trực...</p>
+        <p style={{ fontSize: 'var(--text-title)', color: 'var(--ink-secondary)' }}>Đang tải thông tin chi tiết ca trực...</p>
       </div>
     );
   }
@@ -258,7 +261,7 @@ export const ShiftDetailPage: React.FC = () => {
         <Link
           to={backPath}
           className="btn btn-secondary btn-sm"
-          style={{ fontSize: 14 }}
+          style={{ fontSize: 'var(--text-body)' }}
         >
           <ArrowLeft size={16} aria-hidden="true" />
           {backLabel}
@@ -278,9 +281,9 @@ export const ShiftDetailPage: React.FC = () => {
               gap: 12,
               padding: '14px 18px',
               borderRadius: 12,
-              background: '#FFFBEB',
+              background: 'var(--accent-ochre-soft)',
               border: '1.5px solid var(--accent-ochre)',
-              color: '#78350F',
+              color: 'var(--accent-ochre-dark)',
               marginBottom: 18,
               flexWrap: 'wrap',
             }}
@@ -288,9 +291,9 @@ export const ShiftDetailPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Scale size={22} style={{ flexShrink: 0, color: 'var(--accent-ochre)' }} aria-hidden="true" />
               <div>
-                <b style={{ fontSize: 15.5 }}>Ca trực đang có khiếu nại ({existingDispute.id})</b>
-                <div style={{ fontSize: 13.5, marginTop: 2 }}>
-                  Theo quy định FR-DISP-01, việc quyết toán thù lao ca trực đang được{' '}
+                <b style={{ fontSize: 'var(--text-body)' }}>Ca trực đang có khiếu nại ({existingDispute.id})</b>
+                <div style={{ fontSize: 'var(--text-caption)', marginTop: 2 }}>
+                  Theo quy định, việc quyết toán thù lao ca trực đang được{' '}
                   <b>tạm dừng đóng băng</b> cho đến khi Ban quản trị hoàn tất thẩm tra.
                 </div>
               </div>
@@ -301,8 +304,8 @@ export const ShiftDetailPage: React.FC = () => {
               style={{
                 background: '#fff',
                 borderColor: 'var(--accent-ochre)',
-                color: '#78350F',
-                fontSize: 13.5,
+                color: 'var(--accent-ochre-dark)',
+                fontSize: 'var(--text-caption)',
               }}
             >
               <span>Xem chi tiết khiếu nại</span>
@@ -323,7 +326,7 @@ export const ShiftDetailPage: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            fontSize: 16,
+            fontSize: 'var(--text-body-lg)',
             fontWeight: 600,
           }}
         >
@@ -344,7 +347,7 @@ export const ShiftDetailPage: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            fontSize: 16,
+            fontSize: 'var(--text-body-lg)',
             fontWeight: 600,
           }}
         >
@@ -356,7 +359,7 @@ export const ShiftDetailPage: React.FC = () => {
       {/* Page Head matching Screen N5 */}
       <div className="page-head" style={{ marginBottom: 20 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800 }}>{job.serviceName}</h1>
+          <h1 style={{ margin: 0, fontSize: 'var(--text-headline)', fontWeight: 800 }}>{job.serviceName}</h1>
           <p style={{ margin: '6px 0 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span>Đơn {job.code}</span> ·
             <span>{job.date} {job.startTime} – {job.endTime}</span> ·
@@ -368,7 +371,7 @@ export const ShiftDetailPage: React.FC = () => {
             {existingDispute &&
             (existingDispute.status === DisputeStatus.OPEN ||
               existingDispute.status === DisputeStatus.UNDER_REVIEW) ? (
-              <span className="chip" style={{ background: '#FEE2E2', color: '#991B1B', fontWeight: 700 }}>
+              <span className="chip" style={{ background: 'var(--alert-crimson-soft)', color: 'var(--alert-crimson-dark)', fontWeight: 700 }}>
                 ⚠️ Đang có khiếu nại
               </span>
             ) : null}
@@ -377,7 +380,7 @@ export const ShiftDetailPage: React.FC = () => {
             ) : job.status === 'CONFIRMED' ? (
               <span className="chip teal">Đã xác nhận</span>
             ) : (
-              <span className="chip" style={{ background: '#FEF3C7', color: '#92400E' }}>Đang mở nhận</span>
+              <span className="chip" style={{ background: 'var(--accent-ochre-soft)', color: 'var(--accent-ochre-dark)' }}>Đang mở nhận</span>
             )}
           </p>
         </div>
@@ -391,12 +394,12 @@ export const ShiftDetailPage: React.FC = () => {
               style={{
                 height: 52,
                 color: 'var(--alert-crimson)',
-                borderColor: '#FECACA',
-                background: '#FFF5F5',
+                borderColor: 'var(--alert-crimson-border)',
+                background: 'var(--alert-crimson-soft)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 8,
-                fontSize: 15,
+                fontSize: 'var(--text-body)',
                 fontWeight: 600,
               }}
             >
@@ -409,7 +412,7 @@ export const ShiftDetailPage: React.FC = () => {
             <button
               className="btn btn-primary btn-lg"
               type="button"
-              style={{ fontSize: 17, height: 52 }}
+              style={{ fontSize: 'var(--text-body-lg)', height: 52 }}
               onClick={() => navigate(`/shifts/${job.id}/execute`)}
             >
               Mở bảng điều hành ca trực
@@ -418,7 +421,7 @@ export const ShiftDetailPage: React.FC = () => {
             <button
               className="btn btn-primary btn-lg"
               type="button"
-              style={{ fontSize: 17, minHeight: 52 }}
+              style={{ fontSize: 'var(--text-body-lg)', minHeight: 52 }}
               disabled={loadingCheckIn}
               onClick={handleOpenCheckIn}
             >
@@ -428,7 +431,7 @@ export const ShiftDetailPage: React.FC = () => {
             <button
               className="btn btn-primary btn-lg tabular-nums"
               type="button"
-              style={{ fontSize: 17, height: 52, minWidth: 180 }}
+              style={{ fontSize: 'var(--text-body-lg)', height: 52, minWidth: 180 }}
               onClick={handleAccept}
               disabled={isAccepting}
             >
@@ -449,32 +452,36 @@ export const ShiftDetailPage: React.FC = () => {
                   {getInitials(job.patientName)}
                 </span>
                 <div>
-                  <h3 style={{ color: 'var(--navy)', fontSize: 19, margin: 0, fontWeight: 800 }}>
+                  <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', margin: 0, fontWeight: 800 }}>
                     {job.patientName} · {job.patientAge} tuổi
                   </h3>
                   <p style={{ color: 'var(--slate)', margin: '3px 0 0 0' }}>
-                    Vận động: <strong style={{ color: 'var(--navy)' }}>{job.mobilityStatus || 'Hỗ trợ di chuyển'}</strong>
+                    Vận động: <strong style={{ color: 'var(--navy)' }}>{mobilityLabel(job.mobilityStatus)}</strong>
                     {job.patientWeight ? ` · Cân nặng ${job.patientWeight} kg` : ''}
                   </p>
                 </div>
               </div>
 
-              <div className="kv">
-                <span>Tình trạng</span>
-                <b>{job.medicalCondition || job.note || 'Cần chăm sóc y tế tại nhà'}</b>
-              </div>
-              <div className="kv">
-                <span>Tiền sử</span>
-                <b>{job.medicalHistory || 'Chưa ghi nhận bệnh nền đặc biệt'}</b>
-              </div>
-              <div className="kv">
-                <span>Dị ứng</span>
-                <b style={{ color: 'var(--red)' }}>{job.allergies || 'Không có dị ứng ghi nhận'}</b>
-              </div>
-              <div className="kv">
-                <span>Nguy cơ truyền nhiễm</span>
-                <b>{job.contagionRisk || 'Không có'}</b>
-              </div>
+              {/* Không điền chữ mẫu cho dữ liệu y tế ("Không có dị ứng ghi nhận"…): thiếu thì nói là chưa có. */}
+              {(
+                [
+                  ['Tình trạng', job.medicalCondition || job.note],
+                  ['Tiền sử', job.medicalHistory],
+                  ['Dị ứng', job.allergies],
+                  ['Nguy cơ truyền nhiễm', job.contagionRisk],
+                ] as Array<[string, string | undefined]>
+              ).map(([label, value]) => (
+                <div className="kv" key={label}>
+                  <span>{label}</span>
+                  {value ? (
+                    <b style={label === 'Dị ứng' ? { color: 'var(--red)' } : undefined}>{value}</b>
+                  ) : (
+                    <span style={{ color: 'var(--ink-secondary)' }}>
+                      {isConfirmedOrInProgress ? 'Chưa có thông tin — hỏi người nhà khi tới nơi' : 'Hiển thị sau khi nhận ca'}
+                    </span>
+                  )}
+                </div>
+              ))}
 
               <p style={{ marginTop: 14, marginBottom: 0 }}>
                 <span className="chip amber" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -484,13 +491,14 @@ export const ShiftDetailPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Doctor Prescription */}
+            {/* Doctor Prescription — chỉ khi ca thật sự có y lệnh */}
+            {job.hasPrescription ? (
             <div className="card" style={{ padding: '22px 24px' }}>
-              <h3 style={{ color: 'var(--navy)', fontSize: 18, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <FileText size={18} color="var(--blue)" />
                 Y lệnh bác sĩ đính kèm
               </h3>
-              <p style={{ color: 'var(--slate)', fontSize: 15, marginBottom: 13 }}>
+              <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', marginBottom: 13 }}>
                 Ảnh y lệnh do khách tải lên khi đặt ca. Đối chiếu bản gốc tại chỗ trước khi can thiệp.
               </p>
 
@@ -499,14 +507,17 @@ export const ShiftDetailPage: React.FC = () => {
                   <FileText size={24} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <h4 style={{ margin: 0, fontSize: 15, color: 'var(--navy)' }}>
-                    {job.prescriptionFileName || `ylenh_${job.code.toLowerCase()}.jpg`}
+                  <h4 style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--navy)' }}>
+                    {job.prescriptionFileName || 'Ảnh y lệnh người nhà tải lên'}
                   </h4>
-                  <p style={{ margin: '2px 0 0 0', fontSize: 13.5, color: 'var(--slate)' }}>
-                    Ngày kê đơn: {job.prescriptionPrescribedDate || '26/10/2026'} · Còn trong hạn {job.prescriptionExpiryDays || 7} ngày
+                  <p style={{ margin: '2px 0 0 0', fontSize: 'var(--text-caption)', color: 'var(--slate)' }}>
+                    {job.prescriptionPrescribedDate
+                      ? `Ngày kê đơn: ${formatIsoDate(job.prescriptionPrescribedDate)}`
+                      : 'Chưa có ngày kê đơn'}
+                    {job.prescriptionExpiryDays ? ` · Còn trong hạn ${job.prescriptionExpiryDays} ngày` : ''}
                   </p>
                 </div>
-                <span className="chip teal" style={{ marginLeft: 'auto' }}>Đã đối chiếu sơ bộ ✓</span>
+                <span className="chip amber" style={{ marginLeft: 'auto' }}>Đối chiếu tại chỗ</span>
               </div>
 
               <div style={{ marginTop: 16 }}>
@@ -530,7 +541,7 @@ export const ShiftDetailPage: React.FC = () => {
               </div>
 
               {reportedMismatch ? (
-                <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 10, background: '#FEF2F2', color: 'var(--red)', fontSize: 14 }}>
+                <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 10, background: 'var(--alert-crimson-soft)', color: 'var(--red)', fontSize: 'var(--text-body)' }}>
                   ✓ Đã gửi báo cáo y lệnh không khớp tới đội ngũ điều phối và ghi nhận quyền miễn phạt.
                 </div>
               ) : (
@@ -545,25 +556,32 @@ export const ShiftDetailPage: React.FC = () => {
                 </button>
               )}
 
-              <p style={{ fontSize: 14, color: 'var(--muted)', marginTop: 9, marginBottom: 0 }}>
+              <p style={{ fontSize: 'var(--text-body)', color: 'var(--muted)', marginTop: 9, marginBottom: 0 }}>
                 Nếu y lệnh giả mạo, hết hạn hoặc thuốc không khớp: ca hủy ngay, bạn <b>không bị phạt</b> và được hỗ trợ chi phí đi lại.
               </p>
             </div>
+            ) : null}
           </div>
 
           {/* Right Column: Address, Map, Financials & Cancel Policy */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             {/* Address */}
             <div className="card" style={{ padding: '22px 24px' }}>
-              <h3 style={{ color: 'var(--navy)', fontSize: 18, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <MapPin size={18} color="var(--teal)" />
                 Địa chỉ làm ca
               </h3>
-              <p style={{ fontSize: 16, margin: '0 0 12px 0' }}>
-                <strong style={{ color: 'var(--navy)' }}>
-                  {job.fullAddress || `Số 25 Quang Trung, Hải Châu 1, Hải Châu, Đà Nẵng`}
-                </strong>
-              </p>
+              {job.fullAddress ? (
+                <p style={{ fontSize: 'var(--text-body-lg)', margin: '0 0 12px 0' }}>
+                  <strong style={{ color: 'var(--navy)' }}>{job.fullAddress}</strong>
+                </p>
+              ) : (
+                <p style={{ fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', margin: '0 0 12px 0' }}>
+                  {isConfirmedOrInProgress
+                    ? 'Chưa có địa chỉ chi tiết — liên hệ người nhà qua tin nhắn trong ca.'
+                    : 'Địa chỉ đầy đủ được bảo mật và hiển thị sau khi bạn nhận ca.'}
+                </p>
+              )}
 
               <div className="map-ph" style={{ height: 180 }}>
                 <span className="gps-chip">
@@ -571,11 +589,12 @@ export const ShiftDetailPage: React.FC = () => {
                   Cách bạn {job.distanceKm} km
                 </span>
                 <div className="pin">
-                  <MapPin size={32} color="#DC2626" fill="#DC2626" />
+                  <MapPin size={32} color="var(--alert-crimson)" fill="var(--alert-crimson)" />
                 </div>
                 <div className="pin-label">Nhà bệnh nhân {job.patientName}</div>
               </div>
 
+              {job.fullAddress || job.district ? (
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                   job.fullAddress || job.district
@@ -588,19 +607,20 @@ export const ShiftDetailPage: React.FC = () => {
                 <Navigation size={16} aria-hidden="true" style={{ marginRight: 6 }} />
                 Chỉ đường (Google Maps)
               </a>
+              ) : null}
 
               <div className="contact-person-card">
                 <div className="contact-person-card__info">
-                  <div className="avatar" style={{ background: '#E2E8F0', color: 'var(--navy)' }}>
+                  <div className="avatar" style={{ background: 'var(--border-hairline)', color: 'var(--navy)' }}>
                     {job.customerName ? getInitials(job.customerName) : 'KH'}
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <strong style={{ color: 'var(--navy)', display: 'block', fontSize: 16 }}>
+                    <strong style={{ color: 'var(--navy)', display: 'block', fontSize: 'var(--text-body-lg)' }}>
                       {job.customerName || 'Người nhà bệnh nhân'}
                     </strong>
-                    <span style={{ color: 'var(--slate)', fontSize: 14, display: 'block', marginTop: 2 }}>
+                    <span style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', display: 'block', marginTop: 2 }}>
                       {isConfirmedOrInProgress
-                        ? `Người đặt ca · SĐT: ${job.customerPhoneMasked || '0905 ••• 123'}`
+                        ? `Người đặt ca · SĐT: ${job.customerPhoneMasked || '•••• ••• •••'}`
                         : 'Người đặt ca · SĐT được bảo mật cho tới khi nhận ca'}
                     </span>
                   </div>
@@ -621,20 +641,18 @@ export const ShiftDetailPage: React.FC = () => {
                     <button
                       className="btn btn-secondary btn-sm"
                       type="button"
-                      onClick={() => {
-                        alert(
-                          `Tổng đài gọi thoại ẩn danh CareNest (FR-CHAT-01) đang kết nối tới ${job.customerPhoneMasked || '0905 ••• 123'}...`
-                        );
-                      }}
+                      disabled
+                      aria-disabled="true"
+                      title="Cuộc gọi trong ứng dụng sẽ có ở bản cập nhật sau — hiện hãy nhắn tin"
                     >
-                      <Phone size={15} aria-hidden="true" /> Gọi
+                      <Phone size={15} aria-hidden="true" /> Gọi (sắp có)
                     </button>
                   </div>
                 ) : (
                   <div
                     style={{
                       marginTop: 10,
-                      fontSize: 12.5,
+                      fontSize: 'var(--text-caption)',
                       color: 'var(--muted)',
                       display: 'flex',
                       alignItems: 'center',
@@ -642,7 +660,7 @@ export const ShiftDetailPage: React.FC = () => {
                     }}
                   >
                     <Lock size={13} aria-hidden="true" />
-                    <span>Kênh nhắn tin &amp; gọi thoại sẽ mở sau khi bạn nhận ca (FR-CHAT-01).</span>
+                    <span>Kênh nhắn tin &amp; gọi thoại sẽ mở sau khi bạn nhận ca.</span>
                   </div>
                 )}
               </div>
@@ -650,7 +668,7 @@ export const ShiftDetailPage: React.FC = () => {
 
             {/* Financials */}
             <div className="card" style={{ padding: '22px 24px' }}>
-              <h3 style={{ color: 'var(--navy)', fontSize: 18, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <CreditCard size={18} color="var(--teal)" />
                 Chi tiết tiền ca
               </h3>
@@ -678,18 +696,18 @@ export const ShiftDetailPage: React.FC = () => {
                 <span>Bạn nhận sau quyết toán</span>
                 <span style={{ color: 'var(--teal)' }}>{netEarnings.toLocaleString('vi-VN')}đ</span>
               </div>
-              <p style={{ fontSize: 14, color: 'var(--muted)', marginTop: 9, marginBottom: 0 }}>
+              <p style={{ fontSize: 'var(--text-body)', color: 'var(--muted)', marginTop: 9, marginBottom: 0 }}>
                 Quyết toán sau khi kết thúc ca {DEFAULT_SETTLEMENT_COOLING_HOURS} giờ nếu không có khiếu nại, hoặc sớm hơn khi khách xác nhận.
               </p>
             </div>
 
             {/* Cancellation Rule */}
             <div className="card" style={{ padding: '20px 24px', borderColor: '#F3C2C2' }}>
-              <h3 style={{ color: 'var(--red)', fontSize: 17, marginBottom: 5 }}>Hủy ca này</h3>
-              <p style={{ color: 'var(--slate)', fontSize: 15, margin: 0 }}>
-                Hủy bây giờ (trước giờ hẹn trên 12 giờ): <b style={{ color: 'var(--navy)' }}>−5 điểm TrustScore</b>, không phạt tiền.
+              <h3 style={{ color: 'var(--red)', fontSize: 'var(--text-body-lg)', marginBottom: 5 }}>Hủy ca này</h3>
+              <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', margin: 0 }}>
+                Hủy bây giờ (trước giờ hẹn trên {CANCEL_FREE_HOURS} giờ): <b style={{ color: 'var(--navy)' }}>−{TRUST_CANCEL_EARLY} điểm uy tín</b>, không phạt tiền.
                 <br />
-                Hủy trong vòng 12 giờ trước ca: <b style={{ color: 'var(--navy)' }}>−20 điểm TrustScore, trừ {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ) từ ký quỹ</b> — khoản phạt chuyển thành thưởng nóng cho điều dưỡng thay thế.
+                Hủy trong vòng {CANCEL_FREE_HOURS} giờ trước ca: <b style={{ color: 'var(--navy)' }}>−{TRUST_CANCEL_LATE} điểm uy tín, trừ {penaltyPercent}% giá trị ca ({penaltyAmount.toLocaleString('vi-VN')}đ) từ ký quỹ</b> — khoản phạt chuyển thành thưởng nóng cho điều dưỡng thay thế.
               </p>
               {cancelNotice ? (
                 <div className="alert-info" style={{ marginTop: 12, marginBottom: 0 }}>
@@ -712,7 +730,7 @@ export const ShiftDetailPage: React.FC = () => {
         {/* Cancel Shift Confirmation Modal */}
         <Modal open={showCancelModal} onClose={() => setShowCancelModal(false)} titleId={cancelModalTitleId} maxWidth={500}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <h2 id={cancelModalTitleId} style={{ margin: 0, fontSize: 20, color: 'var(--red)', fontWeight: 800 }}>
+            <h2 id={cancelModalTitleId} style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--red)', fontWeight: 800 }}>
               Xác nhận yêu cầu hủy ca
             </h2>
             <ModalCloseButton onClick={() => setShowCancelModal(false)} />
@@ -722,15 +740,15 @@ export const ShiftDetailPage: React.FC = () => {
             style={{
               padding: 12,
               borderRadius: 10,
-              background: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#991B1B',
-              fontSize: 14,
+              background: 'var(--alert-crimson-soft)',
+              border: '1px solid var(--alert-crimson-border)',
+              color: 'var(--alert-crimson-dark)',
+              fontSize: 'var(--text-body)',
               marginBottom: 16,
               lineHeight: 1.5,
             }}
           >
-            Hủy ca sau khi đã xác nhận sẽ ảnh hưởng tới <strong>TrustScore (−5 đến −20 điểm)</strong> và có thể bị trừ <strong>{penaltyPercent}% ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> nếu hủy trong vòng 12 giờ trước giờ hẹn.
+            Hủy ca sau khi đã xác nhận sẽ ảnh hưởng tới <strong>Điểm uy tín (−{TRUST_CANCEL_EARLY} đến −{TRUST_CANCEL_LATE} điểm)</strong> và có thể bị trừ <strong>{penaltyPercent}% ({penaltyAmount.toLocaleString('vi-VN')}đ)</strong> nếu hủy trong vòng 12 giờ trước giờ hẹn.
           </div>
 
           <form
@@ -745,7 +763,7 @@ export const ShiftDetailPage: React.FC = () => {
             <div style={{ marginBottom: 14 }}>
               <label
                 htmlFor={`${cancelBaseId}-reason`}
-                style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}
+                style={{ display: 'block', fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}
               >
                 Lý do hủy ca
               </label>
@@ -766,14 +784,14 @@ export const ShiftDetailPage: React.FC = () => {
             <div style={{ marginBottom: 18 }}>
               <label
                 htmlFor={`${cancelBaseId}-note`}
-                style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}
+                style={{ display: 'block', fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}
               >
                 Ghi chú thêm cho điều phối viên (tùy chọn)
               </label>
               <textarea
                 id={`${cancelBaseId}-note`}
                 className="input"
-                style={{ width: '100%', minHeight: 80, padding: 10, fontSize: 14 }}
+                style={{ width: '100%', minHeight: 80, padding: 10, fontSize: 'var(--text-body)' }}
                 placeholder="Mô tả ngắn để bộ phận điều phối sắp xếp điều dưỡng thay thế..."
                 value={cancelNote}
                 onChange={(e) => setCancelNote(e.target.value)}

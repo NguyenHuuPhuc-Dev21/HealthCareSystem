@@ -175,6 +175,7 @@ export const GphnStep: React.FC<GphnStepProps> = ({
               placeholder="2020-05-15"
               placeholderTextColor={tokens.colors.inkMuted}
               keyboardType="numbers-and-punctuation"
+              maxLength={10}
               accessibilityLabel="Ngày cấp GPHN"
             />
           </View>
@@ -190,6 +191,7 @@ export const GphnStep: React.FC<GphnStepProps> = ({
               placeholder="2027-05-15"
               placeholderTextColor={tokens.colors.inkMuted}
               keyboardType="numbers-and-punctuation"
+              maxLength={10}
               accessibilityLabel="Ngày hết hạn GPHN"
             />
             {isExpired ? (
@@ -225,7 +227,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   stepSubtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginBottom: 16,
@@ -277,12 +279,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   choiceTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   choiceSubtitle: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -300,13 +302,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tier1NoticeTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
     marginBottom: 4,
   },
   tier1NoticeDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkPrimary,
     lineHeight: 19,
   },
@@ -317,7 +319,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   fieldLabel: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
@@ -340,7 +342,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   fieldHint: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 4,
   },
@@ -356,7 +358,7 @@ const styles = StyleSheet.create({
   errorAlertText: {
     flex: 1,
     color: tokens.colors.alertCrimson,
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     lineHeight: 18,
     fontWeight: '600',
   },

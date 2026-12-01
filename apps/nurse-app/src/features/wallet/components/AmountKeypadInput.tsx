@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.alertCrimson,
   },
   selectAllText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJade,
     textDecorationLine: 'underline',
@@ -230,13 +230,13 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    fontSize: 28,
+    fontSize: tokens.type.display,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     paddingVertical: 0,
   },
   currencySuffix: {
-    fontSize: 24,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     marginLeft: 4,
@@ -259,13 +259,13 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   errorText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
     flex: 1,
   },
   hintText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 6,
   },
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   presetChipText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },

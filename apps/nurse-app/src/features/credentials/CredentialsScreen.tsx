@@ -350,8 +350,8 @@ export const CredentialsScreen: React.FC<CredentialsScreenProps> = ({ navigation
             <View style={styles.docInfo}>
               <Text style={styles.docName}>Giấy phép hành nghề (GPHN)</Text>
               <Text style={styles.docSub}>
-                Số: <Text style={styles.boldText}>{profile?.gphn_number || '00123/GPHN-ĐN'}</Text>
-                {'\n'}Phạm vi: {profile?.scope_of_practice || 'Điều dưỡng đa khoa'}
+                Số: <Text style={styles.boldText}>{profile?.gphn_number || 'Chưa cập nhật'}</Text>
+                {'\n'}Phạm vi: {profile?.scope_of_practice || 'Chưa cập nhật'}
                 {expiryDate ? `\nHết hạn: ${expiryDate}` : ''}
               </Text>
 
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   topBarTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -512,12 +512,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   tierHeroTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   tierHeroDesc: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginBottom: 14,
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
   },
   msgBannerText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.brandJadeDark,
   },
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: tokens.colors.accentOchreSoft,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: tokens.colors.accentOchre,
@@ -587,37 +587,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   alertExpiredTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
     marginBottom: 4,
   },
   alertExpiredDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
     marginBottom: 10,
   },
   alertExpiringTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
     marginBottom: 4,
   },
   alertExpiringDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
     marginBottom: 10,
   },
   alertPendingTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
     marginBottom: 4,
   },
   alertPendingDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
     marginBottom: 10,
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   },
   alertActionBtnText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   alertActionBtnOchre: {
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
   },
   alertActionBtnOchreText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   simApproveBtn: {
@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
   },
   simApproveBtnText: {
     color: tokens.colors.brandJadeDark,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   sectionHeader: {
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   sectionTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -719,13 +719,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   docName: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   docSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 19,
   },
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   daysChip: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -767,17 +767,17 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statusApproved: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
   statusRejected: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },
   statusPending: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: tokens.colors.alertCrimson,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     flex: 1,
   },
   retryBtn: {
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
   },
   retryBtnText: {
     color: tokens.colors.alertCrimson,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   devCard: {
@@ -815,13 +815,13 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   devCardTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     marginBottom: 4,
   },
   devCardDesc: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
     marginBottom: 10,
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   devSmallBtnText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },

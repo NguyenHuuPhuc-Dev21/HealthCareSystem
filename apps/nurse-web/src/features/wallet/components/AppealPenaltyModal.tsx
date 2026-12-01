@@ -3,6 +3,8 @@ import { AlertCircle, Camera, X } from 'lucide-react';
 import type { DepositPenaltyDto } from '@healthcare-system/shared';
 import { formatVND } from '../../../lib/formatters';
 import { PENALTY_REASON_LABELS } from '../deposit-labels';
+import { uploadPenaltyAppealEvidence } from '../deposit.api';
+import { Modal, ModalCloseButton } from '../../../components';
 
 export interface AppealPenaltyModalProps {
   penalty: DepositPenaltyDto;
@@ -18,28 +20,43 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
   const [reason, setReason] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [evidenceFiles, setEvidenceFiles] = useState<{ id: string; name: string }[]>([]);
+  const [evidenceFiles, setEvidenceFiles] = useState<{ id: string; file: File; name: string }[]>([]);
 
   const isReasonValid = reason.trim().length >= 20;
 
-  const handleFakeUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     if (evidenceFiles.length + files.length > 3) {
       setErrorMessage('Chỉ được đính kèm tối đa 3 tệp bằng chứng');
+      e.target.value = '';
       return;
     }
 
-    const newFiles: { id: string; name: string }[] = [];
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    const newFiles: { id: string; file: File; name: string }[] = [];
     for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!allowedTypes.has(file.type)) {
+        setErrorMessage(`Tệp "${file.name}" không đúng định dạng. Chỉ hỗ trợ JPG, PNG, WEBP.`);
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setErrorMessage(`Tệp "${file.name}" vượt quá giới hạn 10MB.`);
+        e.target.value = '';
+        return;
+      }
       newFiles.push({
-        id: `ev-${Date.now()}-${i}`,
-        name: files[i].name,
+        id: `ev-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+        file,
+        name: file.name,
       });
     }
     setEvidenceFiles((prev) => [...prev, ...newFiles]);
     setErrorMessage(null);
+    e.target.value = '';
   };
 
   const handleRemoveFile = (id: string) => {
@@ -53,10 +70,20 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
     setSubmitting(true);
     setErrorMessage(null);
     try {
-      await onSubmit(
-        reason.trim(),
-        evidenceFiles.map((f) => f.id)
-      );
+      let evidenceKeys: string[] | undefined;
+      if (evidenceFiles.length > 0) {
+        const upRes = await uploadPenaltyAppealEvidence(
+          penalty.transactionId,
+          evidenceFiles.map((f) => f.file)
+        );
+        if (!upRes.success) {
+          setErrorMessage(upRes.error?.message || 'Không thể tải ảnh minh chứng.');
+          return;
+        }
+        evidenceKeys = upRes.data;
+      }
+
+      await onSubmit(reason.trim(), evidenceKeys);
       onClose();
     } catch (err: any) {
       if (err.code === 'APPEAL_WINDOW_CLOSED') {
@@ -70,56 +97,17 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 999,
-        background: 'rgba(15, 23, 42, 0.65)',
-        display: 'grid',
-        placeItems: 'center',
-        padding: 16,
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="appeal-modal-title"
-    >
-      <div
-        className="card"
-        style={{
-          width: '100%',
-          maxWidth: 540,
-          background: '#ffffff',
-          borderRadius: 18,
-          padding: 24,
-          boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
-          position: 'relative',
-        }}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            position: 'absolute',
-            top: 18,
-            right: 18,
-            background: 'transparent',
-            border: 0,
-            cursor: 'pointer',
-            color: 'var(--text-secondary, #64748B)',
-          }}
-          aria-label="Đóng modal"
-        >
-          <X size={22} />
-        </button>
-
+    <Modal open onClose={() => !submitting && onClose()} titleId="appeal-modal-title" maxWidth={540} closeOnBackdrop={!submitting}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8 }}>
         <h3
           id="appeal-modal-title"
-          style={{ fontSize: '20px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: '0 0 8px' }}
+          style={{ fontSize: 'var(--text-title)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}
         >
           Khiếu nại khoản trừ ký quỹ
         </h3>
-        <p style={{ fontSize: '14.5px', color: 'var(--text-secondary, #64748B)', margin: '0 0 16px' }}>
+        <ModalCloseButton onClick={() => !submitting && onClose()} label="Đóng modal" />
+      </div>
+      <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '0 0 16px' }}>
           Yêu cầu sẽ được chuyển đến Admin thẩm tra. Nếu khiếu nại được chấp thuận, số tiền phạt sẽ được hoàn trả đầy đủ
           vào ký quỹ.
         </p>
@@ -128,25 +116,25 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
         <div
           style={{
             padding: '12px 14px',
-            background: 'var(--surface-subtle, #F8FAFC)',
+            background: 'var(--surface-subtle, var(--surface-subtle))',
             borderRadius: 12,
-            border: '1px solid var(--border-hairline, #E2E8F0)',
+            border: '1px solid var(--border-hairline, var(--border-hairline))',
             marginBottom: 18,
-            fontSize: '14px',
-            color: 'var(--navy, #0F172A)',
+            fontSize: 'var(--text-body)',
+            color: 'var(--navy, var(--ink-primary))',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ color: 'var(--text-secondary, #64748B)' }}>Lý do phạt:</span>
+            <span style={{ color: 'var(--text-secondary, var(--ink-secondary))' }}>Lý do phạt:</span>
             <b>{PENALTY_REASON_LABELS[penalty.reason] || penalty.reason}</b>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ color: 'var(--text-secondary, #64748B)' }}>Mã đơn liên quan:</span>
+            <span style={{ color: 'var(--text-secondary, var(--ink-secondary))' }}>Mã đơn liên quan:</span>
             <b>{penalty.bookingCode || 'Không có'}</b>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--text-secondary, #64748B)' }}>Số tiền trừ:</span>
-            <b style={{ color: '#DC2626' }}>-{formatVND(penalty.amount)}</b>
+            <span style={{ color: 'var(--text-secondary, var(--ink-secondary))' }}>Số tiền trừ:</span>
+            <b style={{ color: 'var(--alert-crimson)' }}>-{formatVND(penalty.amount)}</b>
           </div>
         </div>
 
@@ -154,10 +142,10 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
           <div
             style={{
               padding: '10px 14px',
-              background: '#FEF2F2',
-              color: '#DC2626',
+              background: 'var(--alert-crimson-soft)',
+              color: 'var(--alert-crimson)',
               borderRadius: 8,
-              fontSize: '14px',
+              fontSize: 'var(--text-body)',
               fontWeight: 600,
               marginBottom: 14,
               display: 'flex',
@@ -173,9 +161,9 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
         <form onSubmit={handleSubmit}>
           {/* Ô nhập lý do */}
           <div className="field" style={{ marginBottom: 16 }}>
-            <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', fontWeight: 700 }}>
+            <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-body)', fontWeight: 700 }}>
               <span>Lý do khiếu nại (bắt buộc tối thiểu 20 ký tự)</span>
-              <span style={{ color: isReasonValid ? '#16A34A' : '#DC2626', fontWeight: 600 }}>
+              <span style={{ color: isReasonValid ? 'var(--success)' : 'var(--alert-crimson)', fontWeight: 600 }}>
                 {reason.trim().length} / 20
               </span>
             </label>
@@ -188,7 +176,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
               style={{
                 width: '100%',
                 padding: '10px 12px',
-                fontSize: '15px',
+                fontSize: 'var(--text-body)',
                 borderRadius: 10,
                 marginTop: 6,
               }}
@@ -197,7 +185,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
 
           {/* Đính kèm bằng chứng */}
           <div style={{ marginBottom: 20 }}>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 'var(--text-body)', fontWeight: 700, marginBottom: 6 }}>
               Ảnh minh chứng (tối đa 3 ảnh)
             </label>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -209,9 +197,9 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
                     alignItems: 'center',
                     gap: 6,
                     padding: '6px 10px',
-                    background: '#F1F5F9',
+                    background: 'var(--surface-subtle)',
                     borderRadius: 8,
-                    fontSize: '13px',
+                    fontSize: 'var(--text-caption)',
                     maxWidth: 160,
                   }}
                 >
@@ -236,17 +224,17 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
                     gap: 6,
                     padding: '6px 12px',
                     background: '#ffffff',
-                    border: '1px dashed var(--border-hairline, #CBD5E1)',
+                    border: '1px dashed var(--border-hairline, var(--border-strong))',
                     borderRadius: 8,
-                    fontSize: '13px',
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 700,
-                    color: 'var(--brand-jade, #166B58)',
+                    color: 'var(--brand-jade, var(--brand-jade))',
                     cursor: 'pointer',
                   }}
                 >
                   <Camera size={16} />
                   <span>Chọn ảnh</span>
-                  <input type="file" accept="image/*" onChange={handleFakeUpload} style={{ display: 'none' }} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleSelectFiles} style={{ display: 'none' }} />
                 </label>
               )}
             </div>
@@ -259,7 +247,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
               className="btn btn-secondary"
               onClick={onClose}
               disabled={submitting}
-              style={{ padding: '8px 18px', fontSize: '14.5px', borderRadius: 10 }}
+              style={{ padding: '8px 18px', fontSize: 'var(--text-body)', borderRadius: 10 }}
             >
               Hủy bỏ
             </button>
@@ -269,7 +257,7 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
               disabled={!isReasonValid || submitting}
               style={{
                 padding: '8px 22px',
-                fontSize: '14.5px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 800,
                 borderRadius: 10,
               }}
@@ -278,7 +266,6 @@ export const AppealPenaltyModal: React.FC<AppealPenaltyModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

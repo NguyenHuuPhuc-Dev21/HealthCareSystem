@@ -1,7 +1,7 @@
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { MobileShiftSummary } from '@healthcare-system/shared';
-import { LiveCameraProvider } from './components';
+import { LiveCameraProvider, ToastHost } from './components';
 import { AuthProvider } from './features/auth/AuthContext';
 import { NotificationProvider } from './features/notifications/NotificationContext';
 import { RadarProvider } from './features/radar/RadarContext';
@@ -36,6 +36,7 @@ export default function App({
           </RadarProvider>
         </NotificationProvider>
       </AuthProvider>
+      <ToastHost />
     </SafeAreaProvider>
   );
 }

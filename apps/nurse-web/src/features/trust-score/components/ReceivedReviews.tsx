@@ -59,7 +59,7 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
             <div
               className="tabular-nums font-display"
               style={{
-                fontSize: 44,
+                fontSize: 'var(--text-hero)',
                 fontWeight: 900,
                 color: 'var(--ink-primary)',
                 lineHeight: 1,
@@ -68,11 +68,11 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
               {ratingAvg !== null ? ratingAvg.toFixed(1) : '—'}
             </div>
             <div style={{ margin: '6px 0 4px' }}>
-              <span className="stars" style={{ fontSize: 20 }}>
+              <span className="stars" style={{ fontSize: 'var(--text-title)' }}>
                 ★★★★★
               </span>
             </div>
-            <p style={{ color: 'var(--ink-muted)', fontSize: 14, margin: 0 }}>
+            <p style={{ color: 'var(--ink-muted)', fontSize: 'var(--text-body)', margin: 0 }}>
               {ratingCount} lượt đánh giá
             </p>
           </div>
@@ -87,7 +87,7 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
               { star: '1★', pct: distribution.star1 },
             ].map((d) => (
               <div key={d.star} className="dist-row">
-                <span style={{ width: 26, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+                <span style={{ width: 26, fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}>
                   {d.star}
                 </span>
                 <span className="tr">
@@ -95,7 +95,7 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                 </span>
                 <span
                   className="tabular-nums"
-                  style={{ width: 34, textAlign: 'right', fontSize: 13, color: 'var(--ink-muted)' }}
+                  style={{ width: 34, textAlign: 'right', fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}
                 >
                   {d.pct}%
                 </span>
@@ -138,7 +138,7 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                 borderRadius: 999,
                 background: 'var(--accent-ochre)',
                 color: '#fff',
-                fontSize: 11,
+                fontSize: 'var(--text-caption)',
                 fontWeight: 700,
               }}
               title={`${pendingReviews.length} ca chờ đánh giá`}
@@ -161,10 +161,10 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                 style={{
                   padding: '4px 10px',
                   borderRadius: 8,
-                  fontSize: 12.5,
+                  fontSize: 'var(--text-caption)',
                   fontWeight: 700,
-                  background: ratingFilter === 'all' ? 'var(--brand-jade, #166B58)' : '#F1F5F9',
-                  color: ratingFilter === 'all' ? '#ffffff' : 'var(--ink-secondary, #64748B)',
+                  background: ratingFilter === 'all' ? 'var(--brand-jade, var(--brand-jade))' : 'var(--surface-subtle)',
+                  color: ratingFilter === 'all' ? '#ffffff' : 'var(--ink-secondary, var(--ink-secondary))',
                   border: 'none',
                   cursor: 'pointer',
                 }}
@@ -177,11 +177,11 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                 style={{
                   padding: '4px 10px',
                   borderRadius: 8,
-                  fontSize: 12.5,
+                  fontSize: 'var(--text-caption)',
                   fontWeight: 700,
-                  background: ratingFilter === '5' ? '#D97706' : '#FEF3C7',
-                  color: ratingFilter === '5' ? '#ffffff' : '#92400E',
-                  border: ratingFilter === '5' ? 'none' : '1px solid #FDE68A',
+                  background: ratingFilter === '5' ? 'var(--accent-ochre)' : 'var(--accent-ochre-soft)',
+                  color: ratingFilter === '5' ? '#ffffff' : 'var(--accent-ochre-dark)',
+                  border: ratingFilter === '5' ? 'none' : '1px solid var(--accent-ochre-border)',
                   cursor: 'pointer',
                 }}
               >
@@ -193,11 +193,11 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                 style={{
                   padding: '4px 10px',
                   borderRadius: 8,
-                  fontSize: 12.5,
+                  fontSize: 'var(--text-caption)',
                   fontWeight: 700,
-                  background: ratingFilter === '4' ? '#D97706' : '#FEF3C7',
-                  color: ratingFilter === '4' ? '#ffffff' : '#92400E',
-                  border: ratingFilter === '4' ? 'none' : '1px solid #FDE68A',
+                  background: ratingFilter === '4' ? 'var(--accent-ochre)' : 'var(--accent-ochre-soft)',
+                  color: ratingFilter === '4' ? '#ffffff' : 'var(--accent-ochre-dark)',
+                  border: ratingFilter === '4' ? 'none' : '1px solid var(--accent-ochre-border)',
                   cursor: 'pointer',
                 }}
               >
@@ -210,10 +210,10 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                   style={{
                     padding: '4px 10px',
                     borderRadius: 8,
-                    fontSize: 12.5,
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 700,
-                    background: ratingFilter === 'other' ? '#64748B' : '#F1F5F9',
-                    color: ratingFilter === 'other' ? '#ffffff' : '#475569',
+                    background: ratingFilter === 'other' ? 'var(--ink-secondary)' : 'var(--surface-subtle)',
+                    color: ratingFilter === 'other' ? '#ffffff' : 'var(--ink-secondary)',
                     border: 'none',
                     cursor: 'pointer',
                   }}
@@ -228,11 +228,11 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                   style={{
                     padding: '4px 10px',
                     borderRadius: 8,
-                    fontSize: 12.5,
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 700,
-                    background: ratingFilter === 'hidden' ? '#B45309' : '#FFFBEB',
-                    color: ratingFilter === 'hidden' ? '#ffffff' : '#92400E',
-                    border: ratingFilter === 'hidden' ? 'none' : '1px solid #FDE68A',
+                    background: ratingFilter === 'hidden' ? 'var(--accent-ochre)' : 'var(--accent-ochre-soft)',
+                    color: ratingFilter === 'hidden' ? '#ffffff' : 'var(--accent-ochre-dark)',
+                    border: ratingFilter === 'hidden' ? 'none' : '1px solid var(--accent-ochre-border)',
                     cursor: 'pointer',
                   }}
                 >
@@ -256,8 +256,8 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
               }}
             >
               <MessageSquare size={36} style={{ opacity: 0.35, marginBottom: 8 }} aria-hidden="true" />
-              <div style={{ fontWeight: 600, fontSize: 15.5 }}>Chưa có đánh giá nào</div>
-              <p style={{ margin: '4px 0 0', fontSize: 13.5 }}>
+              <div style={{ fontWeight: 600, fontSize: 'var(--text-body)' }}>Chưa có đánh giá nào</div>
+              <p style={{ margin: '4px 0 0', fontSize: 'var(--text-caption)' }}>
                 Đánh giá từ khách hàng sau khi hoàn tất ca trực sẽ hiển thị tại đây.
               </p>
             </div>
@@ -268,7 +268,7 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                 textAlign: 'center',
                 padding: '30px 16px',
                 color: 'var(--ink-muted)',
-                fontSize: 14.5,
+                fontSize: 'var(--text-body)',
               }}
             >
               Không có đánh giá nào phù hợp với bộ lọc đã chọn.
@@ -296,22 +296,22 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                         flexWrap: 'wrap',
                       }}
                     >
-                      <b style={{ color: 'var(--ink-primary)', fontSize: 15.5 }}>
+                      <b style={{ color: 'var(--ink-primary)', fontSize: 'var(--text-body)' }}>
                         Đơn {rev.bookingCode} · Đánh giá đang ẩn
                       </b>
-                      <span className="chip amber" style={{ fontSize: 12.5, padding: '2px 10px' }}>
+                      <span className="chip amber" style={{ fontSize: 'var(--text-caption)', padding: '2px 10px' }}>
                         <Lock size={13} style={{ marginRight: 4, display: 'inline' }} aria-hidden="true" />
                         Ẩn hai chiều
                       </span>
                     </div>
-                    <p style={{ color: '#78350F', fontSize: 14.5, marginTop: 8 }}>
+                    <p style={{ color: 'var(--accent-ochre-dark)', fontSize: 'var(--text-body)', marginTop: 8 }}>
                       Đánh giá của khách cho ca này sẽ hiện khi khách gửi đánh giá của họ, hoặc tự
                       mở sau <b>7 ngày</b> kể từ khi ca kết thúc — để hai bên đánh giá độc lập,
                       không ảnh hưởng lẫn nhau.
                     </p>
                     <div
                       style={{
-                        fontSize: 13,
+                        fontSize: 'var(--text-caption)',
                         color: 'var(--ink-muted)',
                         marginTop: 8,
                       }}
@@ -335,10 +335,10 @@ export const ReceivedReviews: React.FC<ReceivedReviewsProps> = ({
                     }}
                   >
                     <div>
-                      <b style={{ color: 'var(--ink-primary)', fontSize: 15.5 }}>
+                      <b style={{ color: 'var(--ink-primary)', fontSize: 'var(--text-body)' }}>
                         {rev.customerName || 'Khách hàng'} · Đơn {rev.bookingCode}
                       </b>
-                      <div style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 2 }}>
+                      <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
                         {formatDateTime(rev.createdAt)}
                       </div>
                     </div>

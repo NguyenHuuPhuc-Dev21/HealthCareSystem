@@ -31,6 +31,7 @@ import {
 import { DocType, DisputeStatus, NurseTier, VerificationStatus } from '@healthcare-system/shared';
 import { AppButton, CareNestLogoMark, StatusBadge } from '../../components';
 import { useAuth } from '../auth/AuthContext';
+import { useRadar } from '../radar/RadarContext';
 import { getMyDisputes } from '../disputes/disputes.api';
 import { formatMaskedPhone } from '../../lib/formatters';
 import { IS_DEV } from '../../lib/hardware-providers';
@@ -38,6 +39,7 @@ import { tokens } from '../../styles/tokens';
 import type { ActiveStackParamList, MainTabParamList } from '../../navigation/types';
 import { calculateGphnDaysRemaining } from '../credentials/credentials.api';
 import { NOTIFICATION_LABELS } from '../notifications/notification-labels';
+import { useTrustScoreSummary } from '../trust-score/useTrustScoreSummary';
 
 type AccountNavProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'ProfileTab'>,
@@ -50,11 +52,13 @@ interface AccountScreenProps {
 
 export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
   const { session, logout, enterDevZone } = useAuth();
+  const { isOnline } = useRadar();
   const profile = session?.profile;
   const user = session?.user;
   const credentials = session?.credentials ?? [];
 
   const [largeFont, setLargeFont] = useState(false);
+  const { summary: trustSummary } = useTrustScoreSummary();
   const [needsRebuttalCount, setNeedsRebuttalCount] = useState(0);
 
   React.useEffect(() => {
@@ -86,9 +90,15 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
   }, [navigation]);
 
   const isTier2 = profile?.tier === NurseTier.TIER_2_SPECIALIST;
-  const isRetired = Boolean(profile?.is_retired_medical_staff);
-  const trustScore = profile?.trust_score ?? 100;
-  const ratingAvg = profile?.rating_avg ?? 0;
+  // Nghỉ hưu: cờ hồ sơ hoặc Quyết định nghỉ hưu đã được Admin duyệt (profile từ API không mang cờ này).
+  const isRetired =
+    Boolean(profile?.is_retired_medical_staff) ||
+    credentials.some(
+      (c) => c.doc_type === DocType.RETIREMENT_DECISION && c.verification_status === VerificationStatus.APPROVED
+    );
+  const trustScore = trustSummary?.score ?? null;
+  const trustScoreText = trustScore != null ? `${trustScore}/100` : 'chưa có điểm';
+  const ratingAvg = trustSummary?.ratingAvg ?? 0;
 
   const gphnCred = credentials.find((c) => c.doc_type === DocType.GPHN);
   const hasPendingGphn = credentials.some(
@@ -162,7 +172,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
               {user?.full_name || 'Điều dưỡng CareNest'}
             </Text>
             <Text style={styles.userPhone}>
-              {formatMaskedPhone(user?.phone || '') || '0905 ••• 123'} · Đà Nẵng
+              {formatMaskedPhone(user?.phone || '') || 'Chưa cập nhật SĐT'} · Đà Nẵng
             </Text>
           </View>
         </View>
@@ -178,10 +188,10 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('TrustScore')}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel="Xem chi tiết điểm TrustScore"
+            accessibilityLabel="Xem chi tiết điểm uy tín"
           >
             <ShieldCheck color={tokens.colors.brandJade} size={14} />
-            <Text style={styles.chipJadeText}>TrustScore {trustScore}/100</Text>
+            <Text style={styles.chipJadeText}>Điểm uy tín {trustScoreText}</Text>
           </TouchableOpacity>
           {ratingAvg > 0 ? (
             <View style={styles.chipAmber}>
@@ -195,9 +205,16 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
               <Text style={styles.chipBadgeText}>Cán bộ y tế nghỉ hưu</Text>
             </View>
           ) : null}
-          <View style={styles.chipJade}>
-            <View style={styles.onlineDot} />
-            <Text style={styles.chipJadeText}>Sẵn sàng nhận ca</Text>
+          <View style={isOnline ? styles.chipJade : styles.chipBadge}>
+            <View
+              style={[
+                styles.onlineDot,
+                !isOnline && { backgroundColor: tokens.colors.inkSecondary },
+              ]}
+            />
+            <Text style={isOnline ? styles.chipJadeText : styles.chipBadgeText}>
+              {isOnline ? 'Sẵn sàng nhận ca' : 'Đang ngoại tuyến'}
+            </Text>
           </View>
         </View>
 
@@ -297,17 +314,17 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('TrustScore')}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel="Đánh giá và điểm TrustScore"
+            accessibilityLabel="Đánh giá và điểm uy tín"
           >
             <View style={styles.menuIconBox}>
               <ShieldCheck color={tokens.colors.brandJade} size={22} />
             </View>
             <View style={styles.menuTextBox}>
               <Text style={[styles.menuTitle, largeFont && styles.menuTitleLarge]}>
-                Đánh giá &amp; TrustScore
+                Đánh giá &amp; điểm uy tín
               </Text>
               <Text style={styles.menuSub}>
-                Điểm uy tín {trustScore}/100 · Lịch sử &amp; đánh giá khách hàng
+                Điểm uy tín {trustScoreText} · Lịch sử &amp; đánh giá khách hàng
               </Text>
             </View>
             <ChevronRight color={tokens.colors.inkSecondary} size={20} />
@@ -466,7 +483,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   brandText: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.brandJade,
     letterSpacing: -0.4,
@@ -485,7 +502,7 @@ const styles = StyleSheet.create({
   },
   avatarMiniText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   content: {
@@ -508,23 +525,23 @@ const styles = StyleSheet.create({
   },
   avatarLgText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '700',
   },
   profileInfo: {
     flex: 1,
   },
   userName: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 3,
   },
   userNameLarge: {
-    fontSize: 22,
+    fontSize: tokens.type.headline,
   },
   userPhone: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   chipsRow: {
@@ -549,7 +566,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJade,
   },
   chipJadeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -563,7 +580,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   chipAmberText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
@@ -571,15 +588,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: tokens.colors.infoSoft,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: tokens.radii.pill,
   },
   chipBadgeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#0369A1',
+    color: tokens.colors.info,
   },
   menuCard: {
     backgroundColor: tokens.colors.paper,
@@ -617,20 +634,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   menuTitle: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   menuTitleLarge: {
-    fontSize: 18.5,
+    fontSize: tokens.type.title,
   },
   menuTitleDanger: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },
   menuSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -650,7 +667,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   devCardTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     marginBottom: 10,

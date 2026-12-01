@@ -28,12 +28,14 @@ import {
   type DepositStatusDto,
   type DepositTopupLinkDto,
   type PenaltyReason,
+  type PresignedUploadUrlDto,
   type SystemConfigKey,
 } from '@healthcare-system/shared';
 import { writeAuditLog } from '../../core/audit';
 import { getConfigNumber } from '../../core/config';
 import { query, withTransaction, type Queryable } from '../../core/database';
 import { AppError, badRequest, conflict, notFound } from '../../core/errors';
+import { buildObjectKey, createUploadUrl } from '../../core/storage';
 import { signData, vietQrImageUrl } from '../gateway-webhooks/gateway-webhooks.policy';
 import { getGatewayWebhooksService, simulatorEnabled } from '../gateway-webhooks/gateway-webhooks.service';
 import type { ReceivingAccount } from '../gateway-webhooks/gateway-webhooks.types';
@@ -56,9 +58,11 @@ import { depositRefundStatus } from '../notifications/notifications.notices';
 import { notifyUser, sendNotices } from '../notifications/notifications.service';
 import type { Notify } from '../notifications/notifications.types';
 import {
+  MAX_APPEAL_EVIDENCE,
   MAX_RECONCILIATION_DETAILS,
   PENALTY_APPEAL_REASON_CODE,
   type BankAccountRow,
+  type BankOptionDto,
   type ReconciliationResult,
   type RefundRequestRow,
   type RefundSweepResult,
@@ -88,6 +92,8 @@ export interface DepositsDeps {
   random?: (n: number) => Uint8Array;
   /** notifications (Phase 6): DEPOSIT_REFUND_STATUS after commit (ADR-0004: every change is notified). */
   notify?: Notify;
+  /** Test hook for presigned upload URL generation. */
+  uploadUrl?: (key: string, contentType: string) => Promise<string>;
 }
 
 export class DepositsService {
@@ -202,6 +208,35 @@ export class DepositsService {
     }));
   }
 
+  async evidenceUploadUrls(nurseId: string, transactionId: string, fileNames: string[]): Promise<PresignedUploadUrlDto[]> {
+    const p = await repo.findPenalty(this.deps.read, nurseId, transactionId);
+    if (!p) throw notFound('PENALTY_NOT_FOUND', 'Penalty not found');
+    const err = appealError(p, this.nowMs());
+    if (err) throw conflict(err, 'This penalty cannot be appealed');
+    if (fileNames.length < 1 || fileNames.length > MAX_APPEAL_EVIDENCE) {
+      throw badRequest('VALIDATION_ERROR', `Between 1 and ${MAX_APPEAL_EVIDENCE} files`);
+    }
+    const out: PresignedUploadUrlDto[] = [];
+    for (const fileName of fileNames) {
+      const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+      const contentType =
+        ext === 'jpg' || ext === 'jpeg'
+          ? 'image/jpeg'
+          : ext === 'png'
+            ? 'image/png'
+            : ext === 'webp'
+              ? 'image/webp'
+              : ext === 'pdf'
+                ? 'application/pdf'
+                : null;
+      if (!contentType) throw badRequest('UNSUPPORTED_FILE_TYPE', `Only JPG, PNG, WEBP or PDF: ${fileName}`);
+      const key = buildObjectKey('dispute-evidence', nurseId, contentType);
+      const uploadUrl = this.deps.uploadUrl ? await this.deps.uploadUrl(key, contentType) : (await createUploadUrl(key, contentType)).url;
+      out.push({ fileId: key, fileName, uploadUrl, publicUrl: key });
+    }
+    return out;
+  }
+
   async appealPenalty(nurseId: string, transactionId: string, body: AppealPenaltyRequest): Promise<{ disputeId: string }> {
     const nowMs = this.nowMs();
     try {
@@ -228,14 +263,26 @@ export class DepositsService {
 
   // ---- bank account --------------------------------------------------------------
 
+  async listBanks(): Promise<BankOptionDto[]> {
+    const rows = await repo.listActiveBanks(this.deps.read);
+    return rows.map((r) => ({ code: r.code, bin: r.bin, shortName: r.short_name, name: r.name }));
+  }
+
   async getBankAccount(nurseId: string): Promise<BankAccountDto | null> {
     const a = await repo.findBankAccount(this.deps.read, nurseId);
     return a ? toBankDto(a) : null;
   }
 
   async setBankAccount(nurseId: string, a: BankAccountRow): Promise<BankAccountDto> {
-    await repo.upsertBankAccount(this.deps.read, nurseId, a);
-    return toBankDto(a);
+    const bank = await repo.findActiveBankByShortName(this.deps.read, a.bank_name);
+    if (!bank) throw badRequest('INVALID_BANK', 'Ngân hàng không nằm trong danh sách hỗ trợ');
+    const normalized: BankAccountRow = {
+      bank_name: bank.short_name,
+      account_no: a.account_no,
+      account_holder: a.account_holder,
+    };
+    await repo.upsertBankAccount(this.deps.read, nurseId, normalized);
+    return toBankDto(normalized);
   }
 
   // ---- closure → refund ------------------------------------------------------------

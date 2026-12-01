@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -208,13 +208,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: tokens.colors.subtle,
   },
   filterChipActive: {
     backgroundColor: tokens.colors.brandJade,
   },
   filterChipText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -234,17 +234,17 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   emptyTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginTop: 14,
   },
   emptySub: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
     lineHeight: 20,
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   footerLoaderText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
 });

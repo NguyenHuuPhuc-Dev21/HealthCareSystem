@@ -52,14 +52,14 @@ export const DepositWarningBanner: React.FC = () => {
       <div
         role="alert"
         style={{
-          background: '#475569',
+          background: 'var(--ink-secondary)',
           color: '#ffffff',
           padding: '10px 20px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 12,
-          fontSize: '14.5px',
+          fontSize: 'var(--text-body)',
           fontWeight: 600,
           boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
         }}
@@ -69,7 +69,7 @@ export const DepositWarningBanner: React.FC = () => {
         <Link
           to="/wallet/deposit"
           style={{
-            color: '#F8FAFC',
+            color: 'var(--surface-subtle)',
             textDecoration: 'underline',
             fontWeight: 800,
             display: 'inline-flex',
@@ -90,14 +90,14 @@ export const DepositWarningBanner: React.FC = () => {
       <div
         role="alert"
         style={{
-          background: '#DC2626',
+          background: 'var(--alert-crimson)',
           color: '#ffffff',
           padding: '10px 20px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 12,
-          fontSize: '14.5px',
+          fontSize: 'var(--text-body)',
           fontWeight: 700,
           boxShadow: '0 2px 8px rgba(220, 38, 38, 0.25)',
         }}
@@ -140,14 +140,14 @@ export const DepositWarningBanner: React.FC = () => {
       <div
         role="status"
         style={{
-          background: '#0284C7',
+          background: 'var(--info)',
           color: '#ffffff',
           padding: '9px 20px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 12,
-          fontSize: '14px',
+          fontSize: 'var(--text-body)',
           fontWeight: 600,
           position: 'relative',
         }}
@@ -181,7 +181,7 @@ export const DepositWarningBanner: React.FC = () => {
             background: 'transparent',
             border: 0,
             cursor: 'pointer',
-            color: '#BAE6FD',
+            color: 'var(--info-border)',
             display: 'grid',
             placeItems: 'center',
           }}

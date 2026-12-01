@@ -82,11 +82,11 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
     <Modal open onClose={onClose} titleId={titleId} maxWidth={580}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div>
-            <h2 id={titleId} style={{ margin: 0, fontSize: 20, color: 'var(--navy)', fontWeight: 800 }}>
+            <h2 id={titleId} style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--navy)', fontWeight: 800 }}>
               Đánh Giá Ban Đầu &amp; Đối Soát Tình Trạng
             </h2>
-            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 13.5 }}>
-              Nhiệm vụ bắt buộc trong 30 phút đầu sau check-in (FR-SHIFT-02, BR-07 §2.2)
+            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 'var(--text-caption)' }}>
+              Nhiệm vụ bắt buộc trong 30 phút đầu sau check-in
             </p>
           </div>
           <ModalCloseButton onClick={onClose} />
@@ -100,7 +100,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
             background: '#EFF6FF',
             border: '1px solid #BFDBFE',
             color: '#1E40AF',
-            fontSize: 13.5,
+            fontSize: 'var(--text-caption)',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
@@ -118,9 +118,9 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
             style={{
               padding: '10px 14px',
               borderRadius: 10,
-              background: '#FEF2F2',
-              color: '#991B1B',
-              fontSize: 14,
+              background: 'var(--alert-crimson-soft)',
+              color: 'var(--alert-crimson-dark)',
+              fontSize: 'var(--text-body)',
               marginBottom: 14,
             }}
           >
@@ -131,27 +131,27 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
         <form onSubmit={handleSubmit}>
           {/* Section 1: Initial Vitals */}
           <div style={{ marginBottom: 18 }}>
-            <h3 style={{ fontSize: 16, color: 'var(--navy)', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <h3 style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
               <HeartPulse size={18} color="var(--red)" />
               1. Chỉ số sinh tồn tiếp nhận đầu ca
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
               <div>
-                <label htmlFor={`${baseId}-hr`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
+                <label htmlFor={`${baseId}-hr`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
                   Mạch (nhịp/phút)
                 </label>
                 <input
                   id={`${baseId}-hr`}
                   type="number"
                   className="input"
-                  style={{ height: 48, width: '100%', fontSize: 16, fontWeight: 700 }}
+                  style={{ height: 48, width: '100%', fontSize: 'var(--text-body-lg)', fontWeight: 700 }}
                   value={heartRate}
                   onChange={(e) => setHeartRate(Number(e.target.value))}
                   required
                 />
               </div>
               <div>
-                <label htmlFor={`${baseId}-temp`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
+                <label htmlFor={`${baseId}-temp`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
                   Nhiệt độ (°C)
                 </label>
                 <input
@@ -159,14 +159,14 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                   type="number"
                   step="0.1"
                   className="input"
-                  style={{ height: 48, width: '100%', fontSize: 16, fontWeight: 700 }}
+                  style={{ height: 48, width: '100%', fontSize: 'var(--text-body-lg)', fontWeight: 700 }}
                   value={temp}
                   onChange={(e) => setTemp(Number(e.target.value))}
                   required
                 />
               </div>
               <div>
-                <label htmlFor={`${baseId}-sbp`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
+                <label htmlFor={`${baseId}-sbp`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
                   Huyết áp (Tâm thu / Tâm trương)
                 </label>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -175,7 +175,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                     aria-label="Huyết áp tâm thu (mmHg)"
                     type="number"
                     className="input"
-                    style={{ height: 48, width: '100%', fontSize: 16, fontWeight: 700 }}
+                    style={{ height: 48, width: '100%', fontSize: 'var(--text-body-lg)', fontWeight: 700 }}
                     value={bpSystolic}
                     onChange={(e) => setBpSystolic(Number(e.target.value))}
                     required
@@ -186,7 +186,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                     aria-label="Huyết áp tâm trương (mmHg)"
                     type="number"
                     className="input"
-                    style={{ height: 48, width: '100%', fontSize: 16, fontWeight: 700 }}
+                    style={{ height: 48, width: '100%', fontSize: 'var(--text-body-lg)', fontWeight: 700 }}
                     value={bpDiastolic}
                     onChange={(e) => setBpDiastolic(Number(e.target.value))}
                     required
@@ -194,14 +194,14 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                 </div>
               </div>
               <div>
-                <label htmlFor={`${baseId}-spo2`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
+                <label htmlFor={`${baseId}-spo2`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 4 }}>
                   SpO2 (%)
                 </label>
                 <input
                   id={`${baseId}-spo2`}
                   type="number"
                   className="input"
-                  style={{ height: 48, width: '100%', fontSize: 16, fontWeight: 700 }}
+                  style={{ height: 48, width: '100%', fontSize: 'var(--text-body-lg)', fontWeight: 700 }}
                   value={spo2}
                   onChange={(e) => setSpo2(Number(e.target.value))}
                   required
@@ -216,7 +216,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                 id={`${baseId}-notes`}
                 type="text"
                 className="input"
-                style={{ width: '100%', minHeight: 48, fontSize: 14 }}
+                style={{ width: '100%', minHeight: 48, fontSize: 'var(--text-body)' }}
                 placeholder="Ghi chú lâm sàng ban đầu (tùy chọn)..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -226,7 +226,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
 
           {/* Section 2: Patient Assessment & Mobility */}
           <div style={{ marginBottom: 18 }}>
-            <h3 style={{ fontSize: 16, color: 'var(--navy)', margin: '0 0 10px 0' }}>
+            <h3 style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', margin: '0 0 10px 0' }}>
               2. Khả năng vận động &amp; Tri giác thực tế
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 10 }}>
@@ -240,7 +240,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                   type="button"
                   onClick={() => setMobility(item.val)}
                   className={`btn btn-sm ${mobility === item.val ? 'btn-primary' : 'btn-secondary'}`}
-                  style={{ fontSize: 13 }}
+                  style={{ fontSize: 'var(--text-caption)' }}
                 >
                   {item.label}
                 </button>
@@ -266,12 +266,12 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
             style={{
               padding: 14,
               borderRadius: 12,
-              backgroundColor: hasMismatch ? '#FFFBEB' : '#F8FAFC',
-              border: `1.5px solid ${hasMismatch ? '#FDE68A' : '#E2E8F0'}`,
+              backgroundColor: hasMismatch ? 'var(--accent-ochre-soft)' : 'var(--surface-subtle)',
+              border: `1.5px solid ${hasMismatch ? 'var(--accent-ochre-border)' : 'var(--border-hairline)'}`,
               marginBottom: 20,
             }}
           >
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 700, color: hasMismatch ? '#92400E' : 'var(--navy)' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 700, color: hasMismatch ? 'var(--accent-ochre-dark)' : 'var(--navy)' }}>
               <input
                 type="checkbox"
                 checked={hasMismatch}
@@ -282,12 +282,12 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
 
             {hasMismatch && (
               <div style={{ marginTop: 12 }}>
-                <p style={{ fontSize: 13, color: '#92400E', margin: '0 0 8px 0' }}>
-                  Nếu bệnh nhân nặng hơn khai báo (ví dụ liệt giường ≥ 80kg chưa tính phụ phí), bạn có quyền yêu cầu phụ phí hoặc dừng ca không phạt (BR-16 §2.3).
+                <p style={{ fontSize: 'var(--text-caption)', color: 'var(--accent-ochre-dark)', margin: '0 0 8px 0' }}>
+                  Nếu bệnh nhân nặng hơn khai báo (ví dụ liệt giường ≥ 80kg chưa tính phụ phí), bạn có quyền yêu cầu phụ phí hoặc dừng ca không phạt.
                 </p>
 
                 <div style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, cursor: 'pointer' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-caption)', cursor: 'pointer' }}>
                     <input
                       type="radio"
                       name="mismatchAction"
@@ -296,7 +296,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                     />
                     Yêu cầu phụ phí bệnh nhân nặng (+{Math.round(DEFAULT_SURCHARGE_HEAVY_PATIENT_RATE * 100)}%)
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, cursor: 'pointer', color: 'var(--red)' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-caption)', cursor: 'pointer', color: 'var(--red)' }}>
                     <input
                       type="radio"
                       name="mismatchAction"
@@ -313,7 +313,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                 <textarea
                   id={`${baseId}-mismatch`}
                   className="input"
-                  style={{ width: '100%', minHeight: 70, padding: 8, fontSize: 14 }}
+                  style={{ width: '100%', minHeight: 70, padding: 8, fontSize: 'var(--text-body)' }}
                   placeholder="Mô tả lý do sai lệch tình trạng cụ thể..."
                   value={mismatchReason}
                   onChange={(e) => setMismatchReason(e.target.value)}
@@ -334,7 +334,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
             <button
               type="submit"
               className="btn btn-primary"
-              style={{ flex: 2, minHeight: 48, fontSize: 15, fontWeight: 700 }}
+              style={{ flex: 2, minHeight: 48, fontSize: 'var(--text-body)', fontWeight: 700 }}
               disabled={isSubmitting}
             >
               {isSubmitting ? 'Đang gửi đánh giá...' : 'Xác nhận Báo Cáo 30 Phút'}

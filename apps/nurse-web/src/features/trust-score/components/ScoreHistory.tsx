@@ -43,7 +43,7 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
         <h2
           style={{
             color: 'var(--ink-primary)',
-            fontSize: 18,
+            fontSize: 'var(--text-title)',
             fontWeight: 700,
             margin: 0,
           }}
@@ -52,7 +52,7 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
         </h2>
         <span
           className="chip grey tabular-nums"
-          style={{ fontSize: 12.5, padding: '2px 8px', borderRadius: 999 }}
+          style={{ fontSize: 'var(--text-caption)', padding: '2px 8px', borderRadius: 999 }}
         >
           {loading ? 'Đang tải...' : `${history.length} biến động`}
         </span>
@@ -67,10 +67,10 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
             style={{
               padding: '4px 10px',
               borderRadius: 8,
-              fontSize: 12.5,
+              fontSize: 'var(--text-caption)',
               fontWeight: 700,
-              background: filter === 'all' ? 'var(--brand-jade, #166B58)' : '#F1F5F9',
-              color: filter === 'all' ? '#ffffff' : 'var(--ink-secondary, #64748B)',
+              background: filter === 'all' ? 'var(--brand-jade, var(--brand-jade))' : 'var(--surface-subtle)',
+              color: filter === 'all' ? '#ffffff' : 'var(--ink-secondary, var(--ink-secondary))',
               border: 'none',
               cursor: 'pointer',
             }}
@@ -83,11 +83,11 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
             style={{
               padding: '4px 10px',
               borderRadius: 8,
-              fontSize: 12.5,
+              fontSize: 'var(--text-caption)',
               fontWeight: 700,
-              background: filter === 'positive' ? '#15803D' : '#F0FDF4',
-              color: filter === 'positive' ? '#ffffff' : '#166534',
-              border: filter === 'positive' ? 'none' : '1px solid #BBF7D0',
+              background: filter === 'positive' ? 'var(--success)' : 'var(--success-soft)',
+              color: filter === 'positive' ? '#ffffff' : 'var(--success)',
+              border: filter === 'positive' ? 'none' : '1px solid var(--success-border)',
               cursor: 'pointer',
             }}
           >
@@ -99,11 +99,11 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
             style={{
               padding: '4px 10px',
               borderRadius: 8,
-              fontSize: 12.5,
+              fontSize: 'var(--text-caption)',
               fontWeight: 700,
-              background: filter === 'negative' ? '#DC2626' : '#FEF2F2',
-              color: filter === 'negative' ? '#ffffff' : '#991B1B',
-              border: filter === 'negative' ? 'none' : '1px solid #FECACA',
+              background: filter === 'negative' ? 'var(--alert-crimson)' : 'var(--alert-crimson-soft)',
+              color: filter === 'negative' ? '#ffffff' : 'var(--alert-crimson-dark)',
+              border: filter === 'negative' ? 'none' : '1px solid var(--alert-crimson-border)',
               cursor: 'pointer',
             }}
           >
@@ -125,13 +125,13 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
           }}
         >
           <History size={36} style={{ opacity: 0.35, marginBottom: 8 }} aria-hidden="true" />
-          <div style={{ fontWeight: 600, fontSize: 15.5 }}>Chưa có biến động điểm nào</div>
-          <p style={{ margin: '4px 0 0', fontSize: 13.5 }}>
+          <div style={{ fontWeight: 600, fontSize: 'var(--text-body)' }}>Chưa có biến động điểm nào</div>
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--text-caption)' }}>
             Điểm khởi tạo được bảo toàn. Các thay đổi sau ca hoàn tất hoặc sự cố sẽ hiển thị tại đây.
           </p>
         </div>
       ) : filteredHistory.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '24px 16px', color: 'var(--ink-muted)', fontSize: 14 }}>
+        <div style={{ textAlign: 'center', padding: '24px 16px', color: 'var(--ink-muted)', fontSize: 'var(--text-body)' }}>
           Không có biến động nào phù hợp với bộ lọc đã chọn.
         </div>
       ) : (
@@ -162,7 +162,7 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
                     style={{
                       fontWeight: 700,
                       color: 'var(--ink-primary)',
-                      fontSize: 15,
+                      fontSize: 'var(--text-body)',
                       lineHeight: 1.35,
                     }}
                   >
@@ -172,7 +172,7 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
                   <div
                     style={{
                       color: 'var(--ink-muted)',
-                      fontSize: 13,
+                      fontSize: 'var(--text-caption)',
                       marginTop: 4,
                       display: 'flex',
                       alignItems: 'center',
@@ -193,7 +193,7 @@ export const ScoreHistory: React.FC<ScoreHistoryProps> = ({ history, loading = f
                 <div
                   className="tabular-nums font-display"
                   style={{
-                    fontSize: 18,
+                    fontSize: 'var(--text-title)',
                     fontWeight: 800,
                     whiteSpace: 'nowrap',
                     color: isPositive

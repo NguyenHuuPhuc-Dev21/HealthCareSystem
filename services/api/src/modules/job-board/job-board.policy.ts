@@ -16,7 +16,8 @@ const num = (v: string | number | null): number => Number(v ?? 0);
 
 /** Vietnamese given name only ("Trần Văn Bình" → "Bình"); the full identity is shown after the claim. */
 export function givenName(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/);
+  // Bỏ phần chú thích trong ngoặc: "Trần Thị Mai (Người nhà bệnh nhân)" → "Mai", không phải "nhân)".
+  const parts = (fullName.replace(/\([^)]*\)/g, ' ').trim() || fullName.trim()).split(/\s+/);
   return parts[parts.length - 1] ?? '';
 }
 

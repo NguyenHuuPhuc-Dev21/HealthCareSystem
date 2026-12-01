@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { showToast } from '../../components/Toast';
 import { tokens } from '../../styles/tokens';
 import { haversineDistanceMeters, CHECKIN_MAX_RADIUS_METERS } from '@healthcare-system/shared';
 import { submitCheckIn } from './check-in.api';
@@ -190,7 +191,7 @@ export const CheckInScreen: React.FC<CheckInScreenProps> = ({
         if (uri) {
           setSelfieUri(uri);
           setCapturedTime(new Date().toLocaleTimeString('vi-VN'));
-          Alert.alert('Đã chụp ảnh điểm danh', 'Ảnh selfie trực tiếp đã được gắn dấu tọa độ và thời gian.');
+          showToast('Đã chụp ảnh điểm danh (kèm tọa độ và thời gian)');
         }
       } catch {
         Alert.alert('Lỗi camera', 'Không thể mở camera thiết bị. Vui lòng kiểm tra quyền truy cập camera.');
@@ -486,7 +487,7 @@ export const CheckInScreen: React.FC<CheckInScreenProps> = ({
                 style={styles.mockToggle}
                 onPress={() => setIsMockLocation(!isMockLocation)}
               >
-                <Text style={{ fontSize: 13.5, color: isMockLocation ? tokens.colors.alertCrimson : tokens.colors.inkSecondary }}>
+                <Text style={{ fontSize: tokens.type.caption, color: isMockLocation ? tokens.colors.alertCrimson : tokens.colors.inkSecondary }}>
                   {isMockLocation ? 'Đang bật giả lập Fake GPS (Bấm để tắt)' : 'Đang tắt giả lập GPS (Bấm để thử nghiệm chặn)'}
                 </Text>
               </TouchableOpacity>
@@ -508,25 +509,25 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   eyebrow: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.brandJade,
     marginBottom: 4,
   },
   title: {
-    fontSize: 23,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
   subtitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
     marginBottom: 18,
   },
   permissionCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1.5,
     borderColor: '#F87171',
     borderRadius: 14,
@@ -534,13 +535,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   permissionTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
     marginBottom: 6,
   },
   permissionText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
     marginBottom: 12,
@@ -555,7 +556,7 @@ const styles = StyleSheet.create({
   openSettingsBtnText: {
     color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: tokens.type.body,
   },
   ledgerCard: {
     backgroundColor: tokens.colors.paper,
@@ -566,13 +567,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   sectionHeader: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
   infoText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginBottom: 10,
     lineHeight: 21,
@@ -586,13 +587,13 @@ const styles = StyleSheet.create({
     borderLeftColor: tokens.colors.brandJade,
   },
   distanceLabel: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 2,
   },
   distanceSub: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
   statusPill: {
@@ -602,7 +603,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   statusPillText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
   },
   gpsRefreshBtn: {
@@ -617,12 +618,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   gpsRefreshText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.brandJade,
   },
   hint: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginBottom: 12,
     lineHeight: 21,
@@ -638,7 +639,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cameraBtnText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
@@ -662,7 +663,7 @@ const styles = StyleSheet.create({
   },
   watermarkText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
   },
   retakeBtn: {
@@ -676,7 +677,7 @@ const styles = StyleSheet.create({
   },
   retakeText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
   },
   btnRow: {
@@ -695,7 +696,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.paper,
   },
   cancelBtnText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
   },
@@ -711,7 +712,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   submitBtnText: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -721,7 +722,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   simToggleText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     textDecorationLine: 'underline',
   },
@@ -747,7 +748,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   devBtnText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkPrimary,
     fontWeight: '600',
   },

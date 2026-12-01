@@ -20,7 +20,7 @@ import type {
   DepositTopupLinkDto,
 } from '@healthcare-system/shared';
 import { formatVND } from '../../lib/formatters';
-import { USE_MOCK_WALLET } from '../../lib/mock-flags';
+import { ENABLE_PAYMENT_SIMULATOR, USE_MOCK_WALLET } from '../../lib/mock-flags';
 import {
   appealPenalty,
   cancelRefundRequest,
@@ -29,6 +29,7 @@ import {
   getDepositStatus,
   getRefundRequest,
   requestAccountClosure,
+  simulateDepositTopup,
 } from './deposit.api';
 import { mockSetDepositScenario, type MockDepositScenario } from './deposit.mock';
 import { getBankAccount } from './wallet.api';
@@ -37,6 +38,7 @@ import { GraceProgressCard } from './components/GraceProgressCard';
 import { VietQrPanel } from './components/VietQrPanel';
 import { PenaltyList } from './components/PenaltyList';
 import { AccountClosureSection } from './components/AccountClosureSection';
+import { MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
 
 export const DepositPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -92,21 +94,22 @@ export const DepositPage: React.FC = () => {
 
   useEffect(() => {
     loadData();
-  }, [loadData, searchParams]);
+  }, [loadData]);
 
   // Tạo mã nạp VietQR
   const handleTopupClick = async (amount: number) => {
     setCreatingTopup(true);
     setSuccessNotice(null);
+    setPageError(null);
     try {
       const res = await createDepositTopupLink(amount);
       if (res.success && res.data) {
         setActiveTopupLink(res.data);
       } else {
-        alert(res.error?.message || 'Không thể tạo mã nạp');
+        setPageError(res.error?.message || 'Không thể tạo mã nạp');
       }
     } catch (err: any) {
-      alert(err.message || 'Lỗi tạo mã nạp');
+      setPageError(err.message || 'Lỗi tạo mã nạp');
     } finally {
       setCreatingTopup(false);
     }
@@ -117,6 +120,14 @@ export const DepositPage: React.FC = () => {
     setActiveTopupLink(null);
     setSuccessNotice('Nạp ký quỹ thành công! Số dư đã được cập nhật.');
     await loadData();
+  };
+
+  const handleSimulateTopup = async () => {
+    if (!activeTopupLink) return;
+    const res = await simulateDepositTopup(activeTopupLink.topupId);
+    if (!res.success) {
+      throw new Error(res.error?.message || 'Không thể giả lập nạp ký quỹ');
+    }
   };
 
   // Gửi khiếu nại khoản phạt
@@ -177,7 +188,7 @@ export const DepositPage: React.FC = () => {
                 style={{
                   minHeight: 40,
                   padding: '6px 14px',
-                  fontSize: '14px',
+                  fontSize: 'var(--text-body)',
                   fontWeight: 700,
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -190,11 +201,11 @@ export const DepositPage: React.FC = () => {
                 <span>Quay lại ví</span>
               </Link>
             </div>
-            <h1 style={{ fontSize: '28px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: 0 }}>
+            <h1 style={{ fontSize: 'var(--text-display)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
               Ký quỹ điều dưỡng &amp; Quyền lợi
             </h1>
-            <p style={{ fontSize: '15.5px', color: 'var(--text-secondary, #64748B)', margin: '6px 0 0' }}>
-              Quy chuẩn ký quỹ 300.000đ theo ADR-0004 · Lưu ký độc lập · Giai đoạn ân hạn · Hoàn tiền minh bạch
+            <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '6px 0 0' }}>
+              Quy chuẩn ký quỹ {MIN_DEPOSIT_TEXT}đ · Lưu ký độc lập · Giai đoạn ân hạn · Hoàn tiền minh bạch
             </p>
           </div>
 
@@ -209,7 +220,7 @@ export const DepositPage: React.FC = () => {
                 alignItems: 'center',
                 gap: 8,
                 padding: '10px 18px',
-                fontSize: '15px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 700,
                 borderRadius: 12,
               }}
@@ -225,8 +236,8 @@ export const DepositPage: React.FC = () => {
           <div
             style={{
               padding: '12px 18px',
-              background: '#F0FDF4',
-              border: '1px solid #BBF7D0',
+              background: 'var(--success-soft)',
+              border: '1px solid var(--success-border)',
               borderRadius: 14,
               marginBottom: 20,
               display: 'flex',
@@ -234,10 +245,10 @@ export const DepositPage: React.FC = () => {
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: 10,
-              fontSize: '14px',
+              fontSize: 'var(--text-body)',
             }}
           >
-            <div style={{ color: '#166534', fontWeight: 700 }}>
+            <div style={{ color: 'var(--success)', fontWeight: 700 }}>
               🧪 <b>Chọn kịch bản ký quỹ để kiểm thử (W02):</b>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -245,7 +256,7 @@ export const DepositPage: React.FC = () => {
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => handleSelectScenario('full')}
-                style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 8 }}
+                style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 8 }}
               >
                 1. Đủ 300k (Full)
               </button>
@@ -255,10 +266,10 @@ export const DepositPage: React.FC = () => {
                 onClick={() => handleSelectScenario('grace')}
                 style={{
                   padding: '4px 10px',
-                  fontSize: '13px',
+                  fontSize: 'var(--text-caption)',
                   borderRadius: 8,
-                  borderColor: '#0284C7',
-                  color: '#0369A1',
+                  borderColor: 'var(--info)',
+                  color: 'var(--info)',
                 }}
               >
                 2. Ân hạn 1/3 ca (Grace)
@@ -269,10 +280,10 @@ export const DepositPage: React.FC = () => {
                 onClick={() => handleSelectScenario('expired')}
                 style={{
                   padding: '4px 10px',
-                  fontSize: '13px',
+                  fontSize: 'var(--text-caption)',
                   borderRadius: 8,
-                  borderColor: '#F59E0B',
-                  color: '#B45309',
+                  borderColor: 'var(--accent-ochre)',
+                  color: 'var(--accent-ochre)',
                 }}
               >
                 3. Hết ân hạn thiếu 45k (Expired)
@@ -283,10 +294,10 @@ export const DepositPage: React.FC = () => {
                 onClick={() => handleSelectScenario('closing')}
                 style={{
                   padding: '4px 10px',
-                  fontSize: '13px',
+                  fontSize: 'var(--text-caption)',
                   borderRadius: 8,
-                  borderColor: '#DC2626',
-                  color: '#DC2626',
+                  borderColor: 'var(--alert-crimson)',
+                  color: 'var(--alert-crimson)',
                 }}
               >
                 4. Chờ hoàn tiền (Closing)
@@ -301,14 +312,14 @@ export const DepositPage: React.FC = () => {
             className="card"
             style={{
               padding: '14px 18px',
-              background: '#F0FDF4',
-              borderColor: '#BBF7D0',
-              color: '#166534',
+              background: 'var(--success-soft)',
+              borderColor: 'var(--success-border)',
+              color: 'var(--success)',
               marginBottom: 20,
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              fontSize: '15px',
+              fontSize: 'var(--text-body)',
               fontWeight: 700,
             }}
           >
@@ -323,9 +334,9 @@ export const DepositPage: React.FC = () => {
             className="card"
             style={{
               padding: '16px 20px',
-              background: '#FEF2F2',
-              borderColor: '#FECACA',
-              color: '#DC2626',
+              background: 'var(--alert-crimson-soft)',
+              borderColor: 'var(--alert-crimson-border)',
+              color: 'var(--alert-crimson)',
               marginBottom: 20,
               display: 'flex',
               alignItems: 'center',
@@ -340,7 +351,7 @@ export const DepositPage: React.FC = () => {
               type="button"
               className="btn btn-primary"
               onClick={loadData}
-              style={{ padding: '6px 14px', fontSize: '13.5px' }}
+              style={{ padding: '6px 14px', fontSize: 'var(--text-caption)' }}
             >
               Thử lại
             </button>
@@ -363,6 +374,9 @@ export const DepositPage: React.FC = () => {
                 onSuccess={handleTopupSuccess}
                 onClose={() => setActiveTopupLink(null)}
                 onRecreate={() => handleTopupClick(activeTopupLink.amount)}
+                onManualConfirm={
+                  USE_MOCK_WALLET || ENABLE_PAYMENT_SIMULATOR ? handleSimulateTopup : undefined
+                }
               />
             )}
 
@@ -386,16 +400,16 @@ export const DepositPage: React.FC = () => {
               className="card"
               style={{
                 padding: '22px 24px',
-                background: 'var(--surface-subtle, #F8FAFC)',
-                border: '1px solid var(--border-hairline, #E2E8F0)',
+                background: 'var(--surface-subtle, var(--surface-subtle))',
+                border: '1px solid var(--border-hairline, var(--border-hairline))',
                 borderRadius: 14,
               }}
             >
               <h4
                 style={{
-                  fontSize: '16px',
+                  fontSize: 'var(--text-body-lg)',
                   fontWeight: 800,
-                  color: 'var(--navy, #0F172A)',
+                  color: 'var(--navy, var(--ink-primary))',
                   margin: '0 0 12px',
                   display: 'flex',
                   alignItems: 'center',
@@ -403,15 +417,15 @@ export const DepositPage: React.FC = () => {
                 }}
               >
                 <HelpCircle size={18} color="var(--brand-jade, #166B58)" />
-                <span>Quy tắc vận hành ký quỹ theo chuẩn ADR-0004</span>
+                <span>Quy tắc vận hành ký quỹ</span>
               </h4>
 
               <ul
                 style={{
                   margin: 0,
                   paddingLeft: 22,
-                  fontSize: '14.5px',
-                  color: 'var(--text-secondary, #64748B)',
+                  fontSize: 'var(--text-body)',
+                  color: 'var(--text-secondary, var(--ink-secondary))',
                   lineHeight: 1.6,
                   display: 'flex',
                   flexDirection: 'column',

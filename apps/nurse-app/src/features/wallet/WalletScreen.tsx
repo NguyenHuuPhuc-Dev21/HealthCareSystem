@@ -54,7 +54,7 @@ interface WalletScreenProps {
 export const WalletScreen: React.FC<WalletScreenProps> = ({ navigation }) => {
   const { summary, loading: loadingSummary, refresh: refreshSummary } = useWalletSummary();
 
-  const [bankAccountMasked, setBankAccountMasked] = useState<string>('•••• 6899');
+  const [bankAccountMasked, setBankAccountMasked] = useState<string>('');
   const [pendingCommission, setPendingCommission] = useState<{
     hasPendingCommission: boolean;
     bookingCode?: string;
@@ -198,7 +198,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ navigation }) => {
             onPress={handleTopUpPress}
             activeOpacity={0.75}
           >
-            <View style={[styles.quickActIconBox, { backgroundColor: '#E6F2EE' }]}>
+            <View style={[styles.quickActIconBox, { backgroundColor: tokens.colors.brandJadeSoft }]}>
               <Plus size={18} color={tokens.colors.brandJade} />
             </View>
             <Text style={styles.quickActText}>Nạp ký quỹ</Text>
@@ -209,8 +209,8 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ navigation }) => {
             onPress={handleWithdrawPress}
             activeOpacity={0.75}
           >
-            <View style={[styles.quickActIconBox, { backgroundColor: '#E0F2FE' }]}>
-              <ArrowUpRight size={18} color="#0284C7" />
+            <View style={[styles.quickActIconBox, { backgroundColor: tokens.colors.infoSoft }]}>
+              <ArrowUpRight size={18} color={tokens.colors.info} />
             </View>
             <Text style={styles.quickActText}>Rút tiền</Text>
           </TouchableOpacity>
@@ -220,7 +220,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ navigation }) => {
             onPress={handlePayCommissionPress}
             activeOpacity={0.75}
           >
-            <View style={[styles.quickActIconBox, { backgroundColor: '#FEF3C7' }]}>
+            <View style={[styles.quickActIconBox, { backgroundColor: tokens.colors.accentOchreSoft }]}>
               <Coins size={18} color={tokens.colors.accentOchre} />
             </View>
             <Text style={styles.quickActText}>Hoa hồng</Text>
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.canvas,
   },
   loadingText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginTop: 12,
   },
@@ -314,19 +314,19 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   headerTitle: {
-    fontSize: 24,
+    fontSize: tokens.type.headline,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginTop: 4,
   },
 
   /* Commission Banner */
   commissionBanner: {
-    backgroundColor: '#FFF9F9',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1.5,
@@ -338,12 +338,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   commissionTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
   },
   commissionDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
     marginTop: 6,
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   },
   btnPayCommissionText: {
     color: '#FFFFFF',
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
 
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   quickActText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -425,12 +425,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   seeAllText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
   emptyTxText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     paddingVertical: 12,
     textAlign: 'center',
@@ -450,23 +450,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   settleCode: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   settleService: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
   settleCountdown: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.accentOchre,
     marginTop: 4,
   },
   settleAmount: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.brandJade,
   },

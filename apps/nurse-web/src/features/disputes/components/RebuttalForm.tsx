@@ -65,7 +65,7 @@ export const RebuttalForm: React.FC<RebuttalFormProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
         <ShieldAlert size={22} color="var(--accent-ochre)" aria-hidden="true" />
         <div>
-          <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: 'var(--ink-primary)' }}>
+          <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 700, color: 'var(--ink-primary)' }}>
             Gửi phản hồi giải trình (Rebuttal)
           </h3>
           {rebuttalDueAt && (
@@ -74,7 +74,7 @@ export const RebuttalForm: React.FC<RebuttalFormProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 5,
-                fontSize: 13,
+                fontSize: 'var(--text-caption)',
                 color: 'var(--accent-ochre)',
                 marginTop: 2,
                 fontWeight: 600,
@@ -87,7 +87,7 @@ export const RebuttalForm: React.FC<RebuttalFormProps> = ({
         </div>
       </div>
 
-      <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', margin: '0 0 16px', lineHeight: 1.45 }}>
+      <p style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', margin: '0 0 16px', lineHeight: 1.45 }}>
         Vui lòng trình bày rõ ràng, khách quan các tình tiết diễn ra trong ca trực và đính kèm bằng
         chứng (ảnh chụp phiếu theo dõi, tin nhắn trao đổi, biên lai...) để ban quản trị thẩm tra
         bảo vệ quyền lợi của bạn.
@@ -104,8 +104,8 @@ export const RebuttalForm: React.FC<RebuttalFormProps> = ({
             borderRadius: 8,
             background: 'var(--alert-crimson-soft)',
             color: 'var(--alert-crimson)',
-            border: '1px solid #FECACA',
-            fontSize: 13.5,
+            border: '1px solid var(--alert-crimson-border)',
+            fontSize: 'var(--text-caption)',
             marginBottom: 16,
           }}
         >
@@ -126,14 +126,14 @@ export const RebuttalForm: React.FC<RebuttalFormProps> = ({
           >
             <label
               htmlFor="rebuttal-textarea"
-              style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-primary)' }}
+              style={{ fontSize: 'var(--text-body)', fontWeight: 600, color: 'var(--ink-primary)' }}
             >
               Nội dung giải trình <span style={{ color: 'var(--alert-crimson)' }}>*</span>
             </label>
             <span
               className="tabular-nums"
               style={{
-                fontSize: 12.5,
+                fontSize: 'var(--text-caption)',
                 color: content.length > 1500 ? 'var(--alert-crimson)' : 'var(--ink-muted)',
               }}
             >
@@ -155,7 +155,7 @@ export const RebuttalForm: React.FC<RebuttalFormProps> = ({
               padding: '10px 12px',
               borderRadius: 10,
               border: '1.5px solid var(--border-hairline)',
-              fontSize: 14,
+              fontSize: 'var(--text-body)',
               fontFamily: 'inherit',
               lineHeight: 1.45,
               resize: 'vertical',
@@ -173,7 +173,7 @@ export const RebuttalForm: React.FC<RebuttalFormProps> = ({
             type="submit"
             className="btn btn-primary"
             disabled={submitting || content.trim().length < 10}
-            style={{ minHeight: 42, padding: '0 20px', fontSize: 14.5 }}
+            style={{ minHeight: 42, padding: '0 20px', fontSize: 'var(--text-body)' }}
           >
             <Send size={16} aria-hidden="true" />
             <span>{submitting ? 'Đang gửi phản hồi...' : 'Gửi văn bản phản hồi'}</span>

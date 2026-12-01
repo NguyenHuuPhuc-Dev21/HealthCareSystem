@@ -3,13 +3,13 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AlertCircle,
   AlertTriangle,
@@ -125,7 +125,7 @@ export const PenaltyDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         <View style={styles.heroCard}>
           <View style={styles.heroIconBox}>
             {isReversed ? (
-              <ShieldCheck size={28} color="#16A34A" />
+              <ShieldCheck size={28} color={tokens.colors.success} />
             ) : (
               <ShieldAlert size={28} color={tokens.colors.alertCrimson} />
             )}
@@ -143,7 +143,7 @@ export const PenaltyDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* Trạng thái khiếu nại / hoàn lại */}
         {isReversed ? (
           <View style={[styles.statusBanner, styles.bannerSuccess]}>
-            <CheckCircle2 size={20} color="#16A34A" />
+            <CheckCircle2 size={20} color={tokens.colors.success} />
             <View style={styles.bannerTextWrap}>
               <Text style={styles.bannerSuccessTitle}>Khoản trừ đã được hoàn lại</Text>
               <Text style={styles.bannerSuccessDesc}>
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   headerBarTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   heroCard: {
@@ -312,23 +312,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   heroTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     textAlign: 'center',
     marginBottom: 8,
   },
   heroAmount: {
-    fontSize: 32,
+    fontSize: tokens.type.display,
     fontWeight: '900',
     color: tokens.colors.alertCrimson,
     marginBottom: 6,
   },
   heroAmountReversed: {
-    color: '#16A34A',
+    color: tokens.colors.success,
   },
   heroSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
   statusBanner: {
@@ -340,18 +340,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bannerSuccess: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#BBF7D0',
+    backgroundColor: tokens.colors.successSoft,
+    borderColor: tokens.colors.successBorder,
   },
   bannerSuccessTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
-    color: '#166534',
+    color: tokens.colors.success,
     marginBottom: 2,
   },
   bannerSuccessDesc: {
-    fontSize: 13,
-    color: '#15803D',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.success,
     lineHeight: 18,
   },
   bannerWarning: {
@@ -359,14 +359,14 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.accentOchre,
   },
   bannerWarningTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
-    color: '#92400E',
+    color: tokens.colors.accentOchreDark,
     marginBottom: 2,
   },
   bannerWarningDesc: {
-    fontSize: 13,
-    color: '#78350F',
+    fontSize: tokens.type.caption,
+    color: tokens.colors.accentOchreDark,
     lineHeight: 18,
   },
   bannerMuted: {
@@ -374,13 +374,13 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   bannerMutedTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     marginBottom: 2,
   },
   bannerMutedDesc: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
   },
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     marginBottom: 12,
@@ -413,12 +413,12 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   detailLabel: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     flex: 1,
   },
   detailValue: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     fontWeight: '600',
     flex: 1.5,
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.brandJadeDark,
   },
   deadlineActive: {
-    color: '#0284C7',
+    color: tokens.colors.info,
     fontWeight: '700',
   },
   deadlineExpired: {
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   noteBody: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 21,
     backgroundColor: tokens.colors.canvas,
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   },
   btnAppealText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
   },
 });

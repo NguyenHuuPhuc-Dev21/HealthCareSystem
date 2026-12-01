@@ -66,8 +66,9 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
     id: topupLink?.topupId,
     amount: topupLink?.amount || 0,
     qrImageUrl: topupLink?.qrImageUrl,
-    bankName: topupLink?.bankName || 'Ngân hàng TMCP Quân Đội (MB Bank)',
-    accountNumber: topupLink?.accountNumber || '0388998899',
+    // Không có giá trị mặc định: thiếu thông tin thì chặn thanh toán (xem paymentInfoMissing bên dưới).
+    bankName: topupLink?.bankName || '',
+    accountNumber: topupLink?.accountNumber || '',
     transferContent: topupLink?.transferContent || '',
     expiresAt: topupLink?.expiresAt || new Date(Date.now() + 15 * 60 * 1000).toISOString(),
   };
@@ -78,6 +79,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
   );
   const [status, setStatus] = useState<TxStatus>(TxStatus.PENDING);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   // Copy helper
   const handleCopy = (field: string, text: string) => {
@@ -142,6 +144,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
 
   const handleSimulatePayment = async () => {
     setIsConfirming(true);
+    setConfirmError(null);
     try {
       if (onManualConfirm) {
         await onManualConfirm();
@@ -150,18 +153,45 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
       setTimeout(() => {
         onSuccess();
       }, 1000);
+    } catch (err: any) {
+      setConfirmError(err?.message || 'Không thể xác nhận thanh toán demo.');
     } finally {
       setIsConfirming(false);
     }
   };
 
 
+  // Điều dưỡng chuyển TIỀN THẬT theo panel này: thiếu ngân hàng / số tài khoản / nội dung / số tiền thì không hiển thị QR.
+  const paymentInfoMissing = !data.bankName || !data.accountNumber || !data.transferContent || !(data.amount > 0);
+  if (paymentInfoMissing) {
+    return (
+      <div className="card" role="alert" style={{ padding: '20px 22px', borderColor: 'var(--alert-crimson-border)', background: 'var(--alert-crimson-soft)' }}>
+        <h3 style={{ margin: '0 0 6px', fontSize: 'var(--text-title)', color: 'var(--alert-crimson-dark)' }}>
+          Chưa có thông tin chuyển khoản
+        </h3>
+        <p style={{ margin: '0 0 14px', fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
+          Hệ thống chưa trả về đủ ngân hàng, số tài khoản và nội dung chuyển khoản. Vui lòng thử tạo lại mã hoặc liên hệ hỗ
+          trợ. Không chuyển khoản theo thông tin cũ hay thông tin người khác gửi.
+        </p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {onRecreate ? (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onRecreate()}>
+              Tạo lại mã
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
+            Đóng
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className="card"
       style={{
         padding: '24px 26px',
-        border: '2px solid var(--brand-jade, #166B58)',
+        border: '2px solid var(--brand-jade, var(--brand-jade))',
         background: '#ffffff',
         boxShadow: '0 8px 30px rgba(0, 0, 0, 0.08)',
         borderRadius: 16,
@@ -178,7 +208,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
           background: 'transparent',
           border: 0,
           cursor: 'pointer',
-          color: 'var(--text-secondary, #64748B)',
+          color: 'var(--text-secondary, var(--ink-secondary))',
         }}
         aria-label="Đóng"
       >
@@ -187,8 +217,8 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
 
       {/* Header Panel */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-        <QrCode size={24} color="var(--brand-jade, #166B58)" />
-        <h3 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--navy, #0F172A)', margin: 0 }}>
+        <QrCode size={24} color="var(--brand-jade, var(--brand-jade))" />
+        <h3 style={{ fontSize: 'var(--text-title)', fontWeight: 800, color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
           {title || (topupLink ? 'Mã VietQR nạp ký quỹ' : 'Mã VietQR nộp hoa hồng ca tiền mặt')}
         </h3>
         <span
@@ -198,9 +228,9 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
-            background: countdown.isExpired ? '#FEE2E2' : '#FEF3C7',
-            color: countdown.isExpired ? '#DC2626' : '#92400E',
-            fontSize: '13.5px',
+            background: countdown.isExpired ? 'var(--alert-crimson-soft)' : 'var(--accent-ochre-soft)',
+            color: countdown.isExpired ? 'var(--alert-crimson)' : 'var(--accent-ochre-dark)',
+            fontSize: 'var(--text-caption)',
             fontWeight: 800,
             padding: '4px 10px',
             borderRadius: 8,
@@ -217,16 +247,16 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
           style={{
             padding: '30px 20px',
             textAlign: 'center',
-            background: '#F0FDF4',
+            background: 'var(--success-soft)',
             borderRadius: 14,
-            border: '1px solid #BBF7D0',
+            border: '1px solid var(--success-border)',
           }}
         >
-          <CheckCircle2 size={48} color="#16A34A" style={{ margin: '0 auto 12px' }} />
-          <h4 style={{ fontSize: '19px', fontWeight: 900, color: '#166534', margin: '0 0 6px' }}>
+          <CheckCircle2 size={48} color="var(--success)" style={{ margin: '0 auto 12px' }} />
+          <h4 style={{ fontSize: 'var(--text-title)', fontWeight: 900, color: 'var(--success)', margin: '0 0 6px' }}>
             {successTitle || (topupLink ? 'Nạp ký quỹ thành công!' : 'Nộp hoa hồng thành công!')}
           </h4>
-          <p style={{ fontSize: '15px', color: '#15803D', margin: 0 }}>
+          <p style={{ fontSize: 'var(--text-body)', color: 'var(--success)', margin: 0 }}>
             {successMessage || (topupLink
               ? `Hệ thống đã nhận ${formatVND(data.amount)} và cập nhật số dư ký quỹ của bạn.`
               : `Hệ thống đã nhận ${formatVND(data.amount)} và gạch nợ hoa hồng cho ca.`)}
@@ -237,16 +267,16 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
           style={{
             padding: '24px 20px',
             textAlign: 'center',
-            background: '#FEF2F2',
+            background: 'var(--alert-crimson-soft)',
             borderRadius: 14,
-            border: '1px solid #FECACA',
+            border: '1px solid var(--alert-crimson-border)',
           }}
         >
-          <AlertCircle size={40} color="#DC2626" style={{ margin: '0 auto 10px' }} />
-          <h4 style={{ fontSize: '17.5px', fontWeight: 800, color: '#991B1B', margin: '0 0 6px' }}>
+          <AlertCircle size={40} color="var(--alert-crimson)" style={{ margin: '0 auto 10px' }} />
+          <h4 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 800, color: 'var(--alert-crimson-dark)', margin: '0 0 6px' }}>
             Mã nạp VietQR đã hết hạn
           </h4>
-          <p style={{ fontSize: '14.5px', color: '#B91C1C', margin: '0 0 16px' }}>
+          <p style={{ fontSize: 'var(--text-body)', color: 'var(--alert-crimson)', margin: '0 0 16px' }}>
             Vui lòng không chuyển khoản vào mã này để tránh giao dịch bị treo.
           </p>
           {onRecreate && (
@@ -254,7 +284,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
               type="button"
               className="btn btn-primary"
               onClick={onRecreate}
-              style={{ padding: '8px 20px', fontSize: '14.5px', borderRadius: 8 }}
+              style={{ padding: '8px 20px', fontSize: 'var(--text-body)', borderRadius: 8 }}
             >
               <RefreshCw size={16} />
               <span>Tạo lại mã nạp</span>
@@ -267,42 +297,60 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'minmax(200px, 220px) 1fr',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
               gap: 24,
               alignItems: 'center',
             }}
           >
             {/* Cột QR Code (Elder-friendly, độ tương phản cao) */}
             <div style={{ textAlign: 'center' }}>
-              <div
-                style={{
-                  width: 196,
-                  height: 196,
-                  margin: '0 auto',
-                  borderRadius: 12,
-                  border: '6px solid #ffffff',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-                  background:
-                    'repeating-conic-gradient(#12211C 0% 25%, #ffffff 0% 50%) 0 0 / 24px 24px',
-                  display: 'grid',
-                  placeItems: 'center',
-                }}
-              >
-                <span
+              {data.qrImageUrl ? (
+                <img
+                  src={data.qrImageUrl}
+                  alt={`Mã QR chuyển khoản VietQR ${data.amount.toLocaleString('vi-VN')}đ`}
                   style={{
+                    width: 196,
+                    height: 196,
+                    margin: '0 auto',
+                    display: 'block',
+                    borderRadius: 12,
+                    border: '6px solid #ffffff',
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+                    objectFit: 'contain',
                     background: '#ffffff',
-                    padding: '4px 8px',
-                    borderRadius: 6,
-                    fontSize: '12px',
-                    fontWeight: 800,
-                    color: 'var(--navy, #0F172A)',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.15)',
+                  }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: 196,
+                    height: 196,
+                    margin: '0 auto',
+                    borderRadius: 12,
+                    border: '6px solid #ffffff',
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+                    background:
+                      'repeating-conic-gradient(#12211C 0% 25%, #ffffff 0% 50%) 0 0 / 24px 24px',
+                    display: 'grid',
+                    placeItems: 'center',
                   }}
                 >
-                  VietQR · CareNest
-                </span>
-              </div>
-              <div style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)', marginTop: 8 }}>
+                  <span
+                    style={{
+                      background: '#ffffff',
+                      padding: '4px 8px',
+                      borderRadius: 6,
+                      fontSize: 'var(--text-caption)',
+                      fontWeight: 800,
+                      color: 'var(--navy, var(--ink-primary))',
+                      boxShadow: '0 1px 4px rgba(0,0,0,0.15)',
+                    }}
+                  >
+                    VietQR · CareNest
+                  </span>
+                </div>
+              )}
+              <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', marginTop: 8 }}>
                 Quét bằng ứng dụng ngân hàng bất kỳ
               </div>
             </div>
@@ -310,11 +358,11 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
             {/* Cột thông tin chuyển khoản */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {/* Ngân hàng */}
-              <div style={{ padding: '8px 12px', background: 'var(--surface-subtle, #F8FAFC)', borderRadius: 10 }}>
-                <div style={{ fontSize: '12.5px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+              <div style={{ padding: '8px 12px', background: 'var(--surface-subtle, var(--surface-subtle))', borderRadius: 10 }}>
+                <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
                   Ngân hàng thụ hưởng {topupLink ? '(Đối tác lưu ký)' : '(Tài khoản CareNest)'}
                 </div>
-                <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--navy, #0F172A)', marginTop: 2 }}>
+                <div style={{ fontSize: 'var(--text-body)', fontWeight: 800, color: 'var(--navy, var(--ink-primary))', marginTop: 2 }}>
                   {data.bankName}
                 </div>
               </div>
@@ -323,7 +371,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
               <div
                 style={{
                   padding: '8px 12px',
-                  background: 'var(--surface-subtle, #F8FAFC)',
+                  background: 'var(--surface-subtle, var(--surface-subtle))',
                   borderRadius: 10,
                   display: 'flex',
                   alignItems: 'center',
@@ -331,10 +379,10 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '12.5px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
                     Số tài khoản
                   </div>
-                  <div style={{ fontSize: '16.5px', fontWeight: 900, color: 'var(--navy, #0F172A)', fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--text-body-lg)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
                     {data.accountNumber}
                   </div>
                 </div>
@@ -342,7 +390,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => handleCopy('acc', data.accountNumber)}
-                  style={{ padding: '6px 12px', fontSize: '13px', borderRadius: 6 }}
+                  style={{ padding: '6px 12px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
                 >
                   {copiedField === 'acc' ? <Check size={14} color="#16A34A" /> : <Copy size={14} />}
                   <span>{copiedField === 'acc' ? 'Đã chép' : 'Sao chép'}</span>
@@ -353,7 +401,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
               <div
                 style={{
                   padding: '8px 12px',
-                  background: 'var(--surface-subtle, #F8FAFC)',
+                  background: 'var(--surface-subtle, var(--surface-subtle))',
                   borderRadius: 10,
                   display: 'flex',
                   alignItems: 'center',
@@ -361,10 +409,10 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '12.5px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
                     Số tiền nộp chính xác
                   </div>
-                  <div style={{ fontSize: '17px', fontWeight: 900, color: 'var(--brand-jade, #166B58)', fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--text-body-lg)', fontWeight: 900, color: 'var(--brand-jade, var(--brand-jade))', fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
                     {formatVND(data.amount)}
                   </div>
                 </div>
@@ -372,7 +420,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => handleCopy('amt', String(data.amount))}
-                  style={{ padding: '6px 12px', fontSize: '13px', borderRadius: 6 }}
+                  style={{ padding: '6px 12px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
                 >
                   {copiedField === 'amt' ? <Check size={14} color="#16A34A" /> : <Copy size={14} />}
                   <span>{copiedField === 'amt' ? 'Đã chép' : 'Sao chép'}</span>
@@ -383,8 +431,8 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
               <div
                 style={{
                   padding: '8px 12px',
-                  background: '#FEF3C7',
-                  border: '1px solid #FDE68A',
+                  background: 'var(--accent-ochre-soft)',
+                  border: '1px solid var(--accent-ochre-border)',
                   borderRadius: 10,
                   display: 'flex',
                   alignItems: 'center',
@@ -392,10 +440,10 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '12.5px', color: '#92400E', fontWeight: 700 }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--accent-ochre-dark)', fontWeight: 700 }}>
                     Nội dung chuyển khoản (Bắt buộc đúng)
                   </div>
-                  <div style={{ fontSize: '15px', fontWeight: 900, color: '#78350F', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--text-body)', fontWeight: 900, color: 'var(--accent-ochre-dark)', marginTop: 2 }}>
                     {data.transferContent}
                   </div>
                 </div>
@@ -403,7 +451,7 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => handleCopy('content', data.transferContent)}
-                  style={{ padding: '6px 12px', fontSize: '13px', borderRadius: 6, borderColor: '#F59E0B' }}
+                  style={{ padding: '6px 12px', fontSize: 'var(--text-caption)', borderRadius: 6, borderColor: 'var(--accent-ochre)' }}
                 >
                   {copiedField === 'content' ? <Check size={14} color="#16A34A" /> : <Copy size={14} />}
                   <span>{copiedField === 'content' ? 'Đã chép' : 'Sao chép'}</span>
@@ -414,30 +462,47 @@ export const VietQrPanel: React.FC<VietQrPanelProps> = ({
 
           {/* Nút mô phỏng thanh toán (Test / Demo) */}
           {onManualConfirm && (
-            <div
-              style={{
-                marginTop: 16,
-                padding: '10px 14px',
-                background: '#F8FAFC',
-                borderRadius: 10,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                border: '1px dashed #CBD5E1',
-              }}
-            >
-              <div style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)' }}>
-                ⚡ Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
-              </div>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleSimulatePayment}
-                disabled={isConfirming}
-                style={{ padding: '6px 14px', fontSize: '13px', borderRadius: 6 }}
+            <div style={{ marginTop: 16 }}>
+              {confirmError && (
+                <div
+                  role="alert"
+                  style={{
+                    marginBottom: 8,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    background: 'var(--alert-crimson-soft)',
+                    color: 'var(--alert-crimson)',
+                    fontSize: 'var(--text-caption)',
+                    fontWeight: 600,
+                  }}
+                >
+                  {confirmError}
+                </div>
+              )}
+              <div
+                style={{
+                  padding: '10px 14px',
+                  background: 'var(--surface-subtle)',
+                  borderRadius: 10,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  border: '1px dashed var(--border-strong)',
+                }}
               >
-                {isConfirming ? 'Đang xử lý...' : 'Xác nhận nộp ngay (Demo)'}
-              </button>
+                <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
+                  ⚡ Kiểm thử: Bấm để giả lập ngân hàng xác nhận chuyển khoản ngay.
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleSimulatePayment}
+                  disabled={isConfirming}
+                  style={{ padding: '6px 14px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
+                >
+                  {isConfirming ? 'Đang xử lý...' : 'Xác nhận nộp ngay (Demo)'}
+                </button>
+              </div>
             </div>
           )}
         </div>

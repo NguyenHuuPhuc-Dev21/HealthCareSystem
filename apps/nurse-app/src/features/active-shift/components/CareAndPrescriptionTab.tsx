@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Alert } from 'react-native';
+import { showToast } from '../../../components/Toast';
 import { Check } from 'lucide-react-native';
 import { tokens } from '../../../styles/tokens';
 import { IS_DEV } from '../../../lib/hardware-providers';
@@ -48,7 +49,7 @@ export const CareAndPrescriptionTab: React.FC<CareAndPrescriptionTabProps> = ({
         const uri = await onCaptureEvidencePhoto();
         if (uri) {
           setEvidencePhotoUri(uri);
-          Alert.alert('Đã chụp ảnh bằng chứng', 'Ảnh thuốc / đơn thuốc đã được lưu đính kèm hồ sơ đối chiếu.');
+          showToast('Đã đính kèm ảnh thuốc / đơn thuốc');
         }
       } catch {
         Alert.alert('Lỗi camera', 'Không thể mở camera thiết bị. Vui lòng kiểm tra quyền truy cập camera.');
@@ -77,7 +78,7 @@ export const CareAndPrescriptionTab: React.FC<CareAndPrescriptionTabProps> = ({
     }
     Alert.alert(
       'Xác nhận từ chối ca không phạt',
-      `Ca trực sẽ dừng ngay lập tức. Bạn không bị phạt tiền, không trừ điểm tin cậy và nhận ${DEFAULT_TRAVEL_SUPPORT_VND.toLocaleString('vi-VN')}đ hỗ trợ đi lại.`,
+      `Ca trực sẽ dừng ngay lập tức. Bạn không bị phạt tiền, không trừ điểm uy tín và nhận ${DEFAULT_TRAVEL_SUPPORT_VND.toLocaleString('vi-VN')}đ hỗ trợ đi lại.`,
       [
         { text: 'Xem lại', style: 'cancel' },
         {
@@ -122,7 +123,7 @@ export const CareAndPrescriptionTab: React.FC<CareAndPrescriptionTabProps> = ({
 
       {/* Cổng an toàn y lệnh cho ca Cấp 2 */}
       {isInvasive && (
-        <View style={[styles.ledgerCard, { borderColor: '#FECACA', backgroundColor: '#FFFDFD' }]}>
+        <View style={[styles.ledgerCard, { borderColor: tokens.colors.alertCrimsonBorder, backgroundColor: '#FFFDFD' }]}>
           <Text style={[styles.cardTitle, { color: tokens.colors.alertCrimson }]}>
             Đối chiếu y lệnh thuốc tại nhà
           </Text>
@@ -220,17 +221,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   cardTitle: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   counterText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
   cardSub: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginTop: 6,
@@ -260,12 +261,12 @@ const styles = StyleSheet.create({
   },
   checkmark: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   checkLabel: {
     flex: 1,
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 22,
   },
@@ -284,17 +285,17 @@ const styles = StyleSheet.create({
   },
   rejectTriggerText: {
     color: tokens.colors.alertCrimson,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   rejectionForm: {
     marginTop: 6,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#FECACA',
+    borderTopColor: tokens.colors.alertCrimsonBorder,
   },
   formLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 8,
@@ -312,7 +313,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   reasonText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
   },
   cameraBtn: {
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
   },
   cameraBtnText: {
     color: tokens.colors.alertCrimson,
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
   },
   evidencePreview: {
@@ -352,7 +353,7 @@ const styles = StyleSheet.create({
   },
   retakePillText: {
     color: '#FFFFFF',
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
   },
   noteInput: {
@@ -361,7 +362,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: tokens.colors.paper,
     padding: 10,
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     minHeight: 68,
     textAlignVertical: 'top',
     color: tokens.colors.inkPrimary,
@@ -396,7 +397,7 @@ const styles = StyleSheet.create({
   confirmRejectText: {
     color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: tokens.type.body,
   },
 });
 

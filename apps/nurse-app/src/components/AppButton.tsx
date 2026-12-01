@@ -103,7 +103,9 @@ const styles = StyleSheet.create({
   iconWrapRight: {
     marginLeft: 8,
   },
+  // DESIGN.md §7: nút chính (primary/danger) cho Nurse elder cao 56–60px; secondary/ghost giữ ≥48px.
   primary: {
+    minHeight: tokens.spacing.primaryButtonMin,
     backgroundColor: tokens.colors.brandJade,
   },
   secondary: {
@@ -112,6 +114,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   danger: {
+    minHeight: tokens.spacing.primaryButtonMin,
     backgroundColor: tokens.colors.alertCrimson,
   },
   ghost: {
@@ -121,12 +124,12 @@ const styles = StyleSheet.create({
     opacity: 0.52,
   },
   textBase: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     textAlign: 'center',
   },
   textLight: {
-    color: '#FFFFFF',
+    color: tokens.colors.onAccent,
   },
   textDark: {
     color: tokens.colors.brandJade,

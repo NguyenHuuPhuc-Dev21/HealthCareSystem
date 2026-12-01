@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backButtonText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
     textAlign: 'center',
@@ -225,12 +225,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   phoneBadgeLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     fontWeight: '600',
   },
   phoneBadgeValue: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     fontVariant: ['tabular-nums'],
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   label: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 8,
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.md,
     backgroundColor: tokens.colors.paper,
     paddingHorizontal: 16,
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
@@ -261,13 +261,13 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   hintText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 8,
     lineHeight: 18,
   },
   helperTextWarning: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.accentOchre,
     marginTop: 8,
     lineHeight: 18,
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   errorText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     fontWeight: '600',
     flex: 1,

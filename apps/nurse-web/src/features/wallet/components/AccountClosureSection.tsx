@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Clock,
   LogOut,
-  X,
 } from 'lucide-react';
 import {
   DEFAULT_DEPOSIT_REFUND_HOLD_DAYS,
@@ -16,6 +15,7 @@ import {
 import type { BankAccountDto, DepositRefundPendingReason, DepositRefundRequestDto } from '@healthcare-system/shared';
 import { formatDateTime, formatVND } from '../../../lib/formatters';
 import { REFUND_STATUS_LABELS } from '../deposit-labels';
+import { Modal, ModalCloseButton } from '../../../components';
 
 export interface AccountClosureSectionProps {
   refundRequest: DepositRefundRequestDto | null;
@@ -95,16 +95,16 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
       style={{
         marginTop: 32,
         paddingTop: 28,
-        borderTop: '2px dashed var(--border-hairline, #CBD5E1)',
+        borderTop: '2px dashed var(--border-hairline, var(--border-strong))',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: 0 }}>
+          <h3 style={{ fontSize: 'var(--text-title)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
             Ngừng hợp tác &amp; Hoàn trả ký quỹ
           </h3>
-          <p style={{ fontSize: '14.5px', color: 'var(--text-secondary, #64748B)', margin: '4px 0 0' }}>
-            Quy trình minh bạch khi bạn muốn dừng công việc điều dưỡng trên nền tảng (ADR-0004 D3)
+          <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '4px 0 0' }}>
+            Quy trình minh bạch khi bạn muốn dừng công việc điều dưỡng trên nền tảng
           </p>
         </div>
 
@@ -115,11 +115,11 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
             onClick={handleOpenModal}
             style={{
               padding: '8px 18px',
-              fontSize: '14.5px',
+              fontSize: 'var(--text-body)',
               fontWeight: 700,
               borderRadius: 10,
-              color: '#DC2626',
-              borderColor: '#FCA5A5',
+              color: 'var(--alert-crimson)',
+              borderColor: 'var(--alert-crimson-border)',
             }}
           >
             <LogOut size={16} />
@@ -137,16 +137,16 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
             padding: '22px 24px',
             background:
               refundRequest.status === DepositRefundStatus.READY
-                ? '#F0FDF4'
+                ? 'var(--success-soft)'
                 : refundRequest.status === DepositRefundStatus.REJECTED
-                ? '#FEF2F2'
-                : '#F8FAFC',
+                ? 'var(--alert-crimson-soft)'
+                : 'var(--surface-subtle)',
             border: `1px solid ${
               refundRequest.status === DepositRefundStatus.READY
-                ? '#86EFAC'
+                ? 'var(--success-border)'
                 : refundRequest.status === DepositRefundStatus.REJECTED
-                ? '#FECACA'
-                : 'var(--border-hairline, #E2E8F0)'
+                ? 'var(--alert-crimson-border)'
+                : 'var(--border-hairline, var(--border-hairline))'
             }`,
             borderRadius: 14,
           }}
@@ -154,27 +154,27 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
           {/* Trạng thái yêu cầu */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '15px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+              <span style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
                 Trạng thái:
               </span>
               <span
                 style={{
-                  fontSize: '14.5px',
+                  fontSize: 'var(--text-body)',
                   fontWeight: 800,
                   padding: '4px 12px',
                   borderRadius: 8,
                   background:
                     refundRequest.status === DepositRefundStatus.READY
-                      ? '#DCFCE7'
+                      ? 'var(--success-soft)'
                       : refundRequest.status === DepositRefundStatus.REJECTED
-                      ? '#FEE2E2'
-                      : '#FEF3C7',
+                      ? 'var(--alert-crimson-soft)'
+                      : 'var(--accent-ochre-soft)',
                   color:
                     refundRequest.status === DepositRefundStatus.READY
-                      ? '#15803D'
+                      ? 'var(--success)'
                       : refundRequest.status === DepositRefundStatus.REJECTED
-                      ? '#B91C1C'
-                      : '#92400E',
+                      ? 'var(--alert-crimson)'
+                      : 'var(--accent-ochre-dark)',
                 }}
               >
                 {REFUND_STATUS_LABELS[refundRequest.status] || refundRequest.status}
@@ -188,7 +188,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 className="btn btn-secondary"
                 onClick={handleOpenCancelModal}
                 disabled={cancelling}
-                style={{ padding: '6px 14px', fontSize: '13.5px', borderRadius: 8, fontWeight: 700 }}
+                style={{ padding: '6px 14px', fontSize: 'var(--text-caption)', borderRadius: 8, fontWeight: 700 }}
               >
                 Không muốn ngừng hợp tác nữa
               </button>
@@ -201,11 +201,11 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
               style={{
                 marginTop: 14,
                 padding: '12px 16px',
-                background: '#FEF2F2',
-                border: '1px solid #FECACA',
+                background: 'var(--alert-crimson-soft)',
+                border: '1px solid var(--alert-crimson-border)',
                 borderRadius: 10,
-                color: '#991B1B',
-                fontSize: '14.5px',
+                color: 'var(--alert-crimson-dark)',
+                fontSize: 'var(--text-body)',
                 lineHeight: 1.5,
               }}
             >
@@ -220,14 +220,14 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
               style={{
                 marginTop: 14,
                 padding: '12px 16px',
-                background: '#FEF2F2',
+                background: 'var(--alert-crimson-soft)',
                 borderRadius: 10,
-                color: '#991B1B',
-                fontSize: '14.5px',
+                color: 'var(--alert-crimson-dark)',
+                fontSize: 'var(--text-body)',
               }}
             >
               <b>Lý do từ chối:</b> {refundRequest.rejectReason || 'Thông tin tài khoản ngân hàng chưa trùng khớp.'}
-              <div style={{ marginTop: 4, color: '#B91C1C', fontSize: '13.5px' }}>
+              <div style={{ marginTop: 4, color: 'var(--alert-crimson)', fontSize: 'var(--text-caption)' }}>
                 Tiền ký quỹ vẫn thuộc quyền sở hữu của bạn. Vui lòng liên hệ hỗ trợ để cập nhật thông tin chi trả.
               </div>
             </div>
@@ -235,7 +235,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
 
           {/* Sẵn sàng chi trả */}
           {refundRequest.status === DepositRefundStatus.READY && (
-            <div style={{ marginTop: 14, fontSize: '15px', color: '#166534', lineHeight: 1.5 }}>
+            <div style={{ marginTop: 14, fontSize: 'var(--text-body)', color: 'var(--success)', lineHeight: 1.5 }}>
               Số tiền hoàn: <b>{formatVND(refundRequest.refundAmount || depositBalance)}</b>. Sẽ được chuyển về tài
               khoản ngân hàng trong vòng <b>{DEFAULT_DEPOSIT_REFUND_SLA_WORKING_DAYS} ngày làm việc</b>
               {refundRequest.dueBy && ` (chậm nhất ngày ${formatDateTime(refundRequest.dueBy)})`}.
@@ -244,7 +244,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
 
           {/* 4 Điều kiện kiểm tra */}
           <div style={{ marginTop: 18 }}>
-            <h4 style={{ fontSize: '15.5px', fontWeight: 800, color: 'var(--navy, #0F172A)', margin: '0 0 10px' }}>
+            <h4 style={{ fontSize: 'var(--text-body)', fontWeight: 800, color: 'var(--navy, var(--ink-primary))', margin: '0 0 10px' }}>
               Kiểm tra 4 điều kiện "Sẵn sàng hoàn":
             </h4>
 
@@ -260,21 +260,21 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                       alignItems: 'center',
                       gap: 10,
                       padding: '8px 12px',
-                      background: isPending ? '#FFFBEB' : '#ffffff',
-                      border: `1px solid ${isPending ? '#FDE68A' : 'var(--border-hairline, #E2E8F0)'}`,
+                      background: isPending ? 'var(--accent-ochre-soft)' : '#ffffff',
+                      border: `1px solid ${isPending ? 'var(--accent-ochre-border)' : 'var(--border-hairline, var(--border-hairline))'}`,
                       borderRadius: 10,
-                      fontSize: '14.5px',
+                      fontSize: 'var(--text-body)',
                     }}
                   >
                     {isPending ? (
-                      <Clock size={18} color="#D97706" style={{ flexShrink: 0 }} />
+                      <Clock size={18} color="var(--accent-ochre)" style={{ flexShrink: 0 }} />
                     ) : (
-                      <CheckCircle2 size={18} color="#16A34A" style={{ flexShrink: 0 }} />
+                      <CheckCircle2 size={18} color="var(--success)" style={{ flexShrink: 0 }} />
                     )}
 
                     <span
                       style={{
-                        color: isPending ? '#92400E' : 'var(--navy, #0F172A)',
+                        color: isPending ? 'var(--accent-ochre-dark)' : 'var(--navy, var(--ink-primary))',
                         fontWeight: isPending ? 700 : 500,
                         flex: 1,
                       }}
@@ -286,8 +286,8 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                       <Link
                         to={cond.link}
                         style={{
-                          fontSize: '13px',
-                          color: 'var(--brand-jade, #166B58)',
+                          fontSize: 'var(--text-caption)',
+                          color: 'var(--brand-jade, var(--brand-jade))',
                           fontWeight: 700,
                           textDecoration: 'none',
                         }}
@@ -298,9 +298,9 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
 
                     <span
                       style={{
-                        fontSize: '12.5px',
+                        fontSize: 'var(--text-caption)',
                         fontWeight: 700,
-                        color: isPending ? '#B45309' : '#15803D',
+                        color: isPending ? 'var(--accent-ochre)' : 'var(--success)',
                       }}
                     >
                       {isPending ? 'Đang chờ' : 'Đạt'}
@@ -314,8 +314,8 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
               <div
                 style={{
                   marginTop: 12,
-                  fontSize: '14px',
-                  color: 'var(--text-secondary, #64748B)',
+                  fontSize: 'var(--text-body)',
+                  color: 'var(--text-secondary, var(--ink-secondary))',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
@@ -332,61 +332,28 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
       )}
 
       {/* Modal xác nhận 5 ý khi bấm Ngừng hợp tác */}
-      {modalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 999,
-            background: 'rgba(15, 23, 42, 0.65)',
-            display: 'grid',
-            placeItems: 'center',
-            padding: 16,
-          }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: 560,
-              background: '#ffffff',
-              borderRadius: 18,
-              padding: 24,
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
-              position: 'relative',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              style={{
-                position: 'absolute',
-                top: 18,
-                right: 18,
-                background: 'transparent',
-                border: 0,
-                cursor: 'pointer',
-                color: 'var(--text-secondary, #64748B)',
-              }}
-              aria-label="Đóng modal"
-            >
-              <X size={22} />
-            </button>
-
-            <h3 style={{ fontSize: '20px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: '0 0 10px' }}>
-              Xác nhận ngừng hợp tác &amp; hoàn ký quỹ
-            </h3>
+      <Modal
+        open={modalOpen}
+        onClose={() => !submitting && setModalOpen(false)}
+        titleId="closure-modal-title"
+        maxWidth={560}
+        closeOnBackdrop={!submitting}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 10 }}>
+          <h3 id="closure-modal-title" style={{ fontSize: 'var(--text-title)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
+            Xác nhận ngừng hợp tác &amp; hoàn ký quỹ
+          </h3>
+          <ModalCloseButton onClick={() => !submitting && setModalOpen(false)} label="Đóng modal" />
+        </div>
 
             <div
               style={{
                 padding: '12px 16px',
-                background: '#FEF3C7',
-                border: '1px solid #FDE68A',
+                background: 'var(--accent-ochre-soft)',
+                border: '1px solid var(--accent-ochre-border)',
                 borderRadius: 12,
-                color: '#92400E',
-                fontSize: '14px',
+                color: 'var(--accent-ochre-dark)',
+                fontSize: 'var(--text-body)',
                 lineHeight: 1.5,
                 marginBottom: 16,
               }}
@@ -398,10 +365,10 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
               <div
                 style={{
                   padding: '10px 14px',
-                  background: '#FEF2F2',
-                  color: '#DC2626',
+                  background: 'var(--alert-crimson-soft)',
+                  color: 'var(--alert-crimson)',
                   borderRadius: 8,
-                  fontSize: '14px',
+                  fontSize: 'var(--text-body)',
                   fontWeight: 600,
                   marginBottom: 14,
                 }}
@@ -415,8 +382,8 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
               style={{
                 paddingLeft: 20,
                 margin: '0 0 18px',
-                fontSize: '14.5px',
-                color: 'var(--navy, #0F172A)',
+                fontSize: 'var(--text-body)',
+                color: 'var(--navy, var(--ink-primary))',
                 lineHeight: 1.6,
                 display: 'flex',
                 flexDirection: 'column',
@@ -453,9 +420,9 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 alignItems: 'flex-start',
                 gap: 10,
                 padding: '12px 14px',
-                background: 'var(--surface-subtle, #F8FAFC)',
+                background: 'var(--surface-subtle, var(--surface-subtle))',
                 borderRadius: 10,
-                border: '1px solid var(--border-hairline, #E2E8F0)',
+                border: '1px solid var(--border-hairline, var(--border-hairline))',
                 cursor: 'pointer',
                 marginBottom: 20,
               }}
@@ -466,7 +433,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 onChange={(e) => setConfirmedUnderstood(e.target.checked)}
                 style={{ width: 18, height: 18, marginTop: 2 }}
               />
-              <span style={{ fontSize: '14.5px', fontWeight: 700, color: 'var(--navy, #0F172A)' }}>
+              <span style={{ fontSize: 'var(--text-body)', fontWeight: 700, color: 'var(--navy, var(--ink-primary))' }}>
                 Tôi đã đọc, hiểu rõ 5 điều trên và đồng ý ngừng hợp tác.
               </span>
             </label>
@@ -478,7 +445,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 className="btn btn-secondary"
                 onClick={() => setModalOpen(false)}
                 disabled={submitting}
-                style={{ padding: '8px 18px', fontSize: '14.5px', borderRadius: 10 }}
+                style={{ padding: '8px 18px', fontSize: 'var(--text-body)', borderRadius: 10 }}
               >
                 Hủy bỏ
               </button>
@@ -489,91 +456,55 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 disabled={!confirmedUnderstood || submitting}
                 style={{
                   padding: '8px 22px',
-                  fontSize: '14.5px',
+                  fontSize: 'var(--text-body)',
                   fontWeight: 800,
                   borderRadius: 10,
-                  background: '#DC2626',
-                  borderColor: '#DC2626',
+                  background: 'var(--alert-crimson)',
+                  borderColor: 'var(--alert-crimson)',
                 }}
               >
                 {submitting ? 'Đang gửi...' : 'Xác nhận ngừng hợp tác'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* Modal xác nhận HỦY yêu cầu ngừng hợp tác */}
-      {cancelModalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 999,
-            background: 'rgba(15, 23, 42, 0.65)',
-            display: 'grid',
-            placeItems: 'center',
-            padding: 16,
-          }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: 500,
-              background: '#ffffff',
-              borderRadius: 18,
-              padding: 24,
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
-              position: 'relative',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setCancelModalOpen(false)}
-              disabled={cancelling}
-              style={{
-                position: 'absolute',
-                top: 18,
-                right: 18,
-                background: 'transparent',
-                border: 0,
-                cursor: 'pointer',
-                color: 'var(--text-secondary, #64748B)',
-              }}
-              aria-label="Đóng modal"
-            >
-              <X size={22} />
-            </button>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+      <Modal
+        open={cancelModalOpen}
+        onClose={() => !cancelling && setCancelModalOpen(false)}
+        titleId="cancel-closure-modal-title"
+        maxWidth={500}
+        closeOnBackdrop={!cancelling}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div
                 style={{
                   width: 44,
                   height: 44,
                   borderRadius: 12,
-                  background: '#FEF3C7',
-                  color: '#D97706',
+                  background: 'var(--accent-ochre-soft)',
+                  color: 'var(--accent-ochre)',
                   display: 'grid',
                   placeItems: 'center',
                   flexShrink: 0,
                 }}
               >
-                <AlertTriangle size={24} />
+                <AlertTriangle size={24} aria-hidden="true" />
               </div>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: 0 }}>
+                <h3 id="cancel-closure-modal-title" style={{ fontSize: 'var(--text-title)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
                   Không muốn ngừng hợp tác nữa?
                 </h3>
-                <p style={{ fontSize: '13.5px', color: 'var(--text-secondary, #64748B)', margin: '2px 0 0' }}>
+                <p style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '2px 0 0' }}>
                   Hủy yêu cầu và tiếp tục làm việc trên CareNest
                 </p>
               </div>
             </div>
+            <ModalCloseButton onClick={() => !cancelling && setCancelModalOpen(false)} label="Đóng modal" />
+        </div>
 
-            <p style={{ fontSize: '14.5px', color: 'var(--navy, #0F172A)', lineHeight: 1.6, margin: '0 0 16px' }}>
+            <p style={{ fontSize: 'var(--text-body)', color: 'var(--navy, var(--ink-primary))', lineHeight: 1.6, margin: '0 0 16px' }}>
               Khi bạn hủy yêu cầu ngừng hợp tác, tài khoản của bạn sẽ được kích hoạt lại quyền nhận ca làm việc bình
               thường (theo mức ký quỹ hiện tại). Bạn vẫn có thể gửi lại yêu cầu ngừng hợp tác bất cứ lúc nào trong tương
               lai nếu muốn.
@@ -583,10 +514,10 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
               <div
                 style={{
                   padding: '10px 14px',
-                  background: '#FEF2F2',
-                  color: '#DC2626',
+                  background: 'var(--alert-crimson-soft)',
+                  color: 'var(--alert-crimson)',
                   borderRadius: 8,
-                  fontSize: '14px',
+                  fontSize: 'var(--text-body)',
                   fontWeight: 600,
                   marginBottom: 16,
                 }}
@@ -601,7 +532,7 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 className="btn btn-secondary"
                 onClick={() => setCancelModalOpen(false)}
                 disabled={cancelling}
-                style={{ padding: '8px 18px', fontSize: '14.5px', borderRadius: 10 }}
+                style={{ padding: '8px 18px', fontSize: 'var(--text-body)', borderRadius: 10 }}
               >
                 Đóng (Giữ yêu cầu)
               </button>
@@ -612,19 +543,17 @@ export const AccountClosureSection: React.FC<AccountClosureSectionProps> = ({
                 disabled={cancelling}
                 style={{
                   padding: '8px 20px',
-                  fontSize: '14.5px',
+                  fontSize: 'var(--text-body)',
                   fontWeight: 800,
                   borderRadius: 10,
-                  background: 'var(--brand-jade, #166B58)',
-                  borderColor: 'var(--brand-jade, #166B58)',
+                  background: 'var(--brand-jade, var(--brand-jade))',
+                  borderColor: 'var(--brand-jade, var(--brand-jade))',
                 }}
               >
                 {cancelling ? 'Đang xử lý...' : 'Xác nhận tiếp tục làm việc'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

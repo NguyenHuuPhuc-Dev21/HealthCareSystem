@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { SUPPORT_HOTLINE, SUPPORT_HOURS } from '../../lib/support';
 import {
   AlertCircle,
   ArrowLeft,
@@ -24,6 +25,7 @@ import {
   type WalletBalancesDto,
 } from './wallet.api';
 import { WithdrawConfirmModal } from './components/WithdrawConfirmModal';
+import { BankAccountModal } from './components/BankAccountModal';
 
 export const WithdrawPage: React.FC = () => {
   const [balances, setBalances] = useState<WalletBalancesDto>({
@@ -44,6 +46,7 @@ export const WithdrawPage: React.FC = () => {
 
   // Modal state
   const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [bankModalOpen, setBankModalOpen] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
@@ -132,7 +135,8 @@ export const WithdrawPage: React.FC = () => {
       return;
     }
     if (!bankAccount) {
-      setInputError('Bạn cần liên hệ Admin để đăng ký tài khoản ngân hàng nhận tiền');
+      setInputError('Vui lòng thêm tài khoản ngân hàng nhận tiền trước khi rút');
+      setBankModalOpen(true);
       return;
     }
     setModalError(null);
@@ -205,7 +209,7 @@ export const WithdrawPage: React.FC = () => {
         <Link
           to="/wallet"
           className="btn btn-secondary btn-sm"
-          style={{ minHeight: 44, padding: '8px 18px', fontSize: 14.5 }}
+          style={{ minHeight: 44, padding: '8px 18px', fontSize: 'var(--text-body)' }}
           aria-label="Quay lại ví"
         >
           <ArrowLeft size={16} aria-hidden="true" />
@@ -225,9 +229,9 @@ export const WithdrawPage: React.FC = () => {
             borderRadius: 12,
             background: 'var(--brand-jade-soft)',
             color: 'var(--brand-jade)',
-            border: '1px solid #A7F3D0',
+            border: '1px solid var(--success-border)',
             marginBottom: 20,
-            fontSize: 15.5,
+            fontSize: 'var(--text-body)',
             fontWeight: 600,
           }}
         >
@@ -237,7 +241,7 @@ export const WithdrawPage: React.FC = () => {
             type="button"
             onClick={() => setSuccessBanner(null)}
             className="btn btn-secondary btn-sm"
-            style={{ minHeight: 32, padding: '4px 10px', fontSize: 13 }}
+            style={{ minHeight: 32, padding: '4px 10px', fontSize: 'var(--text-caption)' }}
           >
             Đóng
           </button>
@@ -255,9 +259,9 @@ export const WithdrawPage: React.FC = () => {
             borderRadius: 12,
             background: 'var(--alert-crimson-soft)',
             color: 'var(--alert-crimson)',
-            border: '1px solid #FECACA',
+            border: '1px solid var(--alert-crimson-border)',
             marginBottom: 20,
-            fontSize: 15,
+            fontSize: 'var(--text-body)',
           }}
         >
           <AlertCircle size={20} style={{ flexShrink: 0 }} aria-hidden="true" />
@@ -289,14 +293,14 @@ export const WithdrawPage: React.FC = () => {
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
                   color: 'var(--ink-muted)',
-                  fontSize: 13,
+                  fontSize: 'var(--text-caption)',
                 }}
               >
                 Số dư khả dụng
               </span>
               <span
                 className="chip teal"
-                style={{ fontSize: 12.5, padding: '2px 10px', borderRadius: 999 }}
+                style={{ fontSize: 'var(--text-caption)', padding: '2px 10px', borderRadius: 999 }}
               >
                 Sẵn sàng rút
               </span>
@@ -305,7 +309,7 @@ export const WithdrawPage: React.FC = () => {
             <div
               className="tabular-nums"
               style={{
-                fontSize: 34,
+                fontSize: 'var(--text-display)',
                 fontWeight: 900,
                 color: 'var(--ink-primary)',
                 lineHeight: 1.15,
@@ -323,7 +327,7 @@ export const WithdrawPage: React.FC = () => {
                 gap: 16,
                 paddingTop: 12,
                 borderTop: '1px dashed var(--border-hairline)',
-                fontSize: 14,
+                fontSize: 'var(--text-body)',
                 color: 'var(--ink-secondary)',
               }}
             >
@@ -368,7 +372,7 @@ export const WithdrawPage: React.FC = () => {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   fontWeight: 600,
-                  fontSize: 15,
+                  fontSize: 'var(--text-body)',
                   marginBottom: 8,
                 }}
               >
@@ -383,7 +387,7 @@ export const WithdrawPage: React.FC = () => {
                   style={{
                     padding: '6px 14px',
                     minHeight: 40,
-                    fontSize: 13.5,
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 700,
                     color: 'var(--brand-jade)',
                   }}
@@ -407,7 +411,7 @@ export const WithdrawPage: React.FC = () => {
                   aria-invalid={!!inputError}
                   aria-describedby="withdraw-amount-hint"
                   style={{
-                    fontSize: 20,
+                    fontSize: 'var(--text-title)',
                     fontWeight: 700,
                     color: 'var(--ink-primary)',
                     paddingRight: 48,
@@ -423,7 +427,7 @@ export const WithdrawPage: React.FC = () => {
                     transform: 'translateY(-50%)',
                     fontWeight: 700,
                     color: 'var(--ink-muted)',
-                    fontSize: 18,
+                    fontSize: 'var(--text-title)',
                     pointerEvents: 'none',
                   }}
                   aria-hidden="true"
@@ -445,11 +449,11 @@ export const WithdrawPage: React.FC = () => {
                       style={{
                         padding: '6px 12px',
                         borderRadius: 8,
-                        fontSize: 13,
+                        fontSize: 'var(--text-caption)',
                         fontWeight: 700,
-                        background: isExceeded ? '#F1F5F9' : '#F0FDF4',
-                        color: isExceeded ? '#94A3B8' : '#166534',
-                        border: isExceeded ? '1px solid #E2E8F0' : '1px solid #BBF7D0',
+                        background: isExceeded ? 'var(--surface-subtle)' : 'var(--success-soft)',
+                        color: isExceeded ? 'var(--border-strong)' : 'var(--success)',
+                        border: isExceeded ? '1px solid var(--border-hairline)' : '1px solid var(--success-border)',
                         cursor: isExceeded ? 'not-allowed' : 'pointer',
                         transition: 'all 0.15s ease',
                       }}
@@ -466,11 +470,11 @@ export const WithdrawPage: React.FC = () => {
                   style={{
                     padding: '6px 12px',
                     borderRadius: 8,
-                    fontSize: 13,
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 700,
-                    background: '#F8FAFC',
-                    color: 'var(--brand-jade, #166B58)',
-                    border: '1px solid #CBD5E1',
+                    background: 'var(--surface-subtle)',
+                    color: 'var(--brand-jade, var(--brand-jade))',
+                    border: '1px solid var(--border-strong)',
                     cursor: balances.available_balance <= 0 ? 'not-allowed' : 'pointer',
                   }}
                   title="Điền 100% số dư khả dụng"
@@ -485,7 +489,7 @@ export const WithdrawPage: React.FC = () => {
                   role="alert"
                   style={{
                     color: 'var(--alert-crimson)',
-                    fontSize: 13.5,
+                    fontSize: 'var(--text-caption)',
                     fontWeight: 500,
                     marginTop: 6,
                     display: 'flex',
@@ -501,7 +505,7 @@ export const WithdrawPage: React.FC = () => {
                   id="withdraw-amount-hint"
                   style={{
                     color: 'var(--ink-muted)',
-                    fontSize: 13.5,
+                    fontSize: 'var(--text-caption)',
                     marginTop: 6,
                   }}
                 >
@@ -513,7 +517,7 @@ export const WithdrawPage: React.FC = () => {
 
             {/* Tài khoản nhận tiền */}
             <div className="field" style={{ marginBottom: 20 }}>
-              <label style={{ fontWeight: 600, fontSize: 15, marginBottom: 8, display: 'block' }}>
+              <label style={{ fontWeight: 600, fontSize: 'var(--text-body)', marginBottom: 8, display: 'block' }}>
                 Tài khoản nhận tiền
               </label>
 
@@ -526,28 +530,37 @@ export const WithdrawPage: React.FC = () => {
                     <div
                       style={{
                         fontWeight: 700,
-                        fontSize: 16,
+                        fontSize: 'var(--text-body-lg)',
                         color: 'var(--ink-primary)',
                       }}
                     >
                       {bankAccount.bankName}{' '}
                       <span className="tabular-nums">{bankAccount.accountMasked}</span>
                     </div>
-                    <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 2 }}>
+                    <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', marginTop: 2 }}>
                       Chủ tài khoản: <b>{bankAccount.accountHolder}</b> · Mặc định
                     </div>
                   </div>
-                  <span
-                    className="chip teal"
-                    style={{
-                      flexShrink: 0,
-                      fontSize: 12.5,
-                      padding: '3px 10px',
-                      borderRadius: 999,
-                    }}
-                  >
-                    ✓ Đang chọn
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    <span
+                      className="chip teal"
+                      style={{
+                        fontSize: 'var(--text-caption)',
+                        padding: '3px 10px',
+                        borderRadius: 999,
+                      }}
+                    >
+                      ✓ Đang chọn
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setBankModalOpen(true)}
+                      style={{ minHeight: 34, padding: '4px 12px', fontSize: 'var(--text-caption)' }}
+                    >
+                      Cập nhật
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div
@@ -561,14 +574,26 @@ export const WithdrawPage: React.FC = () => {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                     <ShieldAlert size={20} style={{ color: 'var(--accent-ochre)' }} aria-hidden="true" />
-                    <b style={{ fontSize: 15 }}>Chưa có tài khoản ngân hàng nhận tiền</b>
+                    <b style={{ fontSize: 'var(--text-body)' }}>Chưa có tài khoản ngân hàng nhận tiền</b>
                   </div>
-                  <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.5 }}>
-                    Vui lòng liên hệ Admin để đăng ký tài khoản nhận tiền chính chủ. Tính năng tự
-                    đăng ký tài khoản trên web hiện chưa mở.
+                  <p style={{ margin: '0 0 12px', fontSize: 'var(--text-body)', lineHeight: 1.5 }}>
+                    Thêm tài khoản ngân hàng chính chủ để có thể tạo yêu cầu rút tiền về tài khoản.
                   </p>
-                  <div style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
-                    Hotline hỗ trợ: <b>0905 123 456</b> (8:00 – 18:00)
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      onClick={() => setBankModalOpen(true)}
+                      style={{ minHeight: 40, fontSize: 'var(--text-body)' }}
+                    >
+                      Thêm tài khoản ngân hàng
+                    </Button>
+                    {SUPPORT_HOTLINE ? (
+                      <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>
+                        Hotline hỗ trợ: <b>{SUPPORT_HOTLINE}</b>
+                        {SUPPORT_HOURS ? ` (${SUPPORT_HOURS})` : ''}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               )}
@@ -580,7 +605,7 @@ export const WithdrawPage: React.FC = () => {
               variant="primary"
               className="btn-block btn-lg"
               disabled={!isFormValid || submitting}
-              style={{ height: 50, fontSize: 16.5 }}
+              style={{ height: 50, fontSize: 'var(--text-body-lg)' }}
             >
               Tạo yêu cầu rút tiền
             </Button>
@@ -591,7 +616,7 @@ export const WithdrawPage: React.FC = () => {
                 marginTop: 14,
                 paddingTop: 12,
                 borderTop: '1px dashed var(--border-hairline)',
-                fontSize: 13,
+                fontSize: 'var(--text-caption)',
                 color: 'var(--ink-muted)',
                 lineHeight: 1.5,
                 display: 'flex',
@@ -622,7 +647,7 @@ export const WithdrawPage: React.FC = () => {
             <h2
               style={{
                 color: 'var(--ink-primary)',
-                fontSize: 17.5,
+                fontSize: 'var(--text-body-lg)',
                 fontWeight: 700,
                 margin: 0,
               }}
@@ -631,7 +656,7 @@ export const WithdrawPage: React.FC = () => {
             </h2>
             <span
               className="chip grey tabular-nums"
-              style={{ fontSize: 12.5, padding: '2px 8px', borderRadius: 999 }}
+              style={{ fontSize: 'var(--text-caption)', padding: '2px 8px', borderRadius: 999 }}
             >
               {loading ? 'Đang tải...' : `${withdrawals.length} giao dịch`}
             </span>
@@ -650,8 +675,8 @@ export const WithdrawPage: React.FC = () => {
               }}
             >
               <Wallet size={36} style={{ opacity: 0.35, marginBottom: 10 }} aria-hidden="true" />
-              <div style={{ fontWeight: 600, fontSize: 15.5 }}>Chưa có yêu cầu rút tiền nào</div>
-              <p style={{ margin: '4px 0 0', fontSize: 13.5 }}>
+              <div style={{ fontWeight: 600, fontSize: 'var(--text-body)' }}>Chưa có yêu cầu rút tiền nào</div>
+              <p style={{ margin: '4px 0 0', fontSize: 'var(--text-caption)' }}>
                 Khi bạn gửi yêu cầu rút tiền, lịch sử và trạng thái xử lý sẽ xuất hiện tại đây.
               </p>
             </div>
@@ -684,7 +709,7 @@ export const WithdrawPage: React.FC = () => {
                         style={{
                           fontWeight: 700,
                           color: 'var(--ink-primary)',
-                          fontSize: 15,
+                          fontSize: 'var(--text-body)',
                           lineHeight: 1.35,
                         }}
                       >
@@ -696,7 +721,7 @@ export const WithdrawPage: React.FC = () => {
                       <div
                         style={{
                           color: 'var(--ink-muted)',
-                          fontSize: 13,
+                          fontSize: 'var(--text-caption)',
                           marginTop: 4,
                           display: 'flex',
                           alignItems: 'center',
@@ -717,9 +742,9 @@ export const WithdrawPage: React.FC = () => {
                             borderRadius: 8,
                             background: 'var(--alert-crimson-soft)',
                             color: 'var(--alert-crimson)',
-                            fontSize: 13,
+                            fontSize: 'var(--text-caption)',
                             lineHeight: 1.45,
-                            border: '1px solid #FECACA',
+                            border: '1px solid var(--alert-crimson-border)',
                           }}
                         >
                           <b>Lý do:</b> {item.rejectReason}
@@ -729,7 +754,7 @@ export const WithdrawPage: React.FC = () => {
 
                     <div
                       className={`amt ${isRejected ? 'pos' : 'neg'}`}
-                      style={{ fontSize: 15.5 }}
+                      style={{ fontSize: 'var(--text-body)' }}
                     >
                       {isRejected ? `+${formatVND(item.amount)}` : `−${formatVND(item.amount)}`}
                     </div>
@@ -751,6 +776,18 @@ export const WithdrawPage: React.FC = () => {
         availableBalance={balances.available_balance}
         loading={submitting}
         errorMessage={modalError}
+      />
+
+      <BankAccountModal
+        open={bankModalOpen}
+        initial={bankAccount}
+        onClose={() => setBankModalOpen(false)}
+        onSaved={(saved) => {
+          setBankAccount(saved);
+          setInputError(null);
+          setSuccessBanner('Đã lưu thông tin tài khoản ngân hàng nhận tiền.');
+          setTimeout(() => setSuccessBanner(null), 6000);
+        }}
       />
     </div>
   );

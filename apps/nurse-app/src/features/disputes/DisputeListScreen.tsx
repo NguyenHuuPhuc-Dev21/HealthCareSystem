@@ -293,12 +293,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   headerSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   kindLabel: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   penaltyRow: {
@@ -356,22 +356,22 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   penaltyAmount: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
   },
   penaltyCode: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
   },
   categoryTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   desc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   dueText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     borderTopColor: tokens.colors.borderHairline,
   },
   dateText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
   },
 });

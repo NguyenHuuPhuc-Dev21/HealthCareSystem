@@ -55,13 +55,13 @@ export const ClinicalSafetyCard: React.FC = () => {
         </div>
         <span
           className={`status-pill ${isAllReady ? 'status-pill--jade' : 'status-pill--ochre'}`}
-          style={{ fontSize: 12.5 }}
+          style={{ fontSize: 'var(--text-caption)' }}
         >
           {checkedIds.length}/{DEFAULT_GEAR.length} sẵn sàng
         </span>
       </div>
 
-      <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', margin: '12px 0 6px' }}>
+      <p style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', margin: '12px 0 6px' }}>
         Tích chọn các vật tư y tế trong túi trước khi di chuyển đến nhà người bệnh:
       </p>
 
@@ -69,30 +69,26 @@ export const ClinicalSafetyCard: React.FC = () => {
         {DEFAULT_GEAR.map((item) => {
           const isChecked = checkedIds.includes(item.id);
           return (
-            <div
+            <label
               key={item.id}
               className={`checklist-item ${isChecked ? 'checklist-item--checked' : ''}`}
-              onClick={() => toggleItem(item.id)}
-              role="checkbox"
-              aria-checked={isChecked}
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === ' ' || e.key === 'Enter') {
-                  e.preventDefault();
-                  toggleItem(item.id);
-                }
-              }}
             >
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={isChecked}
+                onChange={() => toggleItem(item.id)}
+              />
               <div className="checklist-item__box" aria-hidden="true">
                 <Check size={14} />
               </div>
               <div style={{ flex: 1 }}>
                 <div className="checklist-item__text">{item.label}</div>
-                <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
+                <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
                   {item.requiredFor}
                 </div>
               </div>
-            </div>
+            </label>
           );
         })}
       </div>
@@ -102,7 +98,7 @@ export const ClinicalSafetyCard: React.FC = () => {
           type="button"
           onClick={resetChecklist}
           className="btn btn-secondary btn-sm"
-          style={{ fontSize: 12.5, minHeight: 30, padding: '2px 8px' }}
+          style={{ fontSize: 'var(--text-caption)', padding: '4px 12px' }}
         >
           <RotateCcw size={12} />
           Đặt lại túi y cụ
@@ -120,7 +116,7 @@ export const ClinicalSafetyCard: React.FC = () => {
           border: '1px solid rgba(26, 83, 54, 0.2)',
           borderRadius: 10,
           color: 'var(--ink-primary)',
-          fontSize: 13,
+          fontSize: 'var(--text-caption)',
           lineHeight: 1.45,
         }}
       >

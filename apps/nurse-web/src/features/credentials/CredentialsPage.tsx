@@ -7,6 +7,7 @@ import { Button, StatusBadge } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { USE_MOCK_AUTH, USE_MOCK_CREDENTIALS } from '../../lib/mock-flags';
 import { getMyCredentials, mockAdminApproveGphn, uploadRenewedGphn } from './credentials.api';
+import { getTrustScore } from '../trust-score/trust-score.api';
 
 const DOC_LABEL: Record<string, string> = {
   [DocType.CCCD]: 'Căn cước công dân',
@@ -19,6 +20,19 @@ export const CredentialsPage: React.FC = () => {
   const { session, updateProfile } = useAuth();
   const profile = session?.profile;
   const [credentials, setCredentials] = useState<NurseCredential[]>(session?.credentials ?? []);
+  // Điểm uy tín đọc từ GET /nurse/trust-score: profile trong phiên (mapStatusToProfile) không mang điểm thật.
+  const [apiTrustScore, setApiTrustScore] = useState<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getTrustScore()
+      .then((r) => {
+        if (alive && r.success && r.data) setApiTrustScore(r.data.score);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [file, setFile] = useState<File | null>(null);
   const [gphnNumber, setGphnNumber] = useState(profile?.gphn_number ?? '');
   const [issued, setIssued] = useState('');
@@ -71,12 +85,7 @@ export const CredentialsPage: React.FC = () => {
     (c) => c.doc_type === DocType.GPHN && c.verification_status === VerificationStatus.PENDING
   );
   const isTier2 = profile.tier === 'TIER_2_SPECIALIST';
-  const trustScore =
-    typeof profile.trust_score === 'number'
-      ? profile.trust_score
-      : USE_MOCK_AUTH
-      ? 98
-      : null;
+  const trustScore = apiTrustScore ?? (USE_MOCK_AUTH && typeof profile.trust_score === 'number' ? profile.trust_score : null);
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,7 +160,7 @@ export const CredentialsPage: React.FC = () => {
     <div>
       <div className="page-head">
         <div>
-          <h1>Hồ sơ pháp lý và Văn bằng</h1>
+          <h1>Giấy tờ &amp; GPHN</h1>
           <p>Quản lý Chứng chỉ hành nghề, bằng cấp chuyên môn và trạng thái thẩm định năng lực của bạn.</p>
         </div>
         <Link to="/" className="btn btn-secondary btn-sm">
@@ -165,7 +174,7 @@ export const CredentialsPage: React.FC = () => {
           className="ledger-panel"
           style={{
             background: 'var(--alert-crimson-soft)',
-            borderColor: '#FECACA',
+            borderColor: 'var(--alert-crimson-border)',
             marginBottom: 20,
             display: 'flex',
             alignItems: 'flex-start',
@@ -174,10 +183,10 @@ export const CredentialsPage: React.FC = () => {
         >
           <ShieldAlert size={22} color="var(--alert-crimson)" style={{ marginTop: 2, flexShrink: 0 }} />
           <div>
-            <strong style={{ color: 'var(--alert-crimson)', fontSize: 16.5 }}>
+            <strong style={{ color: 'var(--alert-crimson)', fontSize: 'var(--text-body-lg)' }}>
               Giấy phép hành nghề đã hết hạn từ {profile.gphn_expiry_date}
             </strong>
-            <p style={{ margin: '4px 0 0', fontSize: 15, color: 'var(--ink-primary)' }}>
+            <p style={{ margin: '4px 0 0', fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
               Tài khoản của bạn vẫn hoạt động ở hạng Chăm sóc cơ bản (Cấp 1). Hãy tải lên GPHN gia hạn để tiếp tục nhận thủ thuật Cấp 2.
             </p>
           </div>
@@ -213,10 +222,10 @@ export const CredentialsPage: React.FC = () => {
             <Award size={20} color="var(--brand-jade)" />
           </div>
 
-          <h2 className="font-display" style={{ margin: '0 0 4px', fontSize: 22, color: 'var(--ink-primary)' }}>
+          <h2 className="font-display" style={{ margin: '0 0 4px', fontSize: 'var(--text-headline)', color: 'var(--ink-primary)' }}>
             {session?.user.full_name}
           </h2>
-          <p style={{ margin: '0 0 18px', fontSize: 15, color: 'var(--ink-secondary)' }}>
+          <p style={{ margin: '0 0 18px', fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
             {isTier2
               ? 'Được phép thực hiện chăm sóc và thủ thuật có y lệnh bác sĩ'
               : 'Phạm vi chăm sóc điều dưỡng cơ bản tại nhà'}
@@ -225,7 +234,7 @@ export const CredentialsPage: React.FC = () => {
           <div className="ledger-row">
             <div>
               <div className="ledger-row__label">Số Giấy phép hành nghề</div>
-              <div className="ledger-row__value" style={{ fontSize: 17 }}>
+              <div className="ledger-row__value" style={{ fontSize: 'var(--text-body-lg)' }}>
                 {profile.gphn_number ?? 'Chưa cập nhật'}
               </div>
             </div>
@@ -234,7 +243,7 @@ export const CredentialsPage: React.FC = () => {
           <div className="ledger-row">
             <div>
               <div className="ledger-row__label">Ngày hết hạn GPHN</div>
-              <div className="ledger-row__value" style={{ fontSize: 17 }}>
+              <div className="ledger-row__value" style={{ fontSize: 'var(--text-body-lg)' }}>
                 {profile.gphn_expiry_date ?? 'Chưa xác định'}
               </div>
             </div>
@@ -243,8 +252,8 @@ export const CredentialsPage: React.FC = () => {
           <div className="ledger-row">
             <div style={{ width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-                <span className="ledger-row__label" style={{ margin: 0 }}>Điểm tin cậy nghề nghiệp</span>
-                <strong className="tabular-nums" style={{ fontSize: 18, color: trustScore !== null ? 'var(--brand-jade)' : 'var(--ink-muted)' }}>
+                <span className="ledger-row__label" style={{ margin: 0 }}>Điểm uy tín nghề nghiệp</span>
+                <strong className="tabular-nums" style={{ fontSize: 'var(--text-title)', color: trustScore !== null ? 'var(--brand-jade)' : 'var(--ink-muted)' }}>
                   {trustScore !== null ? `${trustScore} / 100` : 'Chưa có dữ liệu'}
                 </strong>
               </div>
@@ -301,7 +310,7 @@ export const CredentialsPage: React.FC = () => {
               credentials.map((c) => (
                 <div className="ledger-row" key={c.id} style={{ alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 600, color: 'var(--ink-primary)', fontSize: 16 }}>
+                    <div style={{ fontWeight: 600, color: 'var(--ink-primary)', fontSize: 'var(--text-body-lg)' }}>
                       {DOC_LABEL[c.doc_type] ?? c.doc_type}
                     </div>
                     {c.expiry_date && (
@@ -333,7 +342,7 @@ export const CredentialsPage: React.FC = () => {
 
             {gphnPending ? (
               <div style={{ paddingTop: 14 }}>
-                <p className="prose-limit" style={{ margin: '0 0 14px', fontSize: 15.5, color: 'var(--ink-secondary)' }}>
+                <p className="prose-limit" style={{ margin: '0 0 14px', fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
                   Hồ sơ GPHN mới của bạn đang được bộ phận chuyên môn thẩm định. Hạng năng lực sẽ tự động cập nhật ngay khi được duyệt.
                 </p>
                 {USE_MOCK_CREDENTIALS && (
@@ -343,7 +352,7 @@ export const CredentialsPage: React.FC = () => {
                 )}
               </div>
             ) : !showRenewForm ? (
-              <p className="prose-limit" style={{ margin: '14px 0 2px', fontSize: 15, color: 'var(--ink-secondary)' }}>
+              <p className="prose-limit" style={{ margin: '14px 0 2px', fontSize: 'var(--text-body)', color: 'var(--ink-secondary)' }}>
                 Khi Sở Y tế cấp lại hoặc gia hạn GPHN, hãy tải ảnh chụp bản gốc tại đây để duy trì quyền nhận các thủ thuật Cấp 2.
               </p>
             ) : (
@@ -358,7 +367,7 @@ export const CredentialsPage: React.FC = () => {
                   />
                   {file && <div className="hint">Đã chọn: {file.name}</div>}
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
                   <div className="field">
                     <label htmlFor="gphn-number">Số GPHN mới</label>
                     <input
@@ -380,7 +389,7 @@ export const CredentialsPage: React.FC = () => {
                     />
                   </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
                   <div className="field">
                     <label htmlFor="gphn-issued">Ngày cấp</label>
                     <input
@@ -410,7 +419,7 @@ export const CredentialsPage: React.FC = () => {
                     onChange={(e) => setScope(e.target.value)}
                   />
                 </div>
-                {error && <div className="alert-error">{error}</div>}
+                {error && <div className="alert-error" role="alert">{error}</div>}
                 <div style={{ display: 'flex', gap: 10 }}>
                   <Button type="submit" disabled={loading}>
                     {loading ? 'Đang tải hồ sơ...' : 'Gửi hồ sơ thẩm định'}

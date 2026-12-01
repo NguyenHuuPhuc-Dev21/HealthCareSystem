@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   chipText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },

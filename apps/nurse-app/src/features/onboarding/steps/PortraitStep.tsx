@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   stepSubtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginBottom: 14,
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   },
   securityText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.brandJadeDark,
     lineHeight: 19,
   },

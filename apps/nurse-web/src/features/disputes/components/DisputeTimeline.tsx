@@ -37,7 +37,7 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
         <Scale size={18} color="var(--brand-jade)" aria-hidden="true" />
-        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--ink-primary)' }}>
+        <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 700, color: 'var(--ink-primary)' }}>
           Tiến trình giải quyết khiếu nại
         </h3>
       </div>
@@ -75,22 +75,22 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
             <FileText size={13} aria-hidden="true" />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink-primary)' }}>
+            <div style={{ fontWeight: 700, fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
               Khiếu nại được tạo bởi {dispute.openedBy === 'PATIENT' ? 'Khách hàng' : 'Điều dưỡng'}
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
               {formatDateTime(dispute.createdAt)}
             </div>
             <div
               style={{
-                fontSize: 13,
+                fontSize: 'var(--text-caption)',
                 color: 'var(--ink-secondary)',
                 marginTop: 4,
                 lineHeight: 1.4,
               }}
             >
               Hệ thống tự động tạm dừng giải phóng quyết toán thù lao cho đơn {dispute.bookingCode} để
-              đảm bảo nguyên tắc bảo toàn quỹ (FR-DISP-01).
+              đảm bảo nguyên tắc bảo toàn quỹ.
             </div>
           </div>
         </div>
@@ -124,7 +124,7 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
             )}
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink-primary)' }}>
+            <div style={{ fontWeight: 700, fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
               {dispute.openedBy === 'NURSE'
                 ? 'Ý kiến giải trình của điều dưỡng'
                 : hasRebuttal
@@ -134,12 +134,12 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
                 : 'Hết hạn gửi phản hồi'}
             </div>
             {hasRebuttal && dispute.nurseRebuttal?.submittedAt && (
-              <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
                 Đã gửi lúc: {formatDateTime(dispute.nurseRebuttal.submittedAt)}
               </div>
             )}
             {!hasRebuttal && isOpen && dispute.rebuttalDueAt && (
-              <div style={{ fontSize: 12.5, color: 'var(--accent-ochre)', marginTop: 2 }}>
+              <div style={{ fontSize: 'var(--text-caption)', color: 'var(--accent-ochre)', marginTop: 2 }}>
                 Hạn chót phản hồi: {formatDateTime(dispute.rebuttalDueAt)}
               </div>
             )}
@@ -169,7 +169,7 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
             <Scale size={13} aria-hidden="true" />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink-primary)' }}>
+            <div style={{ fontWeight: 700, fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
               {isResolved
                 ? 'Ban quản trị đã hoàn tất thẩm tra'
                 : isUnderReview
@@ -178,7 +178,7 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
             </div>
             <div
               style={{
-                fontSize: 13,
+                fontSize: 'var(--text-caption)',
                 color: 'var(--ink-secondary)',
                 marginTop: 2,
                 lineHeight: 1.4,
@@ -220,7 +220,7 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
             )}
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink-primary)' }}>
+            <div style={{ fontWeight: 700, fontSize: 'var(--text-body)', color: 'var(--ink-primary)' }}>
               {isResolved ? (
                 dispute.status === DisputeStatus.RESOLVED_NURSE ? (
                   <span style={{ color: 'var(--brand-jade)' }}>
@@ -236,7 +236,7 @@ export const DisputeTimeline: React.FC<DisputeTimelineProps> = ({ dispute }) => 
               )}
             </div>
             {isResolved && dispute.resolution?.resolvedAt && (
-              <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
                 Ngày phân xử: {formatDateTime(dispute.resolution.resolvedAt)}
               </div>
             )}

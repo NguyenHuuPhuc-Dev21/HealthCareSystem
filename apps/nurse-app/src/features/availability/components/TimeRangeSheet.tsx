@@ -247,12 +247,12 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.colors.borderHairline,
   },
   sheetTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   sheetSubtitle: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.brandJade,
     fontWeight: '600',
     marginTop: 2,
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeBtnText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     color: tokens.colors.inkSecondary,
     fontWeight: 'bold',
   },
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     marginBottom: 8,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   presetChipText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkPrimary,
     fontWeight: '500',
   },
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pickerLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJade,
   },
   timeText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     fontWeight: '500',
   },
@@ -362,11 +362,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   previewLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   previewValue: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -376,10 +376,10 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: tokens.colors.accentOchreBorder,
   },
   overnightBadgeText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.accentOchre,
     fontWeight: '700',
   },
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     fontWeight: '600',
     lineHeight: 18,
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.paper,
   },
   cancelBtnText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   saveBtnText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
   },

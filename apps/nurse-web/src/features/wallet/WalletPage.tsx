@@ -53,8 +53,8 @@ export const WalletPage: React.FC = () => {
       const [sumRes, settRes, earnRes, txRes] = await Promise.all([
         getWalletSummary(),
         getUpcomingSettlements(),
-        getEarnings(earningsRange),
-        getWalletTransactions({ type: activeTxFilter }),
+        getEarnings('week'),
+        getWalletTransactions({ type: 'ALL' }),
       ]);
 
       if (sumRes.success && sumRes.data) {
@@ -82,7 +82,7 @@ export const WalletPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTxFilter, earningsRange]);
+  }, []);
 
   useEffect(() => {
     loadInitialData();
@@ -148,10 +148,10 @@ export const WalletPage: React.FC = () => {
         {/* Page Header */}
         <div className="page-head" style={{ marginBottom: 20 }}>
           <div>
-            <h1 style={{ fontSize: '28px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: 0 }}>
+            <h1 style={{ fontSize: 'var(--text-display)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
               Ví &amp; thu nhập
             </h1>
-            <p style={{ fontSize: '16px', color: 'var(--text-secondary, #64748B)', margin: '6px 0 0' }}>
+            <p style={{ fontSize: 'var(--text-body-lg)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '6px 0 0' }}>
               Ba ngăn tách bạch — mọi biến động đều có dòng sổ cái riêng, không sửa, không xóa
             </p>
           </div>
@@ -167,7 +167,7 @@ export const WalletPage: React.FC = () => {
                 alignItems: 'center',
                 gap: 8,
                 padding: '10px 18px',
-                fontSize: '15px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 700,
                 borderRadius: 12,
               }}
@@ -183,8 +183,8 @@ export const WalletPage: React.FC = () => {
           <div
             style={{
               padding: '12px 18px',
-              background: '#F0FDF4',
-              border: '1px solid #BBF7D0',
+              background: 'var(--success-soft)',
+              border: '1px solid var(--success-border)',
               borderRadius: 14,
               marginBottom: 20,
               display: 'flex',
@@ -192,10 +192,10 @@ export const WalletPage: React.FC = () => {
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: 12,
-              fontSize: '14.5px',
+              fontSize: 'var(--text-body)',
             }}
           >
-            <div style={{ color: '#166534', fontWeight: 600 }}>
+            <div style={{ color: 'var(--success)', fontWeight: 600 }}>
               🧪 <b>Thử nghiệm kịch bản ký quỹ:</b>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -203,7 +203,7 @@ export const WalletPage: React.FC = () => {
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => handleScenarioChange('FULL')}
-                style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 8 }}
+                style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 8 }}
               >
                 1. Đủ 300.000đ (Bình thường)
               </button>
@@ -213,10 +213,10 @@ export const WalletPage: React.FC = () => {
                 onClick={() => handleScenarioChange('SHORTFALL_180K')}
                 style={{
                   padding: '4px 10px',
-                  fontSize: '13px',
+                  fontSize: 'var(--text-caption)',
                   borderRadius: 8,
-                  borderColor: '#F59E0B',
-                  color: '#B45309',
+                  borderColor: 'var(--accent-ochre)',
+                  color: 'var(--accent-ochre)',
                 }}
               >
                 2. Thiếu 180.000đ (Chặn nhận ca)
@@ -227,10 +227,10 @@ export const WalletPage: React.FC = () => {
                 onClick={() => handleScenarioChange('GRACE_ACTIVE')}
                 style={{
                   padding: '4px 10px',
-                  fontSize: '13px',
+                  fontSize: 'var(--text-caption)',
                   borderRadius: 8,
-                  borderColor: '#0284C7',
-                  color: '#0369A1',
+                  borderColor: 'var(--info)',
+                  color: 'var(--info)',
                 }}
               >
                 3. Ân hạn ADR-0004 (Chỉ ca CK)
@@ -245,8 +245,8 @@ export const WalletPage: React.FC = () => {
             className="card"
             style={{
               padding: '18px 22px',
-              background: '#FEF2F2',
-              borderColor: '#FECACA',
+              background: 'var(--alert-crimson-soft)',
+              borderColor: 'var(--alert-crimson-border)',
               marginBottom: 20,
               display: 'flex',
               alignItems: 'center',
@@ -254,15 +254,15 @@ export const WalletPage: React.FC = () => {
               gap: 14,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#DC2626' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--alert-crimson)' }}>
               <AlertCircle size={22} aria-hidden="true" />
-              <span style={{ fontSize: '15.5px', fontWeight: 700 }}>{pageError}</span>
+              <span style={{ fontSize: 'var(--text-body)', fontWeight: 700 }}>{pageError}</span>
             </div>
             <button
               type="button"
               className="btn btn-primary"
               onClick={loadInitialData}
-              style={{ padding: '8px 16px', fontSize: '14px', borderRadius: 8 }}
+              style={{ padding: '8px 16px', fontSize: 'var(--text-body)', borderRadius: 8 }}
             >
               Thử lại
             </button>

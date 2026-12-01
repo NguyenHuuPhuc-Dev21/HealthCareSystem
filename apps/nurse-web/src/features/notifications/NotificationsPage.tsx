@@ -130,20 +130,22 @@ export const NotificationsPage: React.FC = () => {
         <div>
           <h1 className="notifications-title">Trung tâm thông báo</h1>
           <p className="notifications-subtitle">
-            Cập nhật tức thời về ca trực, điều phối, hoa hồng nộp chậm, biến động ký quỹ (ADR-0004) và giải quyết khiếu nại.
+            Cập nhật tức thời về ca trực, điều phối, hoa hồng nộp chậm, biến động ký quỹ và giải quyết khiếu nại.
           </p>
         </div>
 
         <div className="notifications-header__actions">
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={handleTriggerTestHighAlert}
-            title="Mô phỏng server gửi thông báo khẩn cấp HIGH để kiểm tra âm thanh & popup toast"
-          >
-            <Zap size={14} style={{ color: 'var(--alert-crimson)' }} aria-hidden="true" />
-            <span>Thử thông báo khẩn (HIGH)</span>
-          </button>
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleTriggerTestHighAlert}
+              title="Mô phỏng server gửi thông báo khẩn cấp HIGH để kiểm tra âm thanh & popup toast"
+            >
+              <Zap size={14} style={{ color: 'var(--alert-crimson)' }} aria-hidden="true" />
+              <span>Thử thông báo khẩn (HIGH)</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -213,16 +215,16 @@ export const NotificationsPage: React.FC = () => {
             {filterMode === 'unread' ? (
               <>
                 <CheckCircle2 size={36} style={{ color: 'var(--teal-primary)', marginBottom: 12 }} aria-hidden="true" />
-                <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px' }}>Hộp thư đã được đọc hết</h3>
-                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 14 }}>
+                <h3 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 700, margin: '0 0 6px' }}>Hộp thư đã được đọc hết</h3>
+                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 'var(--text-body)' }}>
                   Bạn không có thông báo nào chưa đọc trong danh mục này.
                 </p>
               </>
             ) : (
               <>
                 <Bell size={36} style={{ color: 'var(--ink-muted)', marginBottom: 12 }} aria-hidden="true" />
-                <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px' }}>Chưa có thông báo nào</h3>
-                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 14 }}>
+                <h3 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 700, margin: '0 0 6px' }}>Chưa có thông báo nào</h3>
+                <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: 'var(--text-body)' }}>
                   Các thông báo mới về ca trực, ký quỹ và khiếu nại sẽ xuất hiện tại đây.
                 </p>
               </>

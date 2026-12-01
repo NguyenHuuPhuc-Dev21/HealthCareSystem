@@ -63,6 +63,7 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [claimingJobId, setClaimingJobId] = useState<string | null>(null);
 
   // ADR-0004 states
   const [depositGraceActive, setDepositGraceActive] = useState<boolean>(false);
@@ -178,7 +179,7 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
           { text: 'Đóng', style: 'cancel' },
           {
             text: 'Nạp ký quỹ',
-            onPress: () => navigation.navigate('ProfileTab'),
+            onPress: () => navigation.navigate('Deposit'),
           },
         ]
       );
@@ -189,8 +190,8 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
         [
           { text: 'Đóng', style: 'cancel' },
           {
-            text: 'Nạp ký quỹ (A10)',
-            onPress: () => navigation.navigate('ProfileTab'),
+            text: 'Nạp ký quỹ',
+            onPress: () => navigation.navigate('Deposit'),
           },
         ]
       );
@@ -213,6 +214,7 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
   };
 
   const handleJobCardAccept = (job: JobItem) => {
+    if (claimingJobId) return;
     const isLocked = Boolean(job.isInvasive && !isTier2);
     if (isLocked) {
       Alert.alert(
@@ -233,6 +235,8 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
         {
           text: 'Đồng ý nhận ca',
           onPress: async () => {
+            if (claimingJobId) return;
+            setClaimingJobId(job.id);
             try {
               const res = await acceptJob(job.id, nurseTier, depositBalance);
               if (res.success) {
@@ -253,6 +257,8 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
               }
             } catch {
               Alert.alert('Lỗi', 'Không thể kết nối máy chủ để nhận ca.');
+            } finally {
+              setClaimingJobId(null);
             }
           },
         },
@@ -430,7 +436,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   brandName: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.brandJade,
     letterSpacing: -0.5,
@@ -439,15 +445,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: tokens.colors.successSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: tokens.colors.successBorder,
   },
   tierTagText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
@@ -456,13 +462,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   screenTitle: {
-    fontSize: 22,
+    fontSize: tokens.type.headline,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
   screenSubtitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
@@ -470,9 +476,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: tokens.colors.successSoft,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: tokens.colors.successBorder,
     paddingHorizontal: 16,
     paddingVertical: 10,
     marginHorizontal: 16,
@@ -480,7 +486,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   graceHeaderBannerText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: '#065F46',
     flex: 1,
@@ -489,9 +495,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: tokens.colors.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: tokens.colors.borderHairline,
     paddingHorizontal: 16,
     paddingVertical: 10,
     marginHorizontal: 16,
@@ -499,7 +505,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   expiredBannerText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: '#4B5563',
     flex: 1,

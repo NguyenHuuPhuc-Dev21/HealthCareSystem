@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
 } from 'react-native';
+import { showToast } from '../../../components/Toast';
 import { X } from 'lucide-react-native';
 import { tokens } from '../../../styles/tokens';
 import { newId, toISODate, type TimeOffException } from '@healthcare-system/shared';
@@ -85,10 +86,7 @@ export const TimeOffSheet: React.FC<TimeOffSheetProps> = ({
     }
 
     onAddTimeOff(newItems);
-    Alert.alert(
-      'Đã đăng ký ngày nghỉ',
-      `Đã thêm ${newItems.length} ngày nghỉ vào lịch. Vui lòng bấm "Lưu thay đổi lịch" để hoàn tất.`
-    );
+    showToast(`Đã thêm ${newItems.length} ngày nghỉ — bấm "Lưu thay đổi lịch" để hoàn tất`, { kind: 'info' });
   };
 
   return (
@@ -252,12 +250,12 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.colors.borderHairline,
   },
   sheetTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   sheetSubtitle: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -270,7 +268,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeBtnText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     color: tokens.colors.inkSecondary,
     fontWeight: 'bold',
   },
@@ -301,7 +299,7 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   modeTabText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -313,7 +311,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   label: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
@@ -324,7 +322,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
     borderRadius: 10,
     paddingHorizontal: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     backgroundColor: tokens.colors.canvas,
   },
@@ -354,7 +352,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   reasonText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkPrimary,
   },
   reasonTextSel: {
@@ -371,7 +369,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   addBtnText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -381,13 +379,13 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   existingTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 10,
   },
   noTimeOffText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     fontStyle: 'italic',
   },
@@ -401,15 +399,15 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: tokens.colors.subtle,
   },
   timeOffDateText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   timeOffSubText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
   removeBtn: {
@@ -419,7 +417,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   removeBtnText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
   },
@@ -435,7 +433,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   doneBtnText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatClock, formatShortDate, isTodayVn } from '../../lib/formatters';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -150,20 +151,18 @@ export const NurseHomePage: React.FC = () => {
 
   const isDepositSufficient = depositBalance >= DEFAULT_MIN_NURSE_DEPOSIT_VND;
 
-  // Điểm TrustScore
-  const trustScore: number =
+  // Điểm uy tín — null khi chưa có điểm (không hiển thị 0 → bị hiểu là "Tạm khóa nhận ca")
+  const trustScore: number | null =
     trustScoreData?.score ??
-    (typeof profile.trust_score === 'number'
-      ? profile.trust_score
-      : USE_MOCK_AUTH
-      ? 92
-      : 92);
+    // profile.trust_score khi chạy API thật luôn là 100 (mapStatusToProfile điền cứng) — chỉ tin khi chạy mock.
+    (USE_MOCK_AUTH && typeof profile.trust_score === 'number' ? profile.trust_score : null);
 
   const ratingAvg: number | null = trustScoreData?.ratingAvg ?? (USE_MOCK_AUTH ? 4.9 : null);
   const ratingCount: number = trustScoreData?.ratingCount ?? (USE_MOCK_AUTH ? 128 : 0);
 
-  // Tính số giờ chăm sóc dự kiến hôm nay
-  const totalScheduledHours = shifts.reduce((acc, s) => acc + (s.scheduledHours || 0), 0);
+  // Chỉ ca của HÔM NAY (giờ VN): API trả cả ca đã xong/sắp tới; mock trước đây chỉ có ca hôm nay.
+  const todayShifts = shifts.filter((s) => isTodayVn(s.startTime));
+  const totalScheduledHours = todayShifts.reduce((acc, s) => acc + (s.scheduledHours || 0), 0);
 
   // Ưu tiên ca đang thực hiện, sau đó tới ca đã xác nhận
   const primaryShift =
@@ -205,7 +204,7 @@ export const NurseHomePage: React.FC = () => {
             {/* Chuyên môn badge */}
             <span
               className="status-pill status-pill--neutral"
-              style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}
+              style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)' }}
             >
               {isTier2
                 ? 'Hạng chuyên môn Cấp 2 (Thủ thuật & Chăm sóc)'
@@ -232,10 +231,10 @@ export const NurseHomePage: React.FC = () => {
             gap: 10,
             padding: '12px 18px',
             borderRadius: 10,
-            background: radarActive ? 'var(--brand-jade-soft)' : '#F3F4F6',
+            background: radarActive ? 'var(--brand-jade-soft)' : 'var(--surface-subtle)',
             border: `1px solid ${radarActive ? 'var(--brand-jade)' : '#D1D5DB'}`,
             color: radarActive ? 'var(--brand-jade)' : 'var(--ink-primary)',
-            fontSize: 14,
+            fontSize: 'var(--text-body)',
             fontWeight: 500,
             marginBottom: 20,
           }}
@@ -249,7 +248,7 @@ export const NurseHomePage: React.FC = () => {
       <DailyPulseBar
         availableBalance={availableBalance}
         escrowBalance={escrowBalance}
-        shiftsCount={shifts.length}
+        shiftsCount={todayShifts.length}
         totalScheduledHours={totalScheduledHours}
         trustScore={trustScore}
         ratingAvg={ratingAvg}
@@ -312,7 +311,7 @@ export const NurseHomePage: React.FC = () => {
               </div>
 
               <h2 className="clinical-anchor__title">{primaryShift.serviceName}</h2>
-              <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 16 }}>
+              <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 'var(--text-body-lg)' }}>
                 Mã đơn: <b className="tabular-nums">{primaryShift.bookingCode}</b>
               </p>
 
@@ -326,7 +325,8 @@ export const NurseHomePage: React.FC = () => {
                 <div>
                   <span>Khung giờ</span>
                   <strong className="tabular-nums">
-                    {primaryShift.startTime} – {primaryShift.endTime}
+                    {!isTodayVn(primaryShift.startTime) && `${formatShortDate(primaryShift.startTime)} · `}
+                    {formatClock(primaryShift.startTime)} – {formatClock(primaryShift.endTime)}
                   </strong>
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
@@ -395,14 +395,14 @@ export const NurseHomePage: React.FC = () => {
           )}
 
           {/* Timeline nhịp làm việc hôm nay (Kèm khoảng đệm 60 phút) */}
-          <DailyTimeline shifts={shifts} loading={loading} />
+          <DailyTimeline shifts={todayShifts} loading={loading} />
 
           {/* Gợi ý ca mới gần khu vực */}
           <section className="ledger-panel" aria-label="Việc mới phù hợp chuyên môn">
             <div className="ledger-panel__head">
               <div>
                 <h3 className="ledger-panel__title">Việc mới phù hợp chuyên môn</h3>
-                <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 2 }}>
+                <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-secondary)', marginTop: 2 }}>
                   Ca gần bạn trong bán kính 10km đang cần điều dưỡng
                 </div>
               </div>
@@ -412,11 +412,11 @@ export const NurseHomePage: React.FC = () => {
             </div>
 
             {loading ? (
-              <p style={{ color: 'var(--ink-secondary)', margin: '16px 0 4px', fontSize: 15.5 }}>
+              <p style={{ color: 'var(--ink-secondary)', margin: '16px 0 4px', fontSize: 'var(--text-body)' }}>
                 Đang tải danh sách ca phù hợp...
               </p>
             ) : suggestedJobs.length === 0 ? (
-              <p style={{ color: 'var(--ink-secondary)', margin: '16px 0 4px', fontSize: 15.5 }}>
+              <p style={{ color: 'var(--ink-secondary)', margin: '16px 0 4px', fontSize: 'var(--text-body)' }}>
                 Hiện chưa có ca mới phù hợp trong khu vực.
               </p>
             ) : (
@@ -428,7 +428,7 @@ export const NurseHomePage: React.FC = () => {
                         style={{
                           fontWeight: 700,
                           color: 'var(--ink-primary)',
-                          fontSize: 16.5,
+                          fontSize: 'var(--text-body-lg)',
                         }}
                       >
                         {job.serviceName}
@@ -436,13 +436,13 @@ export const NurseHomePage: React.FC = () => {
                       {job.isInvasive && (
                         <span
                           className="status-pill status-pill--ochre"
-                          style={{ fontSize: 11.5, padding: '1px 6px' }}
+                          style={{ fontSize: 'var(--text-caption)', padding: '1px 6px' }}
                         >
                           Cấp 2 · Thủ thuật
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 14, color: 'var(--ink-secondary)', marginTop: 4 }}>
+                    <div style={{ fontSize: 'var(--text-body)', color: 'var(--ink-secondary)', marginTop: 4 }}>
                       <span className="tabular-nums">
                         {job.startTime} – {job.endTime}
                       </span>
@@ -458,12 +458,12 @@ export const NurseHomePage: React.FC = () => {
                       style={{
                         fontWeight: 700,
                         color: 'var(--brand-jade)',
-                        fontSize: 17,
+                        fontSize: 'var(--text-body-lg)',
                       }}
                     >
                       {job.totalAmount.toLocaleString('vi-VN')} đ
                     </div>
-                    <Link to={`/jobs/${job.id}`} className="ledger-link" style={{ fontSize: 14 }}>
+                    <Link to={`/jobs/${job.id}`} className="ledger-link" style={{ fontSize: 'var(--text-body)' }}>
                       Xem ca
                     </Link>
                   </div>
@@ -523,7 +523,7 @@ export const NurseHomePage: React.FC = () => {
             <div className="ledger-row">
               <div>
                 <div className="ledger-row__label">Giấy phép hành nghề (GPHN)</div>
-                <div className="ledger-row__value tabular-nums" style={{ fontSize: 16 }}>
+                <div className="ledger-row__value tabular-nums" style={{ fontSize: 'var(--text-body-lg)' }}>
                   Số {gphnNumber}
                 </div>
                 <div className="ledger-row__sub">Hiệu lực đến {gphnExpiry}</div>
@@ -536,10 +536,14 @@ export const NurseHomePage: React.FC = () => {
             {/* Dòng 4: TrustScore */}
             <div className="ledger-row">
               <div>
-                <div className="ledger-row__label">Điểm tin cậy nghề nghiệp</div>
-                <div className="ledger-row__value tabular-nums">{trustScore} / 100</div>
+                <div className="ledger-row__label">Điểm uy tín</div>
+                <div className="ledger-row__value tabular-nums">
+                  {trustScore != null ? `${trustScore} / 100` : 'Chưa có điểm'}
+                </div>
                 <div className="ledger-row__sub">
-                  {trustScore < 60
+                  {trustScore == null
+                    ? 'Điểm sẽ được tính sau ca trực hoàn thành đầu tiên'
+                    : trustScore < 60
                     ? 'Tài khoản đang bị tạm khóa nhận ca'
                     : trustScore < 70
                     ? 'Cảnh báo: điểm gần ngưỡng tạm khóa (60)'

@@ -46,7 +46,7 @@ export const ShiftResultScreen: React.FC<ShiftResultProps> = ({ navigation, rout
           </Text>
           <Text style={styles.subtitle}>
             {isCancelledSafe
-              ? `Hệ thống đã ghi nhận lý do dừng ca (${note || 'Bảo vệ an toàn lâm sàng'}). Bạn không bị phạt tiền, không trừ điểm tin cậy và được hỗ trợ ${DEFAULT_TRAVEL_SUPPORT_VND.toLocaleString('vi-VN')}đ chi phí di chuyển nếu do sai lệch y lệnh.`
+              ? `Hệ thống đã ghi nhận lý do dừng ca (${note || 'Bảo vệ an toàn lâm sàng'}). Bạn không bị phạt tiền, không trừ điểm uy tín và được hỗ trợ ${DEFAULT_TRAVEL_SUPPORT_VND.toLocaleString('vi-VN')}đ chi phí di chuyển nếu do sai lệch y lệnh.`
               : `Báo cáo ca tối thiểu đã được gửi cho người nhà. Thù lao sẽ tự động quyết toán sau ${DEFAULT_SETTLEMENT_COOLING_HOURS} giờ và quyền xem hồ sơ bệnh án sẽ tự động khóa sau ${DEFAULT_RECORD_ACCESS_EXPIRY_HOURS} giờ để bảo vệ dữ liệu riêng tư.`}
           </Text>
           <View style={styles.stack}>
@@ -70,19 +70,19 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   brandMark: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJade,
     marginBottom: 6,
   },
   title: {
-    fontSize: 24,
+    fontSize: tokens.type.headline,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     color: tokens.colors.inkSecondary,
     lineHeight: 24,
     marginBottom: 16,
@@ -103,13 +103,13 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   cardTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
   cardBody: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginTop: 10,
     marginBottom: 14,

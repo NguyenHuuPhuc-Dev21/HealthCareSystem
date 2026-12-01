@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.inkPrimary,
   },
   headerSubtitle: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   logoutBtnText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   statusDesc: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginBottom: 14,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   },
   infoNoticeText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.accentOchre,
     lineHeight: 19,
     fontWeight: '600',
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     color: tokens.colors.alertCrimson,
-    fontSize: 14,
+    fontSize: tokens.type.body,
   },
   retryBtn: {
     flexDirection: 'row',
@@ -414,11 +414,11 @@ const styles = StyleSheet.create({
   },
   retryBtnText: {
     color: tokens.colors.alertCrimson,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   sectionHeaderTitle: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 10,
@@ -441,12 +441,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   rejectedDocTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },
   rejectionReasonText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 20,
   },
@@ -484,17 +484,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   credName: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
   credDetail: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
   loadingText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     paddingVertical: 12,
   },
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   devSection: {
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   devSectionTitle: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },

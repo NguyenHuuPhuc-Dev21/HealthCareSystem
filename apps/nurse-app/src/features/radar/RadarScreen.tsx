@@ -235,8 +235,7 @@ export const RadarScreen: React.FC<RadarScreenProps> = ({
             {
               text: 'Nạp ký quỹ',
               onPress: () => {
-                navigation.goBack();
-                // User can navigate to wallet/deposit from tab or account
+                navigation.replace('Deposit');
               },
             },
           ]);
@@ -470,12 +469,12 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
   },
   errorText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     color: tokens.colors.alertCrimson,
     textAlign: 'center',
     marginBottom: 16,
@@ -489,7 +488,7 @@ const styles = StyleSheet.create({
   closeButtonText: {
     color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
   },
 
   /* Radar visual zone */
@@ -549,7 +548,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   topBadgeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
@@ -575,7 +574,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   chipNeutralText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: '#0B2440',
   },
@@ -586,7 +585,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   chipJadeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.brandJade,
   },
@@ -600,13 +599,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   chipCrimsonText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },
 
   serviceTitle: {
-    fontSize: 22,
+    fontSize: tokens.type.headline,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     textAlign: 'center',
@@ -614,11 +613,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   totalAmount: {
-    fontSize: 38,
+    fontSize: tokens.type.hero,
     fontWeight: '900',
     color: tokens.colors.inkPrimary,
     textAlign: 'center',
-    lineHeight: 44,
+    lineHeight: 52,
   },
   bonusBanner: {
     flexDirection: 'row',
@@ -631,12 +630,12 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   bonusText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
   },
   netAmountText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
     marginTop: 4,
@@ -654,7 +653,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   patientInfo: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
     textAlign: 'center',
@@ -667,7 +666,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   timeText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.brandJade,
     fontWeight: '600',
   },
@@ -682,7 +681,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   paymentBadgeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.brandJade,
   },
@@ -703,8 +702,8 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.alertCrimson,
   },
   countdownRingUrgent: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FEE2E2',
+    borderColor: tokens.colors.alertCrimson,
+    backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   countdownInner: {
     width: 72,
@@ -715,15 +714,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   countdownText: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '900',
     color: tokens.colors.alertCrimson,
   },
   countdownTextUrgent: {
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
   },
   countdownSub: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 6,
   },
@@ -748,7 +747,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   btnAcceptText: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.5,
@@ -765,7 +764,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   btnDeclineText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },

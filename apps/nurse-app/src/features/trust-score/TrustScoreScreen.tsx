@@ -93,7 +93,7 @@ export const TrustScoreScreen: React.FC<TrustScoreScreenProps> = ({
       if (tsRes.success && tsRes.data) {
         setTrustScoreData(tsRes.data);
       } else {
-        setError(tsRes.error?.message || 'Không thể tải điểm TrustScore.');
+        setError(tsRes.error?.message || 'Không thể tải điểm uy tín.');
       }
 
       if (revRes.success && revRes.data) {
@@ -108,7 +108,7 @@ export const TrustScoreScreen: React.FC<TrustScoreScreenProps> = ({
         setPendingReviews(pendingRes.data);
       }
     } catch {
-      setError('Lỗi kết nối khi tải dữ liệu TrustScore.');
+      setError('Lỗi kết nối khi tải dữ liệu điểm uy tín.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -154,7 +154,7 @@ export const TrustScoreScreen: React.FC<TrustScoreScreenProps> = ({
           <ArrowLeft size={22} color={tokens.colors.inkPrimary} />
         </TouchableOpacity>
         <View style={styles.headerTextBox}>
-          <Text style={styles.headerTitle}>Đánh giá &amp; TrustScore</Text>
+          <Text style={styles.headerTitle}>Đánh giá &amp; điểm uy tín</Text>
           <Text style={styles.headerSub}>
             Minh bạch từng lần cộng trừ điểm uy tín
           </Text>
@@ -246,7 +246,7 @@ export const TrustScoreScreen: React.FC<TrustScoreScreenProps> = ({
           {loading ? (
             <StateView
               kind="loading"
-              title="Đang tải điểm TrustScore..."
+              title="Đang tải điểm uy tín..."
               message="Vui lòng chờ trong giây lát."
             />
           ) : error ? (
@@ -272,7 +272,7 @@ export const TrustScoreScreen: React.FC<TrustScoreScreenProps> = ({
                       Tài khoản đang tạm khóa nhận ca
                     </Text>
                     <Text style={styles.suspendedMsg}>
-                      Điểm TrustScore hiện tại là {score} / 100 (dưới ngưỡng{' '}
+                      Điểm uy tín hiện tại là {score} / 100 (dưới ngưỡng{' '}
                       {TRUST_SCORE_SUSPEND_THRESHOLD} điểm). Bạn tạm thời không thể nhận ca mới từ Radar hoặc Job Board. Vui lòng liên hệ Admin để được hỗ trợ.
                     </Text>
                   </View>
@@ -303,7 +303,7 @@ export const TrustScoreScreen: React.FC<TrustScoreScreenProps> = ({
               <View style={styles.scoreCard}>
                 <ScoreRing score={score} />
                 <Text style={styles.scoreHeading}>
-                  TrustScore · {score} / 100
+                  Điểm uy tín · {score} / 100
                 </Text>
                 <View
                   style={[
@@ -495,12 +495,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   headerSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJade,
   },
   tabText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -566,24 +566,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   suspendedTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
     marginBottom: 4,
   },
   suspendedMsg: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 21,
   },
   warningTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.accentOchre,
     marginBottom: 4,
   },
   warningMsg: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 21,
   },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   scoreHeading: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     marginTop: 12,
@@ -608,11 +608,11 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   tierBadgeText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   scoreSummary: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
     lineHeight: 21,
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   devLabel: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkMuted,
   },
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   devBtnText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   sectionTitle: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 12,
@@ -683,19 +683,19 @@ const styles = StyleSheet.create({
     minWidth: 96,
   },
   ratingAvgValue: {
-    fontSize: 36,
+    fontSize: tokens.type.hero,
     fontWeight: '900',
     color: tokens.colors.inkPrimary,
-    lineHeight: 40,
+    lineHeight: 52,
     fontVariant: ['tabular-nums'],
   },
   starsLarge: {
-    fontSize: 16,
-    color: '#D97706',
+    fontSize: tokens.type.bodyLg,
+    color: tokens.colors.accentOchre,
     marginTop: 2,
   },
   ratingCount: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 2,
   },
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
   },
   distLabel: {
     width: 26,
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
   },
@@ -724,12 +724,12 @@ const styles = StyleSheet.create({
   distFill: {
     height: '100%',
     borderRadius: 4,
-    backgroundColor: '#D97706',
+    backgroundColor: tokens.colors.accentOchre,
   },
   distPct: {
     width: 34,
     textAlign: 'right',
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     fontVariant: ['tabular-nums'],
   },
@@ -749,28 +749,28 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   reviewCustomer: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   reviewCode: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkMuted,
   },
   reviewDate: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
     marginBottom: 6,
   },
   reviewStars: {
-    fontSize: 16,
-    color: '#D97706',
+    fontSize: tokens.type.bodyLg,
+    color: tokens.colors.accentOchre,
     marginBottom: 4,
   },
   reviewComment: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 21,
   },
@@ -784,12 +784,12 @@ const styles = StyleSheet.create({
   },
   blindText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 19,
   },
   emptyReviews: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
     textAlign: 'center',
     paddingVertical: 16,
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     flex: 1,
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
     lineHeight: 20,
@@ -818,13 +818,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   placeholderTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     textAlign: 'center',
   },
   placeholderSub: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
     lineHeight: 21,

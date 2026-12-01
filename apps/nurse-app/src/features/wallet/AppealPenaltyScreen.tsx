@@ -5,7 +5,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AlertCircle,
   ArrowLeft,
@@ -121,7 +121,7 @@ export const AppealPenaltyScreen: React.FC<Props> = ({ route, navigation }) => {
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
           {/* Thông tin khoản trừ đang khiếu nại */}
           <View style={styles.bannerInfo}>
-            <AlertCircle size={20} color="#0284C7" />
+            <AlertCircle size={20} color={tokens.colors.info} />
             <View style={styles.bannerTextWrap}>
               <Text style={styles.bannerTitle}>Giao dịch #{transactionId}</Text>
               <Text style={styles.bannerDesc}>
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   headerBarTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -259,23 +259,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: '#F0F9FF',
+    backgroundColor: tokens.colors.infoSoft,
     borderRadius: tokens.radii.md,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: tokens.colors.infoBorder,
   },
   bannerTextWrap: {
     flex: 1,
   },
   bannerTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
-    color: '#0369A1',
+    color: tokens.colors.info,
     marginBottom: 2,
   },
   bannerDesc: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: '#0C4A6E',
     lineHeight: 18,
   },
@@ -293,16 +293,16 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   inputLabel: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   counterText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   counterValid: {
-    color: '#15803D',
+    color: tokens.colors.success,
   },
   counterInvalid: {
     color: tokens.colors.alertCrimson,
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: tokens.colors.borderHairline,
     padding: 14,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     lineHeight: 22,
     color: tokens.colors.inkPrimary,
     minHeight: 130,
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   btnCaptureText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -376,11 +376,11 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   btnSubmitDisabled: {
-    backgroundColor: '#CBD5E1',
+    backgroundColor: tokens.colors.borderStrong,
   },
   btnSubmitText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
   },
 });

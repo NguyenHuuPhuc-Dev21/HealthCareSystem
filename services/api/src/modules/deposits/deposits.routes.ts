@@ -22,6 +22,9 @@ const appealBody = z.object({
     .max(MAX_APPEAL_EVIDENCE)
     .optional(),
 });
+const evidenceUploadBody = z.object({
+  file_names: z.array(z.string().trim().min(1).max(200)).min(1).max(MAX_APPEAL_EVIDENCE),
+});
 const bankBody = z.object({
   bankName: z.string().trim().min(2).max(100),
   accountNumber: z.string().trim().regex(/^[0-9]{6,30}$/, 'digits only, 6–30'),
@@ -84,6 +87,16 @@ export function createDepositsRouter(service: DepositsService, opts: { simulator
   );
 
   router.post(
+    '/wallets/me/deposit/penalties/:txId/evidence-upload-urls',
+    ...nurseOnly,
+    asyncHandler(async (req, res) => {
+      const { txId } = parse(txIdParam, req.params);
+      const { file_names } = parse(evidenceUploadBody, req.body);
+      res.json({ success: true, data: await service.evidenceUploadUrls(req.user!.id, txId, file_names) });
+    }),
+  );
+
+  router.post(
     '/wallets/me/deposit/penalties/:txId/appeal',
     ...nurseOnly,
     asyncHandler(async (req, res) => {
@@ -115,6 +128,13 @@ export function createDepositsRouter(service: DepositsService, opts: { simulator
     asyncHandler(async (req, res) => {
       const { id } = parse(idParam, req.params);
       res.json({ success: true, data: await service.cancelRefundRequest(req.user!.id, id) });
+    }),
+  );
+
+  router.get(
+    '/banks',
+    asyncHandler(async (_req, res) => {
+      res.json({ success: true, data: await service.listBanks() });
     }),
   );
 

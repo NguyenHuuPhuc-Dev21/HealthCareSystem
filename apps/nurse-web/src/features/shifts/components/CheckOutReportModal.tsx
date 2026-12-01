@@ -11,6 +11,7 @@ import {
 import { ShiftExecutionState, VitalSignRecord } from '../shift.types';
 import { submitCheckOut } from '../shift.api';
 import {
+  DEFAULT_PLATFORM_COMMISSION_RATE,
   DEFAULT_SETTLEMENT_COOLING_HOURS,
   DEFAULT_RECORD_ACCESS_EXPIRY_HOURS,
   PaymentMethod,
@@ -19,6 +20,7 @@ import { Modal, ModalCloseButton } from '../../../components';
 import { formatVND } from '../../../lib/formatters';
 import { USE_MOCK_WALLET } from '../../../lib/mock-flags';
 import { mockAddCashCommissionDebt } from '../../commission-payment/commission-payment.mock';
+import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../../lib/policy-text';
 
 interface CheckOutReportModalProps {
   shift: ShiftExecutionState;
@@ -34,13 +36,14 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
   const navigate = useNavigate();
   const titleId = useId();
   const baseId = useId();
-  // Final vital signs defaults from latest recorded or typical
-  const latest = shift.vitalSigns[0];
-  const [heartRate, setHeartRate] = useState<number>(latest?.heartRate || 76);
-  const [bpSystolic, setBpSystolic] = useState<number>(latest?.bloodPressureSystolic || 120);
-  const [bpDiastolic, setBpDiastolic] = useState<number>(latest?.bloodPressureDiastolic || 80);
-  const [temperature, setTemperature] = useState<number>(latest?.temperature || 36.8);
-  const [spo2, setSpo2] = useState<number>(latest?.spo2 || 98);
+  // Sinh tồn cuối ca phải được ĐO và nhập: không điền sẵn số "đẹp" (76, 120/80, 36.8, 98) vì dữ liệu vào hồ sơ
+  // bệnh án và điều dưỡng có thể bấm nộp mà không đo.
+  const [heartRate, setHeartRate] = useState<number | ''>('');
+  const [bpSystolic, setBpSystolic] = useState<number | ''>('');
+  const [bpDiastolic, setBpDiastolic] = useState<number | ''>('');
+  const [temperature, setTemperature] = useState<number | ''>('');
+  const [spo2, setSpo2] = useState<number | ''>('');
+  const toNum = (v: string): number | '' => (v === '' ? '' : Number(v));
   const [handoverNote, setHandoverNote] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -53,7 +56,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
     shift.paymentMethod === PaymentMethod.CASH ||
     shift.paymentMethod === 'CASH' ||
     (shift as any).payment_method === 'CASH';
-  const commissionAmount = Math.floor(shift.totalAmount * 0.15);
+  const commissionAmount = Math.floor(shift.totalAmount * DEFAULT_PLATFORM_COMMISSION_RATE);
 
   const completedActivities = shift.careActivities.filter((a) => a.completed);
 
@@ -64,6 +67,12 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
     // Mandatory Minimal Care Report validations (BR-22 §2.2)
     if (!handoverNote || handoverNote.trim().length < 10) {
       setErrorMessage('Bắt buộc phải nhập ghi chú dặn dò/bàn giao tối thiểu 10 ký tự cho gia đình.');
+      return;
+    }
+
+    if (heartRate === '' || bpSystolic === '' || bpDiastolic === '' || temperature === '' || spo2 === '' ||
+        !heartRate || !bpSystolic || !bpDiastolic || !temperature || !spo2) {
+      setErrorMessage('Vui lòng đo và nhập đủ 5 chỉ số sinh tồn cuối ca (mạch, huyết áp tâm thu/tâm trương, nhiệt độ, SpO2).');
       return;
     }
 
@@ -122,7 +131,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
               width: 60,
               height: 60,
               borderRadius: '50%',
-              background: '#F0FDF4',
+              background: 'var(--success-soft)',
               display: 'grid',
               placeItems: 'center',
               margin: '0 auto 16px',
@@ -133,7 +142,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
 
           <h2
             id={titleId}
-            style={{ fontSize: 20, color: 'var(--navy)', fontWeight: 800, margin: '0 0 8px' }}
+            style={{ fontSize: 'var(--text-title)', color: 'var(--navy)', fontWeight: 800, margin: '0 0 8px' }}
           >
             Đã Hoàn Tất Check-Out Ca Trực!
           </h2>
@@ -142,10 +151,10 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
             style={{
               padding: '16px 18px',
               borderRadius: 12,
-              background: '#FFFBEB',
-              border: '1px solid #FDE68A',
-              color: '#92400E',
-              fontSize: 15,
+              background: 'var(--accent-ochre-soft)',
+              border: '1px solid var(--accent-ochre-border)',
+              color: 'var(--accent-ochre-dark)',
+              fontSize: 'var(--text-body)',
               lineHeight: 1.6,
               margin: '18px 0',
               textAlign: 'left',
@@ -153,20 +162,20 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <Banknote size={20} color="#D97706" />
-              <strong style={{ fontSize: 15.5 }}>Thu tiền mặt trực tiếp:</strong>
+              <strong style={{ fontSize: 'var(--text-body)' }}>Thu tiền mặt trực tiếp:</strong>
             </div>
             <div>
               Khách trả tiền mặt <b>{formatVND(shift.totalAmount)}</b> — bạn cần nộp{' '}
-              <b style={{ color: '#DC2626', fontSize: 16 }}>{formatVND(commissionAmount)}</b> hoa hồng
-              (15%) trong 24 giờ.
+              <b style={{ color: 'var(--alert-crimson)', fontSize: 'var(--text-body-lg)' }}>{formatVND(commissionAmount)}</b> hoa hồng
+              ({COMMISSION_PERCENT}%) trong {COMMISSION_DUE_HOURS} giờ.
             </div>
             <div
               style={{
-                fontSize: 13,
-                color: '#78350F',
+                fontSize: 'var(--text-caption)',
+                color: 'var(--accent-ochre-dark)',
                 marginTop: 8,
                 paddingTop: 8,
-                borderTop: '1px dashed #FCD34D',
+                borderTop: '1px dashed var(--accent-ochre-border)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
@@ -175,7 +184,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
               <Clock size={14} />
               <span>
                 Đồng hồ 24 giờ đã bắt đầu đếm ngược. Quá 24 giờ chưa nộp, tài khoản sẽ tạm bị khóa
-                nhận ca mới (BR-05). Hoa hồng không trừ vào tiền ký quỹ.
+                nhận ca mới. Hoa hồng không trừ vào tiền ký quỹ.
               </span>
             </div>
           </div>
@@ -187,7 +196,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
               style={{ flex: 1, minHeight: 46 }}
               onClick={() => onSuccess(completedShift)}
             >
-              Để sau (nộp trong 24h)
+              Để sau (nộp trong {COMMISSION_DUE_HOURS}h)
             </button>
             <button
               type="button"
@@ -219,11 +228,11 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
     <Modal open onClose={onClose} titleId={titleId} maxWidth={580}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div>
-            <h2 id={titleId} style={{ margin: 0, fontSize: 20, color: 'var(--navy)', fontWeight: 800 }}>
+            <h2 id={titleId} style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--navy)', fontWeight: 800 }}>
               Nộp Báo Cáo Ca Tối Thiểu &amp; Check-Out
             </h2>
-            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 13.5 }}>
-              Điều kiện bắt buộc để hoàn tất ca trực (FR-SHIFT-04, BR-22)
+            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 'var(--text-caption)' }}>
+              Điều kiện bắt buộc để hoàn tất ca trực
             </p>
           </div>
           <ModalCloseButton onClick={onClose} />
@@ -237,7 +246,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
             background: '#EFF6FF',
             border: '1px solid #BFDBFE',
             color: '#1E40AF',
-            fontSize: 13.5,
+            fontSize: 'var(--text-caption)',
             marginBottom: 16,
             lineHeight: 1.5,
           }}
@@ -256,10 +265,10 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
             style={{
               padding: '12px 14px',
               borderRadius: 10,
-              background: '#FFFBEB',
-              border: '1px solid #FDE68A',
-              color: '#92400E',
-              fontSize: 13.5,
+              background: 'var(--accent-ochre-soft)',
+              border: '1px solid var(--accent-ochre-border)',
+              color: 'var(--accent-ochre-dark)',
+              fontSize: 'var(--text-caption)',
               marginBottom: 16,
               display: 'flex',
               alignItems: 'center',
@@ -270,13 +279,13 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
             <div>
               <strong>Ca thanh toán tiền mặt:</strong> Khách trả tiền mặt{' '}
               <b>{formatVND(shift.totalAmount)}</b> — bạn cần nộp{' '}
-              <b style={{ color: '#DC2626' }}>{formatVND(commissionAmount)}</b> hoa hồng trong 24 giờ.
+              <b style={{ color: 'var(--alert-crimson)' }}>{formatVND(commissionAmount)}</b> hoa hồng trong 24 giờ.
             </div>
           </div>
         )}
 
         {errorMessage && (
-          <div style={{ padding: 10, borderRadius: 8, background: '#FEE2E2', color: '#991B1B', fontSize: 13.5, marginBottom: 14 }}>
+          <div style={{ padding: 10, borderRadius: 8, background: 'var(--alert-crimson-soft)', color: 'var(--alert-crimson-dark)', fontSize: 'var(--text-caption)', marginBottom: 14 }}>
             {errorMessage}
           </div>
         )}
@@ -284,47 +293,47 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
         <form onSubmit={handleSubmit}>
           {/* Section 1: Final Vitals */}
           <div style={{ marginBottom: 18 }}>
-            <h3 style={{ fontSize: 16, color: 'var(--navy)', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <h3 style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
               <HeartPulse size={18} color="var(--red)" />
               1. Chỉ số sinh tồn kết thúc ca (Bắt buộc)
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
               <div>
-                <label htmlFor={`${baseId}-hr`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 2 }}>Mạch (bpm)</label>
+                <label htmlFor={`${baseId}-hr`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 2 }}>Mạch (bpm)</label>
                 <input
                   id={`${baseId}-hr`}
                   type="number"
                   className="input"
-                  style={{ width: '100%', height: 48, fontSize: 15, fontWeight: 700 }}
+                  style={{ width: '100%', height: 48, fontSize: 'var(--text-body)', fontWeight: 700 }}
                   value={heartRate}
-                  onChange={(e) => setHeartRate(Number(e.target.value))}
+                  onChange={(e) => setHeartRate(toNum(e.target.value))}
                   required
                 />
               </div>
               <div>
-                <label htmlFor={`${baseId}-temp`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 2 }}>Thân nhiệt (°C)</label>
+                <label htmlFor={`${baseId}-temp`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 2 }}>Thân nhiệt (°C)</label>
                 <input
                   id={`${baseId}-temp`}
                   type="number"
                   step="0.1"
                   className="input"
-                  style={{ width: '100%', height: 48, fontSize: 15, fontWeight: 700 }}
+                  style={{ width: '100%', height: 48, fontSize: 'var(--text-body)', fontWeight: 700 }}
                   value={temperature}
-                  onChange={(e) => setTemperature(Number(e.target.value))}
+                  onChange={(e) => setTemperature(toNum(e.target.value))}
                   required
                 />
               </div>
               <div>
-                <label htmlFor={`${baseId}-sbp`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 2 }}>Huyết áp (mmHg)</label>
+                <label htmlFor={`${baseId}-sbp`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 2 }}>Huyết áp (mmHg)</label>
                 <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                   <input
                     id={`${baseId}-sbp`}
                     aria-label="Huyết áp tâm thu (mmHg)"
                     type="number"
                     className="input"
-                    style={{ width: '100%', height: 48, fontSize: 15, fontWeight: 700 }}
+                    style={{ width: '100%', height: 48, fontSize: 'var(--text-body)', fontWeight: 700 }}
                     value={bpSystolic}
-                    onChange={(e) => setBpSystolic(Number(e.target.value))}
+                    onChange={(e) => setBpSystolic(toNum(e.target.value))}
                     required
                   />
                   <span>/</span>
@@ -333,22 +342,22 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
                     aria-label="Huyết áp tâm trương (mmHg)"
                     type="number"
                     className="input"
-                    style={{ width: '100%', height: 48, fontSize: 15, fontWeight: 700 }}
+                    style={{ width: '100%', height: 48, fontSize: 'var(--text-body)', fontWeight: 700 }}
                     value={bpDiastolic}
-                    onChange={(e) => setBpDiastolic(Number(e.target.value))}
+                    onChange={(e) => setBpDiastolic(toNum(e.target.value))}
                     required
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor={`${baseId}-spo2`} style={{ fontSize: 13, color: 'var(--slate)', display: 'block', marginBottom: 2 }}>SpO2 (%)</label>
+                <label htmlFor={`${baseId}-spo2`} style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', display: 'block', marginBottom: 2 }}>SpO2 (%)</label>
                 <input
                   id={`${baseId}-spo2`}
                   type="number"
                   className="input"
-                  style={{ width: '100%', height: 48, fontSize: 15, fontWeight: 700 }}
+                  style={{ width: '100%', height: 48, fontSize: 'var(--text-body)', fontWeight: 700 }}
                   value={spo2}
-                  onChange={(e) => setSpo2(Number(e.target.value))}
+                  onChange={(e) => setSpo2(toNum(e.target.value))}
                   required
                 />
               </div>
@@ -357,13 +366,13 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
 
           {/* Section 2: Completed tasks confirmation */}
           <div style={{ marginBottom: 18 }}>
-            <h3 style={{ fontSize: 16, color: 'var(--navy)', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <h3 style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
               <CheckCircle2 size={18} color="var(--teal)" />
               2. Các đầu việc đã hoàn tất ({completedActivities.length}/{shift.careActivities.length})
             </h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {completedActivities.map((act) => (
-                <span key={act.id} className="chip teal" style={{ fontSize: 12.5 }}>
+                <span key={act.id} className="chip teal" style={{ fontSize: 'var(--text-caption)' }}>
                   ✓ {act.title}
                 </span>
               ))}
@@ -372,7 +381,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
 
           {/* Section 3: Handover note for family */}
           <div style={{ marginBottom: 22 }}>
-            <h3 style={{ fontSize: 16, color: 'var(--navy)', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <h3 style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
               <FileText size={18} color="var(--blue)" />
               <label htmlFor={`${baseId}-handover`}>
                 3. Ghi chú bàn giao &amp; dặn dò gia đình (Bắt buộc)
@@ -381,7 +390,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
             <textarea
               id={`${baseId}-handover`}
               className="input"
-              style={{ width: '100%', minHeight: 90, padding: 10, fontSize: 14 }}
+              style={{ width: '100%', minHeight: 90, padding: 10, fontSize: 'var(--text-body)' }}
               placeholder="Ghi nhận tình trạng người bệnh lúc bàn giao, giờ uống thuốc cữ tiếp theo, lưu ý xoay trở hoặc theo dõi đặc biệt..."
               value={handoverNote}
               onChange={(e) => setHandoverNote(e.target.value)}
@@ -401,7 +410,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
             <button
               type="submit"
               className="btn btn-primary"
-              style={{ flex: 2, minHeight: 48, fontSize: 15, fontWeight: 700 }}
+              style={{ flex: 2, minHeight: 48, fontSize: 'var(--text-body)', fontWeight: 700 }}
               disabled={isSubmitting || !handoverNote || handoverNote.trim().length < 10}
             >
               {isSubmitting ? 'Đang lưu báo cáo...' : 'Nộp Báo Cáo & Hoàn Tất Ca'}

@@ -6,9 +6,14 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ActionSheetIOS,
 } from 'react-native';
+import { showToast } from '../../components/Toast';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import NetInfo from '@react-native-community/netinfo';
-import { MessageSquare } from 'lucide-react-native';
+import { MessageSquare, MoreVertical } from 'lucide-react-native';
 import { tokens } from '../../styles/tokens';
 import { SosButton } from '../sos/SosButton';
 import { getConversation, subscribeConversation } from '../chat/chat.api';
@@ -248,7 +253,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
     try {
       const res = await processQueue(executeQueuedShiftAction, bookingId);
       if (res.processed > 0) {
-        Alert.alert('Đồng bộ thành công', `Đã gửi thành công ${res.processed} mục lên máy chủ.`);
+        showToast(`Đã đồng bộ ${res.processed} mục lên máy chủ`);
       } else if (res.remaining > 0) {
         Alert.alert('Đồng bộ chưa hoàn tất', `Còn ${res.remaining} mục chưa thể gửi. Vui lòng thử lại sau.`);
       }
@@ -265,11 +270,10 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
       if (res.success) {
         const acceptedHours = pendingExtension.hours;
         setPendingExtension(null);
-        Alert.alert(
-          approved ? 'Đã đồng ý gia hạn' : 'Đã phản hồi',
+        showToast(
           approved
-            ? `Ca trực được cộng thêm ${acceptedHours} giờ.`
-            : 'Bạn đã từ chối yêu cầu gia hạn ca.'
+            ? `Đã đồng ý gia hạn — ca trực được cộng thêm ${acceptedHours} giờ`
+            : 'Đã từ chối yêu cầu gia hạn ca'
         );
       } else {
         Alert.alert(
@@ -325,23 +329,19 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
       if (hasMismatch && mismatchAction === 'STOP_NO_PENALTY') {
         Alert.alert(
           'Đã dừng ca an toàn',
-          `Yêu cầu dừng ca do thể trạng người bệnh nặng hơn thực tế đã được ghi nhận (${reason}). Bạn không bị phạt hay trừ điểm tin cậy.`,
+          `Yêu cầu dừng ca do thể trạng người bệnh nặng hơn thực tế đã được ghi nhận (${reason}). Bạn không bị phạt hay trừ điểm uy tín.`,
           [{ text: 'Đóng', onPress: () => onShiftCompleted({ type: 'CANCELLED_SAFE', note: reason }) }]
         );
         return;
       }
 
       if (res.isOfflineQueued) {
-        Alert.alert(
-          'Đã lưu đánh giá (Ngoại tuyến)',
-          'Đánh giá ban đầu đã được lưu vào thiết bị và sẽ tự động gửi lên hệ thống khi có mạng.'
-        );
+        showToast('Đã lưu đánh giá vào máy — sẽ tự gửi khi có mạng', { kind: 'info' });
       } else {
-        Alert.alert(
-          'Đã lưu đánh giá 30 phút',
+        showToast(
           hasMismatch
-            ? 'Đã gửi đề xuất phụ phí chăm sóc người bệnh nặng tới gia đình.'
-            : 'Đánh giá ban đầu đã được cập nhật lên hệ thống.'
+            ? 'Đã lưu đánh giá 30 phút và gửi đề xuất phụ phí tới gia đình'
+            : 'Đã lưu đánh giá 30 phút'
         );
       }
       setActiveTab('VITALS');
@@ -374,10 +374,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
       setVitalsList((prev) => [entry, ...prev]);
 
       if (res.isOfflineQueued) {
-        Alert.alert(
-          'Đã lưu sinh tồn (Ngoại tuyến)',
-          'Dữ liệu chỉ số sinh tồn đã được lưu vào hàng đợi thiết bị và sẽ tự động gửi khi có kết nối mạng.'
-        );
+        showToast('Đã lưu sinh tồn vào máy — sẽ tự gửi khi có mạng', { kind: 'info' });
       }
 
       return true;
@@ -540,7 +537,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
   const completedActivitiesCount = activities.filter((a) => a.completed).length;
 
   return (
-    <View style={styles.root}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       {/* Sticky Top Header + SOS Bar */}
       <View style={styles.topHeader}>
         <View style={styles.headerMeta}>
@@ -573,14 +570,16 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
                 ) : null}
               </TouchableOpacity>
             ) : null}
+            {/* Khiếu nại không phải tình huống khẩn cấp: để trong menu phụ, tránh nằm sát và cùng màu đỏ với SOS. */}
             {onOpenDispute ? (
               <TouchableOpacity
-                style={styles.disputeBtn}
-                onPress={() => onOpenDispute(bookingId)}
+                style={styles.moreBtn}
+                onPress={() => openMoreMenu(() => onOpenDispute(bookingId))}
                 accessibilityRole="button"
-                accessibilityLabel="Mở khiếu nại ca trực"
+                accessibilityLabel="Tùy chọn khác của ca trực"
+                accessibilityHint="Mở menu có mục Khiếu nại ca trực"
               >
-                <Text style={styles.disputeBtnText}>Khiếu nại</Text>
+                <MoreVertical size={20} color={tokens.colors.inkPrimary} />
               </TouchableOpacity>
             ) : null}
             <SosButton
@@ -621,7 +620,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
         )}
 
         {/* 4-Tab Clinical Navigation */}
-        <View style={styles.tabBar}>
+        <View style={styles.tabBar} accessibilityRole="tablist">
           {[
             { key: 'ASSESSMENT' as const, label: 'Sàng lọc 30p', dot: !assessmentCompleted },
             { key: 'VITALS' as const, label: 'Sinh tồn', dot: false },
@@ -634,6 +633,8 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
                 key={tab.key}
                 style={[styles.tabItem, active && styles.tabItemActive]}
                 onPress={() => setActiveTab(tab.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
               >
                 <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
                   {tab.label}
@@ -646,7 +647,15 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
       </View>
 
       {/* Scrollable Workspace Content */}
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Real-time Extension Request Banner */}
         {pendingExtension && (
           <View style={styles.extensionBanner}>
@@ -734,9 +743,27 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
           />
         )}
       </ScrollView>
-    </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
+
+function openMoreMenu(onDispute: () => void) {
+  const DISPUTE = 'Khiếu nại ca trực';
+  if (Platform.OS === 'ios') {
+    ActionSheetIOS.showActionSheetWithOptions(
+      { options: [DISPUTE, 'Hủy'], cancelButtonIndex: 1, title: 'Tùy chọn ca trực' },
+      (index) => {
+        if (index === 0) onDispute();
+      }
+    );
+    return;
+  }
+  Alert.alert('Tùy chọn ca trực', undefined, [
+    { text: DISPUTE, onPress: onDispute },
+    { text: 'Hủy', style: 'cancel' },
+  ]);
+}
 
 const styles = StyleSheet.create({
   root: {
@@ -755,32 +782,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  disputeBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+  moreBtn: {
+    width: tokens.spacing.touchTargetMin,
+    height: tokens.spacing.touchTargetMin,
     borderRadius: tokens.radii.sm,
     borderWidth: 1,
-    borderColor: tokens.colors.alertCrimson,
-    backgroundColor: tokens.colors.alertCrimsonSoft,
-  },
-  disputeBtnText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: tokens.colors.alertCrimson,
+    borderColor: tokens.colors.borderHairline,
+    backgroundColor: tokens.colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chatBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    minHeight: tokens.spacing.touchTargetMin,
+    paddingHorizontal: 12,
     borderRadius: tokens.radii.sm,
     borderWidth: 1,
     borderColor: tokens.colors.brandJade,
     backgroundColor: tokens.colors.brandJadeSoft,
   },
   chatBtnText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -794,7 +818,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chatUnreadText: {
-    fontSize: 11,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
     color: tokens.colors.paper,
   },
@@ -809,12 +833,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerPatient: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   headerService: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -828,30 +852,31 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   offlineBannerOffline: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: tokens.colors.alertCrimsonBorder,
   },
   offlineBannerSyncing: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: tokens.colors.accentOchreSoft,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: tokens.colors.accentOchreBorder,
   },
   offlineText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
-    color: '#991B1B',
+    color: tokens.colors.alertCrimsonDark,
     flex: 1,
   },
   syncNowBtn: {
     backgroundColor: tokens.colors.brandJade,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
     borderRadius: 6,
   },
   syncNowText: {
     color: '#FFFFFF',
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   tabBar: {
@@ -860,6 +885,7 @@ const styles = StyleSheet.create({
   },
   tabItem: {
     flex: 1,
+    minHeight: tokens.spacing.touchTargetMin,
     paddingVertical: 11,
     alignItems: 'center',
     justifyContent: 'center',
@@ -874,7 +900,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tabLabel: {
-    fontSize: 13.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -898,19 +924,19 @@ const styles = StyleSheet.create({
   extensionBanner: {
     backgroundColor: tokens.colors.accentOchreSoft,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: tokens.colors.accentOchreBorder,
     borderRadius: 14,
     padding: 14,
     marginBottom: 14,
   },
   extensionTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 3,
   },
   extensionSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginBottom: 10,
   },
@@ -929,7 +955,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   extDeclineText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -942,7 +968,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   extAcceptText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -952,7 +978,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   devExtTriggerText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     textDecorationLine: 'underline',
   },

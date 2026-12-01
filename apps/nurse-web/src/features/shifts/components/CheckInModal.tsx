@@ -24,6 +24,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
   const [isMockLocation, setIsMockLocation] = useState<boolean>(false);
   const [selfieBase64, setSelfieBase64] = useState<string | null>(null);
+  const [selfieFile, setSelfieFile] = useState<File | null>(null);
   const [capturedAt, setCapturedAt] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -65,6 +66,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
   const handleCapturePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setSelfieFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setSelfieBase64(reader.result as string);
@@ -95,7 +97,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
     }
 
     // 3. Check Live Selfie
-    if (!selfieBase64) {
+    if (!selfieBase64 || !selfieFile) {
       setErrorMessage('Vui lòng chụp ảnh selfie nhận diện trực tiếp bằng camera thiết bị.');
       return;
     }
@@ -108,6 +110,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
         longitude: lng,
         isMockLocation,
         selfieImageBase64: selfieBase64,
+        selfieFile,
         timestamp: new Date().toISOString(),
       });
       if (res.success && res.data) {
@@ -127,11 +130,11 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div>
-            <h2 id={titleId} style={{ margin: 0, fontSize: 20, color: 'var(--navy)', fontWeight: 800 }}>
+            <h2 id={titleId} style={{ margin: 0, fontSize: 'var(--text-title)', color: 'var(--navy)', fontWeight: 800 }}>
               Điểm Danh Bắt Đầu Ca (Check-In)
             </h2>
-            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 14 }}>
-              Đơn {shift.bookingCode} · Bán kính quy định ≤ {CHECKIN_MAX_RADIUS_METERS}m (BR-07)
+            <p style={{ margin: '4px 0 0 0', color: 'var(--slate)', fontSize: 'var(--text-body)' }}>
+              Đơn {shift.bookingCode} · Bán kính quy định ≤ {CHECKIN_MAX_RADIUS_METERS}m
             </p>
           </div>
           <ModalCloseButton onClick={onClose} />
@@ -145,7 +148,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
               borderRadius: 10,
               backgroundColor: '#FDE8E8',
               color: '#9B1C1C',
-              fontSize: 14,
+              fontSize: 'var(--text-body)',
               marginBottom: 16,
               display: 'flex',
               alignItems: 'center',
@@ -162,15 +165,15 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
           style={{
             padding: 16,
             borderRadius: 12,
-            backgroundColor: isWithinRadius && !isMockLocation ? '#F0FDF4' : '#FEF2F2',
-            border: `1.5px solid ${isWithinRadius && !isMockLocation ? '#86EFAC' : '#FCA5A5'}`,
+            backgroundColor: isWithinRadius && !isMockLocation ? 'var(--success-soft)' : 'var(--alert-crimson-soft)',
+            border: `1.5px solid ${isWithinRadius && !isMockLocation ? 'var(--success-border)' : 'var(--alert-crimson-border)'}`,
             marginBottom: 16,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <MapPin size={24} color={isWithinRadius && !isMockLocation ? 'var(--teal)' : 'var(--red)'} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--navy)' }}>
+              <div style={{ fontWeight: 700, fontSize: 'var(--text-body-lg)', color: 'var(--navy)' }}>
                 {isMockLocation
                   ? '✕ Phát hiện định vị giả lập — Bị chặn điểm danh'
                   : distance === null
@@ -179,7 +182,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
                   ? `✓ Đang ở trong bán kính (${distance}m / ${CHECKIN_MAX_RADIUS_METERS}m)`
                   : `✕ Ngoài bán kính quy định (${distance}m > ${CHECKIN_MAX_RADIUS_METERS}m)`}
               </div>
-              <p style={{ margin: '2px 0 0 0', fontSize: 13, color: 'var(--slate)' }}>
+              <p style={{ margin: '2px 0 0 0', fontSize: 'var(--text-caption)', color: 'var(--slate)' }}>
                 Điểm đến: {shift.patientAddress}
               </p>
             </div>
@@ -191,7 +194,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
               className="btn btn-secondary btn-sm"
               onClick={requestRealGps}
               disabled={gpsLoading}
-              style={{ fontSize: 13 }}
+              style={{ fontSize: 'var(--text-caption)' }}
             >
               <RefreshCw size={14} aria-hidden="true" />
               {gpsLoading ? 'Đang lấy GPS...' : 'Cập nhật GPS hiện tại'}
@@ -200,12 +203,12 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
 
           {/* Dev Test GPS Simulator Controls — gated strictly to DEV + mock mode */}
           {ALLOW_GPS_SIMULATOR && (
-            <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px dashed #CBD5E1', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 12, color: 'var(--muted)', alignSelf: 'center' }}>[Dev GPS Test]:</span>
+            <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px dashed var(--border-strong)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 'var(--text-caption)', color: 'var(--muted)', alignSelf: 'center' }}>[Dev GPS Test]:</span>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                style={{ fontSize: 13 }}
+                style={{ fontSize: 'var(--text-caption)' }}
                 onClick={() => {
                   setLat(shift.patientLatitude + 0.0002);
                   setLng(shift.patientLongitude + 0.0002);
@@ -216,7 +219,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                style={{ fontSize: 13 }}
+                style={{ fontSize: 'var(--text-caption)' }}
                 onClick={() => {
                   setLat(shift.patientLatitude + 0.004);
                   setLng(shift.patientLongitude + 0.004);
@@ -224,7 +227,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
               >
                 Ở xa (450m)
               </button>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--red)', cursor: 'pointer', marginLeft: 'auto', minHeight: 48 }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-caption)', color: 'var(--red)', cursor: 'pointer', marginLeft: 'auto', minHeight: 48 }}>
                 <input
                   type="checkbox"
                   checked={isMockLocation}
@@ -240,12 +243,12 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
         <div style={{ marginBottom: 20 }}>
           <label
             htmlFor={selfieInputId}
-            style={{ display: 'block', fontWeight: 700, fontSize: 15, color: 'var(--navy)', marginBottom: 8 }}
+            style={{ display: 'block', fontWeight: 700, fontSize: 'var(--text-body)', color: 'var(--navy)', marginBottom: 8 }}
           >
             Chụp ảnh selfie trực tiếp tại chỗ (Camera thiết bị):
           </label>
-          <p style={{ fontSize: 13.5, color: 'var(--slate)', margin: '0 0 10px 0' }}>
-            Trên điện thoại hệ thống ưu tiên mở camera trước trực tiếp. Ảnh sẽ được gắn dấu GPS + thời gian để gửi người nhà đối chiếu (BR-07 §2.1).
+          <p style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', margin: '0 0 10px 0' }}>
+            Trên điện thoại hệ thống ưu tiên mở camera trước trực tiếp. Ảnh sẽ được gắn dấu GPS + thời gian để gửi người nhà đối chiếu.
           </p>
 
           {/* Hidden camera capture input */}
@@ -276,7 +279,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
                   background: 'rgba(15, 23, 42, 0.8)',
                   color: '#ffffff',
                   padding: '8px 12px',
-                  fontSize: 12,
+                  fontSize: 'var(--text-caption)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -290,7 +293,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  style={{ fontSize: 13, background: 'rgba(255,255,255,0.2)', color: '#fff', border: '1px solid rgba(255,255,255,0.35)' }}
+                  style={{ fontSize: 'var(--text-caption)', background: 'rgba(255,255,255,0.2)', color: '#fff', border: '1px solid rgba(255,255,255,0.35)' }}
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <RefreshCw size={14} aria-hidden="true" /> Chụp lại
@@ -318,8 +321,8 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
               >
                 <Camera size={28} />
               </div>
-              <strong style={{ color: 'var(--navy)', fontSize: 16 }}>Bấm để mở Camera selfie</strong>
-              <span style={{ fontSize: 13, color: 'var(--slate)' }}>Chụp khuôn mặt rõ nét trước cửa/phòng bệnh nhân</span>
+              <strong style={{ color: 'var(--navy)', fontSize: 'var(--text-body-lg)' }}>Bấm để mở Camera selfie</strong>
+              <span style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)' }}>Chụp khuôn mặt rõ nét trước cửa/phòng bệnh nhân</span>
             </button>
           )}
         </div>
@@ -337,7 +340,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
           <button
             type="button"
             className="btn btn-primary"
-            style={{ flex: 2, minHeight: 50, fontSize: 16, fontWeight: 700 }}
+            style={{ flex: 2, minHeight: 50, fontSize: 'var(--text-body-lg)', fontWeight: 700 }}
             onClick={handleCheckInSubmit}
             disabled={isSubmitting || !isWithinRadius || isMockLocation || !selfieBase64}
           >

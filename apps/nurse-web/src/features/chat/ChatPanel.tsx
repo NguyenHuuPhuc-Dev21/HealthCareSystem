@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { detectOffPlatformContact } from '@healthcare-system/shared';
 import { useConversation } from './useConversation';
+import { useDialogA11y } from '../../components/Modal';
 
 export interface ChatPanelProps {
   bookingId: string;
@@ -33,6 +34,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   const [showWarningConfirm, setShowWarningConfirm] = useState(false);
   const [pendingText, setPendingText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y({ open: isOpen, onClose, containerRef: drawerRef });
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -40,17 +44,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isOpen]);
-
-  // Handle Escape key to close
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -81,7 +74,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   };
 
   const counterpartName = conversation?.counterpartName || 'Khách hàng';
-  const counterpartPhone = conversation?.counterpartPhoneMasked || '09•• ••• 123';
+  const counterpartPhone = conversation?.counterpartPhoneMasked || '•••• ••• •••';
   const isConversationOpen = conversation?.isOpen ?? false;
 
   // Phân tách tên bệnh nhân và thông tin người nhà nếu có dạng "Bà Nguyễn Thị Mai (Người nhà: Anh Tuấn)"
@@ -107,7 +100,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="chat-drawer">
+      <div className="chat-drawer" ref={drawerRef} tabIndex={-1}>
         {/* 1. Header */}
         <div className="chat-header">
           <div className="chat-header__info">
@@ -135,13 +128,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             <button
               type="button"
               className="chat-action-btn chat-action-btn--phone"
-              title={`Gọi tổng đài ẩn danh tới ${counterpartPhone}`}
-              onClick={() => {
-                alert(
-                  `Tính năng gọi thoại ẩn danh CareNest (FR-CHAT-01) bảo mật số điện thoại thực tế (${counterpartPhone}). Tổng đài VoIP đang kết nối...`
-                );
-              }}
-              aria-label="Gọi thoại ẩn danh"
+              /* Chưa có client gọi WebRTC (docs/api/chat.api.md) — không giả lập "đang kết nối"; số điện thoại luôn được che. */
+              title="Cuộc gọi trong ứng dụng sẽ có ở bản cập nhật sau — hiện hãy nhắn tin"
+              disabled
+              aria-disabled="true"
+              aria-label="Gọi thoại trong ứng dụng (sắp có)"
             >
               <Phone size={17} />
             </button>
@@ -237,7 +228,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                         type="button"
                         onClick={() => retry(m.id)}
                         className="btn btn-secondary btn-sm"
-                        style={{ minHeight: 26, padding: '2px 8px', fontSize: 12 }}
+                        style={{ minHeight: 26, padding: '2px 8px', fontSize: 'var(--text-caption)' }}
                       >
                         <RefreshCw size={12} />
                         Gửi lại
@@ -256,11 +247,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           <div
             style={{
               padding: '12px 16px',
-              background: '#FFFBEB',
-              borderTop: '1px solid #FCD34D',
-              borderBottom: '1px solid #FCD34D',
-              fontSize: 13,
-              color: '#92400E',
+              background: 'var(--accent-ochre-soft)',
+              borderTop: '1px solid var(--accent-ochre-border)',
+              borderBottom: '1px solid var(--accent-ochre-border)',
+              fontSize: 'var(--text-caption)',
+              color: 'var(--accent-ochre-dark)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 8 }}>
@@ -280,7 +271,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   setShowWarningConfirm(false);
                   setPendingText('');
                 }}
-                style={{ fontSize: 12.5, minHeight: 32, padding: '4px 10px' }}
+                style={{ fontSize: 'var(--text-caption)', minHeight: 32, padding: '4px 10px' }}
               >
                 Chỉnh sửa lại
               </button>
@@ -288,7 +279,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                 type="button"
                 className="btn btn-primary btn-sm"
                 onClick={handleConfirmSendWarning}
-                style={{ fontSize: 12.5, minHeight: 32, padding: '4px 12px' }}
+                style={{ fontSize: 'var(--text-caption)', minHeight: 32, padding: '4px 12px' }}
               >
                 Vẫn gửi
               </button>
@@ -334,7 +325,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
               <div className="chat-disclaimer">
                 <Lock size={12} aria-hidden="true" />
-                <span>Lịch sử chat được lưu trữ đối soát bảo vệ quyền lợi hai bên (FR-CHAT-01)</span>
+                <span>Lịch sử chat được lưu trữ đối soát bảo vệ quyền lợi hai bên</span>
               </div>
             </form>
           )}

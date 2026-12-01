@@ -124,17 +124,27 @@ export const OnboardingWizardScreen: React.FC<Props> = ({ route, navigation }) =
         return Boolean(draft.portraitUri);
       case 2:
         return Boolean(draft.degreeUri);
-      case 3:
+      case 3: {
         if (!draft.hasGphn) return true;
+        const isoDateRe = /^\d{4}-\d{2}-\d{2}$/;
+        const expiryValid =
+          isoDateRe.test(draft.gphnExpiryDate) &&
+          !Number.isNaN(Date.parse(draft.gphnExpiryDate)) &&
+          draft.gphnExpiryDate > todayStr;
+        const issuedValid =
+          !draft.gphnIssuedDate ||
+          (isoDateRe.test(draft.gphnIssuedDate) &&
+            !Number.isNaN(Date.parse(draft.gphnIssuedDate)) &&
+            draft.gphnExpiryDate > draft.gphnIssuedDate);
         return (
           Boolean(draft.gphnUri) &&
           Boolean(draft.gphnNumber.trim()) &&
-          Boolean(draft.gphnExpiryDate) &&
-          draft.gphnExpiryDate > todayStr &&
-          (!draft.gphnIssuedDate || draft.gphnExpiryDate > draft.gphnIssuedDate) &&
+          expiryValid &&
+          issuedValid &&
           Boolean(draft.gphnAuthority.trim()) &&
           Boolean(draft.scopeOfPractice.trim())
         );
+      }
       case 4:
         if (!draft.isRetired) return true;
         return Boolean(draft.retirementUri);
@@ -452,7 +462,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.inkPrimary,
   },
   topBarSubtitle: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -466,7 +476,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   cancelDraftText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
@@ -499,7 +509,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJade,
   },
   stepBadgeText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -557,12 +567,12 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   modalTitle: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   modalMessage: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
   },

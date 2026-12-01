@@ -28,7 +28,7 @@ export const ScoreRing: React.FC<ScoreRingProps> = ({
       style={[styles.container, { width: size, height: size }]}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: clampedScore }}
-      accessibilityLabel={`Điểm TrustScore ${clampedScore} trên 100, ${tierMeta.label}`}
+      accessibilityLabel={`Điểm uy tín ${clampedScore} trên 100, ${tierMeta.label}`}
     >
       <Svg width={size} height={size}>
         <Circle
@@ -74,13 +74,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scoreValue: {
-    fontSize: 40,
+    fontSize: tokens.type.hero,
     fontWeight: '800',
-    lineHeight: 44,
+    lineHeight: 52,
     fontVariant: ['tabular-nums'],
   },
   scoreMax: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkMuted,
     marginTop: 2,

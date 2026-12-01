@@ -8,6 +8,7 @@ import {
   ViewStyle,
   StyleProp,
   ActivityIndicator,
+  Vibration,
 } from 'react-native';
 import { tokens } from '../../styles/tokens';
 import { triggerSos, type SosResult } from './sos.api';
@@ -110,6 +111,8 @@ export const SosButton: React.FC<SosButtonProps> = ({
           text: 'Gọi 115 ngay',
           style: 'destructive',
           onPress: () => {
+            // Rung ngắn để xác nhận đã kích hoạt SOS mà không cần nhìn màn hình.
+            Vibration.vibrate(120);
             void executeSosSequence();
           },
         },
@@ -145,7 +148,7 @@ const styles = StyleSheet.create({
   compactButton: {
     backgroundColor: tokens.colors.alertCrimson,
     paddingHorizontal: 16,
-    height: 44,
+    height: tokens.spacing.touchTargetMin,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -153,7 +156,7 @@ const styles = StyleSheet.create({
   },
   compactButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -168,7 +171,7 @@ const styles = StyleSheet.create({
   },
   fullButtonText: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     letterSpacing: 0.5,
   },

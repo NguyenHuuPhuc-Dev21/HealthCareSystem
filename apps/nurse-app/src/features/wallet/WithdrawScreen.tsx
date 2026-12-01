@@ -4,13 +4,13 @@ import {
   Alert,
   Modal,
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AlertCircle,
   AlertTriangle,
@@ -546,13 +546,13 @@ const styles = StyleSheet.create({
     borderColor: '#C7E5DC',
   },
   subHeaderTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
     marginBottom: 4,
   },
   subHeaderDesc: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
   },
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
   },
   successBannerText: {
     flex: 1,
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.brandJadeDark,
   },
@@ -585,14 +585,14 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   balanceCardLabel: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
     letterSpacing: 0.8,
     color: tokens.colors.inkMuted,
     marginBottom: 4,
   },
   balanceValueText: {
-    fontSize: 34,
+    fontSize: tokens.type.display,
     fontWeight: '900',
     color: tokens.colors.brandJadeDark,
     marginBottom: 12,
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   balanceMetaText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   balanceMetaBold: {
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   sectionTitle: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     marginBottom: 12,
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   bankAccountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: tokens.colors.successSoft,
     borderWidth: 1.5,
     borderColor: tokens.colors.brandJade,
     borderRadius: tokens.radii.md,
@@ -655,12 +655,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bankNameText: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   accountHolderText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -671,7 +671,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
   },
   selectedBadgeText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -689,12 +689,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   emptyBankTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
   emptyBankDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkPrimary,
     marginTop: 2,
   },
@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   submitBtnText: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: '#FFFFFF',
   },
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyHistoryText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkMuted,
   },
   historyRow: {
@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   historyTitleText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -754,17 +754,17 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   historyDateText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
   },
   historyRejectText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.alertCrimson,
     marginTop: 4,
     fontWeight: '500',
   },
   historyAmountText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
     marginLeft: 8,
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalTitle: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -817,21 +817,21 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   confirmLabel: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   confirmValue: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   confirmValueBold: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '900',
     color: tokens.colors.brandJadeDark,
   },
   confirmValueGreen: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.brandJade,
   },
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.brandJadeDark,
     lineHeight: 18,
   },
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelBtnText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   confirmSubmitBtnText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: '#FFFFFF',
   },

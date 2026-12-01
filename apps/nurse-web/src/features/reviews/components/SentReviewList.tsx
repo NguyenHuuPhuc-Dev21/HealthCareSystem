@@ -18,7 +18,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
 }) => {
   const renderStars = (rating: number) => {
     return (
-      <span className="stars" aria-label={`${rating} trên 5 sao`} style={{ fontSize: 16 }}>
+      <span className="stars" aria-label={`${rating} trên 5 sao`} style={{ fontSize: 'var(--text-body-lg)' }}>
         {'★'.repeat(rating)}
         {'☆'.repeat(5 - rating)}
       </span>
@@ -42,7 +42,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <Clock size={18} color="var(--accent-ochre)" aria-hidden="true" />
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--ink-primary)' }}>
+            <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 700, color: 'var(--ink-primary)' }}>
               Bạn có {pendingReviews.length} ca trực đang chờ đánh giá khách hàng
             </h3>
           </div>
@@ -64,10 +64,10 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, color: 'var(--ink-primary)', fontSize: 15 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--ink-primary)', fontSize: 'var(--text-body)' }}>
                     {pending.customerName} · Mã đơn {pending.bookingCode}
                   </div>
-                  <div style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
                     Hoàn tất lúc: {formatDateTime(pending.completedAt)}
                   </div>
                 </div>
@@ -77,7 +77,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                     type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => onOpenRateModal(pending)}
-                    style={{ fontSize: 13.5 }}
+                    style={{ fontSize: 'var(--text-caption)' }}
                   >
                     <Star size={14} aria-hidden="true" />
                     <span>Đánh giá ngay</span>
@@ -104,8 +104,8 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
           }}
         >
           <MessageSquare size={36} style={{ opacity: 0.35, marginBottom: 8 }} aria-hidden="true" />
-          <div style={{ fontWeight: 600, fontSize: 15.5 }}>Chưa có đánh giá nào đã gửi</div>
-          <p style={{ margin: '4px 0 0', fontSize: 13.5 }}>
+          <div style={{ fontWeight: 600, fontSize: 'var(--text-body)' }}>Chưa có đánh giá nào đã gửi</div>
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--text-caption)' }}>
             Sau khi hoàn tất ca trực, bạn có thể gửi phản hồi và đánh giá về khách hàng tại đây.
           </p>
         </div>
@@ -136,13 +136,13 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                 >
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <b style={{ color: 'var(--ink-primary)', fontSize: 15.5 }}>
+                      <b style={{ color: 'var(--ink-primary)', fontSize: 'var(--text-body)' }}>
                         {rev.customerName} · Đơn {rev.bookingCode}
                       </b>
                       {rev.isVisible ? (
                         <span
                           className="status-pill status-pill--jade"
-                          style={{ fontSize: 11.5, padding: '1px 8px' }}
+                          style={{ fontSize: 'var(--text-caption)', padding: '1px 8px' }}
                         >
                           <Eye size={12} aria-hidden="true" />
                           Đã công khai
@@ -150,14 +150,14 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                       ) : (
                         <span
                           className="status-pill status-pill--ochre"
-                          style={{ fontSize: 11.5, padding: '1px 8px' }}
+                          style={{ fontSize: 'var(--text-caption)', padding: '1px 8px' }}
                         >
                           <Lock size={12} aria-hidden="true" />
                           Đang ẩn (Blind review)
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 2 }}>
+                    <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', marginTop: 2 }}>
                       Gửi lúc: {formatDateTime(rev.createdAt)}
                     </div>
                   </div>
@@ -171,9 +171,9 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
-                      fontSize: 12.5,
-                      color: '#92400E',
-                      background: '#FFFBEB',
+                      fontSize: 'var(--text-caption)',
+                      color: 'var(--accent-ochre-dark)',
+                      background: 'var(--accent-ochre-soft)',
                       padding: '6px 10px',
                       borderRadius: 6,
                       marginBottom: 10,
@@ -181,7 +181,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                   >
                     <EyeOff size={14} style={{ flexShrink: 0 }} aria-hidden="true" />
                     <span>
-                      Đang ẩn theo quy định 2 chiều (FR-RATE-01). Sẽ công khai khi khách đánh giá hoặc sau 7 ngày.
+                      Đang ẩn theo quy định 2 chiều. Sẽ công khai khi khách đánh giá hoặc sau 7 ngày.
                     </span>
                   </div>
                 )}
@@ -192,7 +192,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                       <span
                         key={tag}
                         style={{
-                          fontSize: 12,
+                          fontSize: 'var(--text-caption)',
                           padding: '2px 8px',
                           borderRadius: 999,
                           background: 'var(--brand-jade-soft)',
@@ -210,7 +210,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                   <p
                     style={{
                       margin: '6px 0 0',
-                      fontSize: 14.5,
+                      fontSize: 'var(--text-body)',
                       color: 'var(--ink-primary)',
                       lineHeight: 1.5,
                       fontStyle: 'italic',
@@ -219,7 +219,7 @@ export const SentReviewList: React.FC<SentReviewListProps> = ({
                     “{rev.comment}”
                   </p>
                 ) : (
-                  <div style={{ fontSize: 13, color: 'var(--ink-muted)', fontStyle: 'italic' }}>
+                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)', fontStyle: 'italic' }}>
                     Không có nhận xét bổ sung
                   </div>
                 )}

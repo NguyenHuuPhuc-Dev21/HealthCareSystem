@@ -29,7 +29,7 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({ tx }) => {
       case TxType.ESCROW_RELEASE:
         return <CheckCircle2 size={20} color={tokens.colors.brandJade} />;
       case TxType.DEPOSIT_WITHHOLD:
-        return <Shield size={20} color="#0284C7" />;
+        return <Shield size={20} color={tokens.colors.info} />;
       case TxType.WITHDRAW:
         return <Building2 size={20} color={tokens.colors.brandJade} />;
       case TxType.COMMISSION_PAYMENT:
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   iconBoxGrace: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: tokens.colors.infoSoft,
   },
   bodyBox: {
     flex: 1,
@@ -140,34 +140,34 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   title: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   badge: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: tokens.colors.borderHairline,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: tokens.type.micro,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
   desc: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 18,
     marginTop: 2,
   },
   date: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginTop: 4,
   },
   amount: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     marginTop: 2,
     fontVariant: ['tabular-nums'],

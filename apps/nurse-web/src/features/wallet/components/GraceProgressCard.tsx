@@ -37,18 +37,18 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
         className="card"
         style={{
           padding: '20px 24px',
-          background: '#FFFBEB',
-          border: '1px solid #FDE68A',
+          background: 'var(--accent-ochre-soft)',
+          border: '1px solid var(--accent-ochre-border)',
           borderRadius: 14,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#B45309' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--accent-ochre)' }}>
           <AlertCircle size={22} aria-hidden="true" />
-          <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#92400E' }}>
+          <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 800, color: 'var(--accent-ochre-dark)' }}>
             Giai đoạn làm quen đã kết thúc
           </h3>
         </div>
-        <p style={{ margin: '8px 0 0', fontSize: '14.5px', color: '#78350F', lineHeight: 1.5 }}>
+        <p style={{ margin: '8px 0 0', fontSize: 'var(--text-body)', color: 'var(--accent-ochre-dark)', lineHeight: 1.5 }}>
           Bạn đã dùng hết {grace.maxShifts} ca làm quen hoặc đã quá thời hạn 30 ngày. Vui lòng nạp thêm{' '}
           <b>{formatVND(shortfall)}</b> để tiếp tục nhận ca mới. Các ca đã xác nhận từ trước vẫn được giữ nguyên.
         </p>
@@ -61,35 +61,35 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
       className="card"
       style={{
         padding: '22px 24px',
-        background: '#F0F9FF',
-        border: '1px solid #BAE6FD',
+        background: 'var(--info-soft)',
+        border: '1px solid var(--info-border)',
         borderRadius: 14,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#0284C7' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--info)' }}>
           <Sparkles size={22} aria-hidden="true" />
-          <h3 style={{ margin: 0, fontSize: '17.5px', fontWeight: 800, color: '#0369A1' }}>
-            Giai đoạn làm quen (Ân hạn ký quỹ — ADR-0004)
+          <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 800, color: 'var(--info)' }}>
+            Giai đoạn làm quen (Ân hạn ký quỹ)
           </h3>
         </div>
 
         <span
           style={{
-            background: '#E0F2FE',
-            color: '#0369A1',
-            fontSize: '14px',
+            background: 'var(--info-soft)',
+            color: 'var(--info)',
+            fontSize: 'var(--text-body)',
             fontWeight: 800,
             padding: '4px 12px',
             borderRadius: 8,
-            border: '1px solid #BAE6FD',
+            border: '1px solid var(--info-border)',
           }}
         >
           Ca chuyển khoản: {grace.shiftsUsed} / {grace.maxShifts} đã dùng
         </span>
       </div>
 
-      <p style={{ margin: '10px 0 0', fontSize: '15px', color: '#0C4A6E', lineHeight: 1.5 }}>
+      <p style={{ margin: '10px 0 0', fontSize: 'var(--text-body)', color: '#0C4A6E', lineHeight: 1.5 }}>
         Bạn đang trong giai đoạn làm quen: còn nhận được <b>{remainingShifts} ca chuyển khoản</b>, đến hết ngày{' '}
         <b>{formatDate(grace.expiresAt)}</b> (còn {daysLeft} ngày). Mỗi ca hoàn thành, hệ thống tự động giữ lại{' '}
         <b>{Math.round(grace.withholdRate * 100)}% phần thực nhận</b> vào ký quỹ cho tới khi tích lũy đủ{' '}
@@ -101,12 +101,12 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
         style={{
           marginTop: 14,
           paddingTop: 14,
-          borderTop: '1px dashed #BAE6FD',
+          borderTop: '1px dashed var(--info-border)',
           display: 'flex',
           gap: 20,
           flexWrap: 'wrap',
-          fontSize: '14px',
-          color: '#075985',
+          fontSize: 'var(--text-body)',
+          color: 'var(--info)',
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -120,7 +120,7 @@ export const GraceProgressCard: React.FC<GraceProgressCardProps> = ({ status }) 
         </span>
 
         {!canAcceptCash && (
-          <span style={{ color: '#B45309', fontWeight: 700 }}>
+          <span style={{ color: 'var(--accent-ochre)', fontWeight: 700 }}>
             ⚠️ Ca tiền mặt cần ký quỹ đủ {formatVND(minDeposit)}.
           </span>
         )}

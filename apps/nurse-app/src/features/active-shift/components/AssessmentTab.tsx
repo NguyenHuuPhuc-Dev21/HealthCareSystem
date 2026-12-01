@@ -42,6 +42,27 @@ export const AssessmentTab: React.FC<AssessmentTabProps> = ({
       Alert.alert('Cần ghi rõ mô tả', 'Vui lòng mô tả sai lệch thể trạng thực tế (ít nhất 5 ký tự).');
       return;
     }
+    if (hasMismatch && mismatchAction === 'STOP_NO_PENALTY') {
+      Alert.alert(
+        'Xác nhận dừng ca do sai lệch',
+        'Hệ thống sẽ kết thúc ca ngay lập tức (không phạt ký quỹ) và ghi nhận báo cáo sai lệch. Tiếp tục?',
+        [
+          { text: 'Hủy', style: 'cancel' },
+          {
+            text: 'Xác nhận dừng ca',
+            style: 'destructive',
+            onPress: () =>
+              onSaveAssessment({
+                mobility: selectedMobility,
+                hasMismatch,
+                mismatchAction,
+                reason: reason.trim(),
+              }),
+          },
+        ]
+      );
+      return;
+    }
     onSaveAssessment({
       mobility: selectedMobility,
       hasMismatch,
@@ -139,7 +160,7 @@ export const AssessmentTab: React.FC<AssessmentTabProps> = ({
                 Dừng ca an toàn (vượt quá năng lực hiện tại)
               </Text>
               <Text style={styles.actionChoiceDesc}>
-                Không bị phạt tiền và không bị trừ điểm tin cậy
+                Không bị phạt tiền và không bị trừ điểm uy tín
               </Text>
             </TouchableOpacity>
 
@@ -199,7 +220,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   cardTitle: {
-    fontSize: 17.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     flex: 1,
@@ -210,17 +231,17 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   pillText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
   },
   description: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 21,
     marginBottom: 14,
   },
   label: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 8,
@@ -242,7 +263,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brandJadeSoft,
   },
   optionText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '500',
     color: tokens.colors.inkPrimary,
   },
@@ -274,16 +295,16 @@ const styles = StyleSheet.create({
   },
   checkmark: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
   },
   mismatchTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   mismatchSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
     lineHeight: 19,
@@ -313,13 +334,13 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimsonSoft,
   },
   actionChoiceTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 2,
   },
   actionChoiceDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 19,
   },
@@ -329,7 +350,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
     borderRadius: 10,
     padding: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     minHeight: 76,
     textAlignVertical: 'top',
@@ -344,7 +365,7 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
   },
 });

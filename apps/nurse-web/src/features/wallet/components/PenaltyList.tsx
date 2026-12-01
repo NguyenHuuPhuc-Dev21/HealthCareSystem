@@ -32,17 +32,17 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
     <div className="card" style={{ padding: '22px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <h3 style={{ color: 'var(--navy, #0F172A)', fontSize: '18px', margin: 0, fontWeight: 800 }}>
+          <h3 style={{ color: 'var(--navy, var(--ink-primary))', fontSize: 'var(--text-title)', margin: 0, fontWeight: 800 }}>
             Lịch sử khấu trừ &amp; Quyền khiếu nại
           </h3>
-          <p style={{ fontSize: '14px', color: 'var(--text-secondary, #64748B)', margin: '4px 0 0' }}>
-            Minh bạch mọi khoản trừ SLA · Quyền khiếu nại trong vòng 3 ngày làm việc (ADR-0004 D3)
+          <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '4px 0 0' }}>
+            Minh bạch mọi khoản trừ · Quyền khiếu nại trong vòng 3 ngày làm việc
           </p>
         </div>
       </div>
 
       {penalties.length === 0 ? (
-        <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-secondary, #64748B)' }}>
+        <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-secondary, var(--ink-secondary))' }}>
           <div
             style={{
               width: 52,
@@ -52,15 +52,15 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
               display: 'grid',
               placeItems: 'center',
               margin: '0 auto 10px',
-              color: 'var(--brand-jade, #166B58)',
+              color: 'var(--brand-jade, var(--brand-jade))',
             }}
           >
             <CheckCircle2 size={28} />
           </div>
-          <p style={{ fontWeight: 800, fontSize: '16px', color: 'var(--navy, #0F172A)', margin: 0 }}>
+          <p style={{ fontWeight: 800, fontSize: 'var(--text-body-lg)', color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
             Không có khoản khấu trừ phạt nào
           </p>
-          <p style={{ fontSize: '14px', margin: '4px 0 0' }}>
+          <p style={{ fontSize: 'var(--text-body)', margin: '4px 0 0' }}>
             Bạn luôn duy trì chất lượng ca trực xuất sắc và tuân thủ đúng cam kết dịch vụ.
           </p>
         </div>
@@ -77,26 +77,26 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
               >
                 <span className={`tic ${item.reversed ? '' : 'rejected'}`} aria-hidden="true" style={{ marginTop: 2 }}>
                   {item.reversed ? (
-                    <RotateCcw size={20} color="var(--brand-jade, #166B58)" />
+                    <RotateCcw size={20} color="var(--brand-jade, var(--brand-jade))" />
                   ) : (
-                    <AlertTriangle size={20} color="#DC2626" />
+                    <AlertTriangle size={20} color="var(--alert-crimson)" />
                   )}
                 </span>
 
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <b style={{ color: 'var(--navy, #0F172A)', fontSize: '15.5px' }}>
+                    <b style={{ color: 'var(--navy, var(--ink-primary))', fontSize: 'var(--text-body)' }}>
                       {PENALTY_REASON_LABELS[item.reason] || item.reason}
                     </b>
 
                     <span
                       style={{
-                        fontSize: '12px',
+                        fontSize: 'var(--text-caption)',
                         fontWeight: 700,
                         padding: '2px 8px',
                         borderRadius: 6,
-                        background: 'var(--surface-subtle, #F1F5F9)',
-                        color: 'var(--text-secondary, #64748B)',
+                        background: 'var(--surface-subtle, var(--surface-subtle))',
+                        color: 'var(--text-secondary, var(--ink-secondary))',
                       }}
                     >
                       {item.slaRuleRef}
@@ -105,12 +105,12 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                     {item.reversed && (
                       <span
                         style={{
-                          fontSize: '12px',
+                          fontSize: 'var(--text-caption)',
                           fontWeight: 800,
                           padding: '2px 8px',
                           borderRadius: 6,
-                          background: '#DCFCE7',
-                          color: '#15803D',
+                          background: 'var(--success-soft)',
+                          color: 'var(--success)',
                         }}
                       >
                         Đã hoàn lại (Reversed)
@@ -120,12 +120,12 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                     {item.appealDisputeId && !item.reversed && (
                       <span
                         style={{
-                          fontSize: '12px',
+                          fontSize: 'var(--text-caption)',
                           fontWeight: 800,
                           padding: '2px 8px',
                           borderRadius: 6,
-                          background: '#FEF3C7',
-                          color: '#92400E',
+                          background: 'var(--accent-ochre-soft)',
+                          color: 'var(--accent-ochre-dark)',
                         }}
                       >
                         Đang khiếu nại ({item.appealDisputeId})
@@ -134,12 +134,12 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                   </div>
 
                   {item.bookingCode && (
-                    <div style={{ marginTop: 4, fontSize: '14px' }}>
-                      <span style={{ color: 'var(--text-secondary, #64748B)' }}>Ca trực liên quan: </span>
+                    <div style={{ marginTop: 4, fontSize: 'var(--text-body)' }}>
+                      <span style={{ color: 'var(--text-secondary, var(--ink-secondary))' }}>Ca trực liên quan: </span>
                       <Link
                         to={`/shifts/${item.bookingId || item.bookingCode}`}
                         style={{
-                          color: 'var(--brand-jade, #166B58)',
+                          color: 'var(--brand-jade, var(--brand-jade))',
                           fontWeight: 700,
                           textDecoration: 'none',
                         }}
@@ -150,7 +150,7 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                   )}
 
                   {item.note && (
-                    <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, #64748B)', fontSize: '14px' }}>
+                    <p style={{ margin: '4px 0 0', color: 'var(--text-secondary, var(--ink-secondary))', fontSize: 'var(--text-body)' }}>
                       {item.note}
                     </p>
                   )}
@@ -158,8 +158,8 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                   <div
                     style={{
                       marginTop: 6,
-                      fontSize: '13px',
-                      color: 'var(--muted, #94A3B8)',
+                      fontSize: 'var(--text-caption)',
+                      color: 'var(--muted, var(--border-strong))',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 14,
@@ -173,7 +173,7 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                       <>
                         {item.appealDeadline && !timeInfo.isExpired ? (
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ color: '#D97706', fontWeight: 600 }}>
+                            <span style={{ color: 'var(--accent-ochre)', fontWeight: 600 }}>
                               Hạn khiếu nại: {timeInfo.text}
                             </span>
                             <button
@@ -182,20 +182,20 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                               onClick={() => setSelectedPenalty(item)}
                               style={{
                                 padding: '3px 10px',
-                                fontSize: '12.5px',
+                                fontSize: 'var(--text-caption)',
                                 fontWeight: 800,
                                 borderRadius: 6,
-                                borderColor: 'var(--brand-jade, #166B58)',
-                                color: 'var(--brand-jade, #166B58)',
+                                borderColor: 'var(--brand-jade, var(--brand-jade))',
+                                color: 'var(--brand-jade, var(--brand-jade))',
                               }}
                             >
                               Khiếu nại
                             </button>
                           </div>
                         ) : item.appealDeadline && timeInfo.isExpired ? (
-                          <span style={{ color: 'var(--muted, #94A3B8)' }}>Hết hạn khiếu nại</span>
+                          <span style={{ color: 'var(--muted, var(--border-strong))' }}>Hết hạn khiếu nại</span>
                         ) : (
-                          <span style={{ color: 'var(--text-secondary, #64748B)', fontSize: '12.5px' }}>
+                          <span style={{ color: 'var(--text-secondary, var(--ink-secondary))', fontSize: 'var(--text-caption)' }}>
                             Đã phân xử qua khiếu nại, không khiếu nại lại
                           </span>
                         )}
@@ -208,7 +208,7 @@ export const PenaltyList: React.FC<PenaltyListProps> = ({ penalties, onAppealSub
                 <div
                   className="amt neg"
                   style={{
-                    fontSize: '17px',
+                    fontSize: 'var(--text-body-lg)',
                     fontWeight: 900,
                     textDecoration: item.reversed ? 'line-through' : 'none',
                     opacity: item.reversed ? 0.5 : 1,

@@ -5,7 +5,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -262,14 +262,14 @@ export const DepositScreen: React.FC<DepositScreenProps> = ({ navigation }) => {
                 <View style={styles.statusBadgeRow}>
                   {depositBalance >= minDeposit ? (
                     <View style={styles.statusBadgeFull}>
-                      <ShieldCheck size={16} color="#15803D" />
+                      <ShieldCheck size={16} color={tokens.colors.success} />
                       <Text style={styles.statusBadgeFullText}>
                         Đã đủ ký quỹ — sẵn sàng nhận mọi ca mới
                       </Text>
                     </View>
                   ) : status?.grace.active ? (
                     <View style={styles.statusBadgeGrace}>
-                      <Shield size={16} color="#0369A1" />
+                      <Shield size={16} color={tokens.colors.info} />
                       <Text style={styles.statusBadgeGraceText}>
                         Đang làm quen — nhận ca thanh toán chuyển khoản
                       </Text>
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   headerBarTitle: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   summaryCard: {
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   summaryLabel: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     letterSpacing: 0.8,
     color: tokens.colors.inkSecondary,
@@ -559,17 +559,17 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   amountLarge: {
-    fontSize: 32,
+    fontSize: tokens.type.display,
     fontWeight: '900',
     color: tokens.colors.brandJadeDark,
   },
   amountNegative: {
-    fontSize: 26,
+    fontSize: tokens.type.headline,
     fontWeight: '900',
     color: tokens.colors.alertCrimson,
   },
   amountMax: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -595,30 +595,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: tokens.colors.successSoft,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
   },
   statusBadgeFullText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#15803D',
+    color: tokens.colors.success,
     flex: 1,
   },
   statusBadgeGrace: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: tokens.colors.infoSoft,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
   },
   statusBadgeGraceText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#0369A1',
+    color: tokens.colors.info,
     flex: 1,
   },
   statusBadgeShort: {
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   statusBadgeShortText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
     flex: 1,
@@ -648,21 +648,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   custodyTitle: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   custodyDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
     color: tokens.colors.brandJadeDark,
     marginTop: 1,
   },
   custodySub: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 3,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   sectionWrap: {
     marginBottom: 0,
@@ -681,12 +681,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   sectionTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   topupSubtitle: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginBottom: 12,
   },
@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   currencyPrefix: {
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     marginRight: 6,
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
   amountInput: {
     flex: 1,
     height: 48,
-    fontSize: 18,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
   },
   chipBtnText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   },
   btnCreateTopupText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
   },
   sectionCard: {
@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
   },
   countBadge: {
     marginLeft: 'auto',
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     fontWeight: '600',
   },
@@ -775,13 +775,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     marginTop: 4,
   },
   emptyDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     textAlign: 'center',
     lineHeight: 19,
@@ -814,12 +814,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   closureTitle: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   closureDesc: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -837,12 +837,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   ruleTitle: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   ruleItem: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 19,
     marginBottom: 6,

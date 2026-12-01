@@ -89,28 +89,28 @@ export const DisputeListPage: React.FC = () => {
     switch (status) {
       case DisputeStatus.OPEN:
         return (
-          <span className="status-pill status-pill--ochre" style={{ fontSize: 12 }}>
+          <span className="status-pill status-pill--ochre" style={{ fontSize: 'var(--text-caption)' }}>
             <Clock size={13} aria-hidden="true" />
             Đang mở
           </span>
         );
       case DisputeStatus.UNDER_REVIEW:
         return (
-          <span className="status-pill status-pill--neutral" style={{ fontSize: 12 }}>
+          <span className="status-pill status-pill--neutral" style={{ fontSize: 'var(--text-caption)' }}>
             <Scale size={13} aria-hidden="true" />
             Đang thẩm tra
           </span>
         );
       case DisputeStatus.RESOLVED_NURSE:
         return (
-          <span className="status-pill status-pill--jade" style={{ fontSize: 12 }}>
+          <span className="status-pill status-pill--jade" style={{ fontSize: 'var(--text-caption)' }}>
             <ShieldCheck size={13} aria-hidden="true" />
             Thắng khiếu nại (Giữ thù lao)
           </span>
         );
       case DisputeStatus.RESOLVED_CUSTOMER:
         return (
-          <span className="status-pill status-pill--crimson" style={{ fontSize: 12 }}>
+          <span className="status-pill status-pill--crimson" style={{ fontSize: 'var(--text-caption)' }}>
             <AlertCircle size={13} aria-hidden="true" />
             Khách thắng (Trừ điểm/phạt)
           </span>
@@ -129,14 +129,14 @@ export const DisputeListPage: React.FC = () => {
             <h1 style={{ margin: 0 }}>Khiếu nại &amp; Phản hồi</h1>
           </div>
           <p style={{ margin: '4px 0 0' }}>
-            Theo dõi phân xử ca trực (FR-DISP-01) và khiếu nại các khoản trừ ký quỹ (ADR-0004 D3)
+            Theo dõi phân xử ca trực và khiếu nại các khoản trừ ký quỹ
           </p>
         </div>
         <button
           type="button"
           onClick={loadData}
           className="btn btn-secondary btn-sm"
-          style={{ minHeight: 40, padding: '0 14px' }}
+          style={{ padding: '0 14px' }}
           disabled={loading}
           aria-label="Tải lại danh sách"
         >
@@ -158,7 +158,7 @@ export const DisputeListPage: React.FC = () => {
             borderRadius: 12,
             background: 'var(--accent-ochre-soft)',
             border: '1.5px solid var(--accent-ochre)',
-            color: '#78350F',
+            color: 'var(--accent-ochre-dark)',
             marginBottom: 20,
             flexWrap: 'wrap',
           }}
@@ -166,10 +166,10 @@ export const DisputeListPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <AlertTriangle size={22} style={{ flexShrink: 0 }} aria-hidden="true" />
             <div>
-              <b style={{ fontSize: 15 }}>Bạn có {needRebuttalCount} khiếu nại đang chờ phản hồi!</b>
-              <div style={{ fontSize: 13, marginTop: 2 }}>
+              <b style={{ fontSize: 'var(--text-body)' }}>Bạn có {needRebuttalCount} khiếu nại đang chờ phản hồi!</b>
+              <div style={{ fontSize: 'var(--text-caption)', marginTop: 2 }}>
                 Vui lòng gửi văn bản giải trình và bằng chứng trước khi hết hạn để bảo vệ quyền lợi thù
-                lao và điểm TrustScore của bạn.
+                lao và điểm uy tín của bạn.
               </div>
             </div>
           </div>
@@ -200,9 +200,9 @@ export const DisputeListPage: React.FC = () => {
             borderRadius: 10,
             background: 'var(--alert-crimson-soft)',
             color: 'var(--alert-crimson)',
-            border: '1px solid #FECACA',
+            border: '1px solid var(--alert-crimson-border)',
             marginBottom: 20,
-            fontSize: 14,
+            fontSize: 'var(--text-body)',
           }}
         >
           <AlertCircle size={18} aria-hidden="true" />
@@ -242,7 +242,7 @@ export const DisputeListPage: React.FC = () => {
                 borderRadius: 999,
                 background: 'var(--accent-ochre)',
                 color: '#fff',
-                fontSize: 11,
+                fontSize: 'var(--text-caption)',
                 fontWeight: 700,
               }}
             >
@@ -286,10 +286,10 @@ export const DisputeListPage: React.FC = () => {
           }}
         >
           <Scale size={42} style={{ opacity: 0.35, marginBottom: 10 }} aria-hidden="true" />
-          <h3 style={{ margin: '0 0 6px', fontSize: 16, color: 'var(--ink-primary)' }}>
+          <h3 style={{ margin: '0 0 6px', fontSize: 'var(--text-body-lg)', color: 'var(--ink-primary)' }}>
             Không có khiếu nại nào trong danh mục này
           </h3>
-          <p style={{ margin: 0, fontSize: 13.5 }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-caption)' }}>
             Hệ thống luôn đảm bảo mọi sự cố đều được giải quyết minh bạch và công bằng.
           </p>
         </div>
@@ -328,7 +328,7 @@ export const DisputeListPage: React.FC = () => {
                     {isPenaltyAppeal ? (
                       <span
                         className="status-pill status-pill--ochre"
-                        style={{ fontSize: 11.5, padding: '2px 8px' }}
+                        style={{ fontSize: 'var(--text-caption)', padding: '2px 8px' }}
                       >
                         <ShieldAlert size={12} aria-hidden="true" />
                         Khiếu nại trừ ký quỹ
@@ -336,18 +336,18 @@ export const DisputeListPage: React.FC = () => {
                     ) : (
                       <span
                         className="status-pill status-pill--neutral"
-                        style={{ fontSize: 11.5, padding: '2px 8px' }}
+                        style={{ fontSize: 'var(--text-caption)', padding: '2px 8px' }}
                       >
                         <FileText size={12} aria-hidden="true" />
                         Khiếu nại ca trực
                       </span>
                     )}
 
-                    <b style={{ color: 'var(--ink-primary)', fontSize: 16 }}>
+                    <b style={{ color: 'var(--ink-primary)', fontSize: 'var(--text-body-lg)' }}>
                       {isPenaltyAppeal ? 'Khấu trừ ký quỹ' : `Đơn ${item.bookingCode}`}
                     </b>
 
-                    <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
+                    <span style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>
                       · {formatDateTime(item.createdAt)}
                     </span>
                   </div>
@@ -359,7 +359,7 @@ export const DisputeListPage: React.FC = () => {
                 <div style={{ marginBottom: 12 }}>
                   <div
                     style={{
-                      fontSize: 13,
+                      fontSize: 'var(--text-caption)',
                       fontWeight: 600,
                       color: isPatientDispute ? 'var(--alert-crimson)' : 'var(--brand-jade)',
                       marginBottom: 4,
@@ -370,7 +370,7 @@ export const DisputeListPage: React.FC = () => {
                   <p
                     style={{
                       margin: 0,
-                      fontSize: 14,
+                      fontSize: 'var(--text-body)',
                       color: 'var(--ink-primary)',
                       lineHeight: 1.5,
                       display: '-webkit-box',
@@ -393,7 +393,7 @@ export const DisputeListPage: React.FC = () => {
                       padding: '8px 12px',
                       borderRadius: 8,
                       background: 'var(--surface-canvas)',
-                      fontSize: 13,
+                      fontSize: 'var(--text-caption)',
                       marginBottom: 12,
                     }}
                   >
@@ -419,7 +419,7 @@ export const DisputeListPage: React.FC = () => {
                     flexWrap: 'wrap',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 13 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 'var(--text-caption)' }}>
                     {item.evidences.length > 0 && (
                       <span
                         style={{
@@ -454,7 +454,7 @@ export const DisputeListPage: React.FC = () => {
                     to={`/disputes/${item.id}`}
                     className={`btn ${isNeedRebuttal ? 'btn-primary' : 'btn-secondary'} btn-sm`}
                     style={{
-                      fontSize: 13.5,
+                      fontSize: 'var(--text-caption)',
                       textDecoration: 'none',
                       background: isNeedRebuttal ? 'var(--accent-ochre)' : undefined,
                       borderColor: isNeedRebuttal ? 'var(--accent-ochre)' : undefined,

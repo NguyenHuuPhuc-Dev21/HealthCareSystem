@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.subtle,
   },
   digit: {
-    fontSize: 24,
+    fontSize: tokens.type.headline,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
     fontVariant: ['tabular-nums'],

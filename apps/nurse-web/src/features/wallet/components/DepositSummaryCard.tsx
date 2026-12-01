@@ -48,19 +48,19 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                 width: 36,
                 height: 36,
                 borderRadius: 10,
-                background: isSufficient ? 'var(--brand-jade-soft, #E6F4F1)' : '#FEF3C7',
+                background: isSufficient ? 'var(--brand-jade-soft, #E6F4F1)' : 'var(--accent-ochre-soft)',
                 display: 'grid',
                 placeItems: 'center',
-                color: isSufficient ? 'var(--brand-jade, #166B58)' : '#D97706',
+                color: isSufficient ? 'var(--brand-jade, var(--brand-jade))' : 'var(--accent-ochre)',
               }}
             >
               <Shield size={20} />
             </span>
-            <h2 style={{ fontSize: '20px', fontWeight: 900, color: 'var(--navy, #0F172A)', margin: 0 }}>
+            <h2 style={{ fontSize: 'var(--text-title)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))', margin: 0 }}>
               Ký quỹ điều dưỡng
             </h2>
           </div>
-          <p style={{ margin: '6px 0 0', fontSize: '14.5px', color: 'var(--text-secondary, #64748B)' }}>
+          <p style={{ margin: '6px 0 0', fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
             Cam kết chất lượng dịch vụ theo chuẩn SLA · Giữ nguyên mức {formatVND(minDeposit)}
           </p>
         </div>
@@ -74,9 +74,9 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 999,
-                background: '#DCFCE7',
-                color: '#15803D',
-                fontSize: '14.5px',
+                background: 'var(--success-soft)',
+                color: 'var(--success)',
+                fontSize: 'var(--text-body)',
                 fontWeight: 800,
               }}
             >
@@ -91,9 +91,9 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 999,
-                background: '#FEE2E2',
-                color: '#B91C1C',
-                fontSize: '14.5px',
+                background: 'var(--alert-crimson-soft)',
+                color: 'var(--alert-crimson)',
+                fontSize: 'var(--text-body)',
                 fontWeight: 800,
               }}
             >
@@ -108,9 +108,9 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 999,
-                background: '#FEF3C7',
-                color: '#B45309',
-                fontSize: '14.5px',
+                background: 'var(--accent-ochre-soft)',
+                color: 'var(--accent-ochre)',
+                fontSize: 'var(--text-body)',
                 fontWeight: 800,
               }}
             >
@@ -125,15 +125,15 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
       <div style={{ marginTop: 22 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 8 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-            <span style={{ fontSize: '32px', fontWeight: 900, color: 'var(--navy, #0F172A)' }}>
+            <span style={{ fontSize: 'var(--text-display)', fontWeight: 900, color: 'var(--navy, var(--ink-primary))' }}>
               {formatVND(depositBalance)}
             </span>
-            <span style={{ fontSize: '16px', color: 'var(--text-secondary, #64748B)', fontWeight: 600 }}>
+            <span style={{ fontSize: 'var(--text-body-lg)', color: 'var(--text-secondary, var(--ink-secondary))', fontWeight: 600 }}>
               / {formatVND(minDeposit)}
             </span>
           </div>
 
-          <span style={{ fontSize: '15px', fontWeight: 800, color: 'var(--navy, #0F172A)' }}>
+          <span style={{ fontSize: 'var(--text-body)', fontWeight: 800, color: 'var(--navy, var(--ink-primary))' }}>
             {percent}%
           </span>
         </div>
@@ -143,7 +143,7 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
           style={{
             height: 12,
             borderRadius: 999,
-            background: 'var(--surface-subtle, #E2E8F0)',
+            background: 'var(--surface-subtle, var(--border-hairline))',
             overflow: 'hidden',
           }}
         >
@@ -152,10 +152,10 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
               height: '100%',
               width: `${percent}%`,
               background: isSufficient
-                ? 'var(--brand-jade, #166B58)'
+                ? 'var(--brand-jade, var(--brand-jade))'
                 : isDebt
-                ? '#DC2626'
-                : 'linear-gradient(90deg, #F59E0B, #166B58)',
+                ? 'var(--alert-crimson)'
+                : 'linear-gradient(90deg, var(--accent-ochre), var(--brand-jade))',
               borderRadius: 999,
               transition: 'width 0.4s ease',
             }}
@@ -168,21 +168,21 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
         style={{
           marginTop: 18,
           padding: '12px 16px',
-          background: 'var(--surface-subtle, #F8FAFC)',
-          border: '1px solid var(--border-hairline, #E2E8F0)',
+          background: 'var(--surface-subtle, var(--surface-subtle))',
+          border: '1px solid var(--border-hairline, var(--border-hairline))',
           borderRadius: 12,
           display: 'flex',
           alignItems: 'flex-start',
           gap: 10,
-          fontSize: '14px',
-          color: 'var(--text-secondary, #64748B)',
+          fontSize: 'var(--text-body)',
+          color: 'var(--text-secondary, var(--ink-secondary))',
           lineHeight: 1.5,
         }}
       >
-        <Building2 size={18} color="var(--brand-jade, #166B58)" style={{ flexShrink: 0, marginTop: 2 }} />
+        <Building2 size={18} color="var(--brand-jade, var(--brand-jade))" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
-          <b style={{ color: 'var(--navy, #0F172A)' }}>Lưu ký minh bạch:</b> Tiền ký quỹ được giữ tại{' '}
-          <span style={{ color: 'var(--brand-jade, #166B58)', fontWeight: 700 }}>
+          <b style={{ color: 'var(--navy, var(--ink-primary))' }}>Lưu ký minh bạch:</b> Tiền ký quỹ được giữ tại{' '}
+          <span style={{ color: 'var(--brand-jade, var(--brand-jade))', fontWeight: 700 }}>
             {custodyPartnerName || 'Ngân hàng đối tác'}
           </span>
           , không nằm trong tài khoản vận hành của CareNest. Nền tảng chỉ quản lý sổ phản ánh và đối soát định kỳ.
@@ -195,13 +195,13 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
           style={{
             marginTop: 22,
             paddingTop: 20,
-            borderTop: '1px dashed var(--border-hairline, #E2E8F0)',
+            borderTop: '1px dashed var(--border-hairline, var(--border-hairline))',
           }}
         >
-          <h3 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--navy, #0F172A)', margin: '0 0 8px' }}>
+          <h3 style={{ fontSize: 'var(--text-body-lg)', fontWeight: 800, color: 'var(--navy, var(--ink-primary))', margin: '0 0 8px' }}>
             Nạp bổ sung ký quỹ qua VietQR
           </h3>
-          <p style={{ fontSize: '14.5px', color: 'var(--text-secondary, #64748B)', margin: '0 0 14px' }}>
+          <p style={{ fontSize: 'var(--text-body)', color: 'var(--text-secondary, var(--ink-secondary))', margin: '0 0 14px' }}>
             Bạn có thể nạp nốt phần còn thiếu bất kỳ lúc nào để đủ chuẩn nhận mọi loại ca (kể cả ca tiền mặt).
           </p>
 
@@ -209,6 +209,8 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
             <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 320 }}>
               <input
                 type="text"
+                inputMode="numeric"
+                aria-label="Số tiền nạp bổ sung ký quỹ"
                 className="input"
                 value={parsedAmount > 0 ? parsedAmount.toLocaleString('vi-VN') : ''}
                 onChange={handleAmountChange}
@@ -216,10 +218,10 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                 style={{
                   width: '100%',
                   padding: '12px 14px',
-                  fontSize: '16px',
+                  fontSize: 'var(--text-body-lg)',
                   fontWeight: 700,
                   borderRadius: 10,
-                  borderColor: isExceeding ? '#DC2626' : undefined,
+                  borderColor: isExceeding ? 'var(--alert-crimson)' : undefined,
                 }}
               />
               <span
@@ -229,7 +231,7 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                   top: '50%',
                   transform: 'translateY(-50%)',
                   fontWeight: 700,
-                  color: 'var(--text-secondary, #64748B)',
+                  color: 'var(--text-secondary, var(--ink-secondary))',
                   pointerEvents: 'none',
                 }}
               >
@@ -245,7 +247,7 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
               style={{
                 minHeight: 48,
                 padding: '0 24px',
-                fontSize: '15.5px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 800,
                 borderRadius: 10,
               }}
@@ -257,12 +259,12 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
 
           {/* Gợi ý số tiền nhanh */}
           <div style={{ display: 'flex', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '13px', color: 'var(--text-secondary, #64748B)' }}>Gợi ý:</span>
+            <span style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>Gợi ý:</span>
             <button
               type="button"
               className="btn btn-secondary"
               onClick={() => handleQuickSelect(shortfall)}
-              style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 6 }}
+              style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
             >
               Nạp đủ phần thiếu ({formatVND(shortfall)})
             </button>
@@ -271,7 +273,7 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => handleQuickSelect(50000)}
-                style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 6 }}
+                style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
               >
                 50.000 đ
               </button>
@@ -281,7 +283,7 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => handleQuickSelect(100000)}
-                style={{ padding: '4px 10px', fontSize: '13px', borderRadius: 6 }}
+                style={{ padding: '4px 10px', fontSize: 'var(--text-caption)', borderRadius: 6 }}
               >
                 100.000 đ
               </button>
@@ -290,13 +292,13 @@ export const DepositSummaryCard: React.FC<DepositSummaryCardProps> = ({
 
           {/* Cảnh báo khi vượt quá số còn thiếu */}
           {isExceeding && (
-            <p style={{ color: '#DC2626', fontSize: '14px', fontWeight: 700, margin: '8px 0 0' }}>
+            <p style={{ color: 'var(--alert-crimson)', fontSize: 'var(--text-body)', fontWeight: 700, margin: '8px 0 0' }}>
               ⚠️ Ký quỹ chỉ cần đủ {formatVND(minDeposit)} (số tiền nạp tối đa là {formatVND(shortfall)}).
             </p>
           )}
 
           {isBelowMin && (
-            <p style={{ color: '#D97706', fontSize: '14px', fontWeight: 600, margin: '8px 0 0' }}>
+            <p style={{ color: 'var(--accent-ochre)', fontSize: 'var(--text-body)', fontWeight: 600, margin: '8px 0 0' }}>
               ⚠️ Số tiền nạp tối thiểu là 10.000 đ.
             </p>
           )}

@@ -4,11 +4,14 @@ import type {
   DepositRefundRequestDto,
   DepositStatusDto,
   DepositTopupLinkDto,
+  PresignedUploadUrlDto,
   TxStatus,
 } from '@healthcare-system/shared';
 import { apiClient, type ApiResponse } from '../../lib/api-client';
 import { USE_MOCK_WALLET } from '../../lib/mock-flags';
+import { putToPresignedUrl } from '../onboarding/onboarding.api';
 import * as mockDeposit from './deposit.mock';
+import { DEFAULT_MIN_NURSE_DEPOSIT_VND } from '@healthcare-system/shared';
 
 export async function getDepositStatus(): Promise<
   ApiResponse<DepositStatusDto & { totalWithheld?: number }>
@@ -35,8 +38,8 @@ export async function getDepositStatus(): Promise<
   const raw = res.data;
   const data: DepositStatusDto & { totalWithheld?: number } = {
     depositBalance: raw.depositBalance ?? raw.deposit_balance ?? 0,
-    minDeposit: raw.minDeposit ?? raw.min_deposit ?? 300000,
-    shortfall: raw.shortfall ?? Math.max((raw.minDeposit ?? 300000) - (raw.depositBalance ?? 0), 0),
+    minDeposit: raw.minDeposit ?? raw.min_deposit ?? DEFAULT_MIN_NURSE_DEPOSIT_VND,
+    shortfall: raw.shortfall ?? Math.max((raw.minDeposit ?? DEFAULT_MIN_NURSE_DEPOSIT_VND) - (raw.depositBalance ?? 0), 0),
     grace: {
       active: raw.grace?.active ?? raw.deposit_grace_active ?? false,
       shiftsUsed: raw.grace?.shiftsUsed ?? raw.deposit_grace_shifts_used ?? 0,
@@ -95,6 +98,16 @@ export async function getTopupStatus(topupId: string): Promise<ApiResponse<{ sta
   return apiClient<{ status: TxStatus }>(`/wallets/deposit/topups/${topupId}`);
 }
 
+export async function simulateDepositTopup(topupId: string): Promise<ApiResponse<unknown>> {
+  if (USE_MOCK_WALLET) {
+    return { success: true, data: { simulated: true } };
+  }
+
+  return apiClient<unknown>(`/wallets/deposit/topups/${topupId}/dev/simulate`, {
+    method: 'POST',
+  });
+}
+
 export async function getDepositPenalties(): Promise<ApiResponse<DepositPenaltyDto[]>> {
   if (USE_MOCK_WALLET) {
     try {
@@ -113,6 +126,55 @@ export async function getDepositPenalties(): Promise<ApiResponse<DepositPenaltyD
   }
 
   return apiClient<DepositPenaltyDto[]>('/wallets/me/deposit/penalties');
+}
+
+export async function uploadPenaltyAppealEvidence(
+  txId: string,
+  files: File[]
+): Promise<ApiResponse<string[]>> {
+  if (files.length === 0) return { success: true, data: [] };
+
+  if (USE_MOCK_WALLET) {
+    return {
+      success: true,
+      data: files.map((f, idx) => `mock-evidence-${Date.now()}-${idx}-${f.name}`),
+    };
+  }
+
+  const urlsRes = await apiClient<PresignedUploadUrlDto[]>(
+    `/wallets/me/deposit/penalties/${txId}/evidence-upload-urls`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ file_names: files.map((f) => f.name) }),
+    }
+  );
+  if (!urlsRes.success || !urlsRes.data) {
+    return {
+      success: false,
+      data: [],
+      error: urlsRes.error ?? {
+        code: 'UPLOAD_URL_FAILED',
+        message: 'Không thể lấy liên kết tải ảnh minh chứng',
+      },
+    };
+  }
+
+  const slots = urlsRes.data;
+  const uploaded = await Promise.all(
+    slots.map((slot, idx) => putToPresignedUrl(slot.uploadUrl, files[idx]))
+  );
+  if (uploaded.some((ok) => !ok)) {
+    return {
+      success: false,
+      data: [],
+      error: {
+        code: 'UPLOAD_FAILED',
+        message: 'Tải ảnh minh chứng lên hệ thống lưu trữ thất bại. Vui lòng thử lại.',
+      },
+    };
+  }
+
+  return { success: true, data: slots.map((s) => s.fileId) };
 }
 
 export async function appealPenalty(

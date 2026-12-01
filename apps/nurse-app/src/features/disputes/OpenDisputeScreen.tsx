@@ -262,12 +262,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 19.5,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   headerSub: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -288,12 +288,12 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
   },
   sectionTitle: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   },
   catTitle: {
     flex: 1,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.brandJadeDark,
   },
   catDesc: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     lineHeight: 19,
   },
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   counter: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
   },
   textArea: {
@@ -350,12 +350,12 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
     backgroundColor: tokens.colors.paper,
     padding: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 22,
   },
   progressText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },

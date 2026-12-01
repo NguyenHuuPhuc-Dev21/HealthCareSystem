@@ -31,7 +31,7 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
             <Wallet size={16} aria-hidden="true" />
             Khả dụng
           </small>
-          <div className="amt" style={{ color: 'var(--brand-jade, #166B58)' }}>
+          <div className="amt" style={{ color: 'var(--brand-jade, var(--brand-jade))' }}>
             {formatVND(availableBalance)}
           </div>
           <p>Rút được về ngân hàng bất cứ lúc nào qua mục Rút tiền.</p>
@@ -42,7 +42,7 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
             className="btn btn-secondary"
             style={{
               padding: '8px 16px',
-              fontSize: '15px',
+              fontSize: 'var(--text-body)',
               fontWeight: 700,
               display: 'inline-flex',
               alignItems: 'center',
@@ -67,7 +67,7 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
           <div className="amt">{formatVND(escrowLockedBalance)}</div>
           <p>Tiền ca chuyển khoản khách đã trả trước, chờ quyết toán sau ca.</p>
         </div>
-        <div style={{ marginTop: 14, fontSize: '13.5px', color: 'var(--text-secondary, #64748B)' }}>
+        <div style={{ marginTop: 14, fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <Lock size={14} aria-hidden="true" />
             Bảo đảm trong tài khoản Escrow
@@ -93,10 +93,10 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
           {/* Dòng trạng thái theo quy tắc ADR-0004 & W01 */}
           {!isDepositSufficient && !depositGraceActive && (
             <div style={{ marginTop: 8 }}>
-              <p style={{ color: '#B45309', fontWeight: 700, margin: 0 }}>
+              <p style={{ color: 'var(--accent-ochre)', fontWeight: 700, margin: 0 }}>
                 Chưa đủ ký quỹ — bạn chưa thể nhận ca mới
               </p>
-              <p style={{ fontSize: '13.5px', marginTop: 4, color: '#92400E' }}>
+              <p style={{ fontSize: 'var(--text-caption)', marginTop: 4, color: 'var(--accent-ochre-dark)' }}>
                 Yêu cầu tối thiểu {formatVND(minDeposit)} để đảm bảo cam kết SLA.
               </p>
             </div>
@@ -104,11 +104,11 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
 
           {depositGraceActive && (
             <div style={{ marginTop: 8 }}>
-              <p style={{ color: '#0369A1', fontWeight: 700, margin: 0 }}>
+              <p style={{ color: 'var(--info)', fontWeight: 700, margin: 0 }}>
                 Đang làm quen — chỉ nhận ca chuyển khoản
               </p>
-              <p style={{ fontSize: '13.5px', marginTop: 4, color: '#075985' }}>
-                Đang ân hạn (ADR-0004): Hệ thống tự trích 30% mỗi ca chuyển khoản cho đến khi đủ {formatVND(minDeposit)}.
+              <p style={{ fontSize: 'var(--text-caption)', marginTop: 4, color: 'var(--info)' }}>
+                Đang ân hạn: Hệ thống tự trích 30% mỗi ca chuyển khoản cho đến khi đủ {formatVND(minDeposit)}.
               </p>
             </div>
           )}
@@ -125,15 +125,15 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
               className="btn btn-primary"
               style={{
                 padding: '8px 16px',
-                fontSize: '15px',
+                fontSize: 'var(--text-body)',
                 fontWeight: 700,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
                 textDecoration: 'none',
                 borderRadius: 10,
-                background: '#D97706',
-                borderColor: '#D97706',
+                background: 'var(--accent-ochre)',
+                borderColor: 'var(--accent-ochre)',
               }}
             >
               <span>Nạp ký quỹ ngay</span>
@@ -143,12 +143,13 @@ export const BalanceCards: React.FC<BalanceCardsProps> = ({ summary }) => {
             <Link
               to="/wallet/deposit"
               style={{
-                fontSize: '14px',
-                color: 'var(--brand-jade, #166B58)',
+                fontSize: 'var(--text-body)',
+                color: 'var(--brand-jade)',
                 fontWeight: 700,
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
+                minHeight: 'var(--touch-target-min)',
                 gap: 4,
               }}
             >

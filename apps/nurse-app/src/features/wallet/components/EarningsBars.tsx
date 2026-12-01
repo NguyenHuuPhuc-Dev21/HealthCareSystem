@@ -88,7 +88,7 @@ export const EarningsBars: React.FC<EarningsBarsProps> = ({
                       ? tokens.colors.brandJadeDark
                       : p.amount > 0
                       ? tokens.colors.brandJade
-                      : '#E2E8F0'
+                      : tokens.colors.borderHairline
                   }
                 />
 
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   title: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -152,12 +152,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   chipText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
   hintText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     marginBottom: 8,
   },
@@ -174,12 +174,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   selectedDayText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
   selectedAmountText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '800',
     color: tokens.colors.brandJade,
   },

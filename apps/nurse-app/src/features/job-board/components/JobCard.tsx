@@ -61,7 +61,7 @@ export const JobCard: React.FC<JobCardProps> = ({
 
         {job.hasPrescription && (
           <View style={styles.badgeInline}>
-            <FileCheck2 size={13} color="#D97706" />
+            <FileCheck2 size={13} color={tokens.colors.accentOchre} />
             <Text style={styles.badgeAmberText}>Cần y lệnh</Text>
           </View>
         )}
@@ -75,7 +75,7 @@ export const JobCard: React.FC<JobCardProps> = ({
 
         {Boolean(job.urgentBonus) && (
           <View style={styles.badgeInlineBonus}>
-            <Sparkles size={13} color="#DC2626" />
+            <Sparkles size={13} color={tokens.colors.alertCrimson} />
             <Text style={styles.badgeBonusText}>Có thưởng gấp</Text>
           </View>
         )}
@@ -133,7 +133,7 @@ export const JobCard: React.FC<JobCardProps> = ({
       {/* Locked message or Action Button */}
       {isLocked ? (
         <View style={styles.lockedNoticeBox}>
-          <Lock size={16} color="#DC2626" />
+          <Lock size={16} color={tokens.colors.alertCrimson} />
           <Text style={styles.lockedNoticeText}>
             Cần Tầng 2 (có GPHN còn hạn)
           </Text>
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   },
   cardLocked: {
     backgroundColor: '#F9FAFB',
-    borderColor: '#E5E7EB',
+    borderColor: tokens.colors.borderHairline,
     opacity: 0.72,
   },
   badgeRow: {
@@ -193,15 +193,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: tokens.colors.accentOchreSoft,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   badgeAmberText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#B45309',
+    color: tokens.colors.accentOchre,
   },
   badgeInlineNight: {
     flexDirection: 'row',
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   badgeNightText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: '#4338CA',
   },
@@ -221,29 +221,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   badgeBonusText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
   },
   badgeInlineLocked: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   badgeLockedText: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
   },
   headerRow: {
     flexDirection: 'row',
@@ -254,19 +254,19 @@ const styles = StyleSheet.create({
   },
   serviceName: {
     flex: 1,
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     lineHeight: 23,
   },
   codeText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
     paddingTop: 2,
   },
   textMuted: {
-    color: '#6B7280',
+    color: tokens.colors.inkSecondary,
   },
   infoRow: {
     flexDirection: 'row',
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   infoText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     fontWeight: '500',
   },
@@ -292,11 +292,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   priceLabel: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   totalAmount: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
     textDecorationLine: 'none',
@@ -308,12 +308,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   netAmountText: {
-    fontSize: 15.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
   netAmountHighlight: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.brandJade,
   },
@@ -322,17 +322,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: tokens.colors.alertCrimsonSoft,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: tokens.colors.alertCrimsonBorder,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 10,
   },
   lockedNoticeText: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     fontWeight: '700',
-    color: '#DC2626',
+    color: tokens.colors.alertCrimson,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.paper,
   },
   detailButtonText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   acceptButtonText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
   },

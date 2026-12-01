@@ -258,7 +258,7 @@ export const AvailabilityPage: React.FC = () => {
             <div className="cols-2">
                 {/* CỘT TRÁI: Khung giờ rảnh hằng tuần */}
                 <div className="card" style={{ padding: '24px 26px' }}>
-                    <h3 style={{ color: 'var(--navy)', fontSize: '18px', marginBottom: '8px' }}>
+                    <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', marginBottom: '8px' }}>
                         Khung giờ rảnh hằng tuần
                     </h3>
 
@@ -278,7 +278,7 @@ export const AvailabilityPage: React.FC = () => {
                                     <span className="dow">{label}</span>
                                     <div className="week-row__slots">
                                         {windows.length === 0 && (
-                                            <span style={{ color: 'var(--muted)', fontSize: '15px' }}>
+                                            <span style={{ color: 'var(--muted)', fontSize: 'var(--text-body)' }}>
                                                 Nghỉ — chưa mở khung giờ nào
                                             </span>
                                         )}
@@ -311,7 +311,7 @@ export const AvailabilityPage: React.FC = () => {
                                                             <X size={12} aria-hidden="true" />
                                                         </button>
                                                     ) : (
-                                                        <span style={{ fontSize: '13px', opacity: 0.85 }}>
+                                                        <span style={{ fontSize: 'var(--text-caption)', opacity: 0.85 }}>
                                                             · Đã có ca
                                                         </span>
                                                     )}
@@ -346,12 +346,13 @@ export const AvailabilityPage: React.FC = () => {
                                             <button
                                                 type="button"
                                                 className="btn-close-sm"
+                                                aria-label="Đóng form thêm khung giờ"
                                                 onClick={() => {
                                                     setOpenAddDay(null);
                                                     setDayError({});
                                                 }}
                                             >
-                                                <X size={16} />
+                                                <X size={16} aria-hidden="true" />
                                             </button>
                                         </div>
 
@@ -494,7 +495,7 @@ export const AvailabilityPage: React.FC = () => {
                             </div>
                         </div>
 
-                        <p style={{ color: 'var(--slate)', fontSize: '15px', marginBottom: '14px' }}>
+                        <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', marginBottom: '14px' }}>
                             Chạm vào một ngày để đánh dấu <b style={{ color: 'var(--red)' }}>Nghỉ</b> hoặc mở rảnh riêng ngày đó.
                         </p>
 
@@ -618,7 +619,7 @@ export const AvailabilityPage: React.FC = () => {
                                             value={openStart}
                                             onChange={(e) => setOpenStart(e.target.value)}
                                         />
-                                        <span style={{ fontSize: '14px', color: 'var(--slate)' }}>đến</span>
+                                        <span style={{ fontSize: 'var(--text-body)', color: 'var(--slate)' }}>đến</span>
                                         <input
                                             type="time"
                                             aria-label="Giờ kết thúc mở rảnh riêng"
@@ -674,14 +675,14 @@ export const AvailabilityPage: React.FC = () => {
                         <div className="card avail-shifts-card">
                             <div className="avail-shifts-card__head">
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <h3 style={{ fontSize: '17px', color: 'var(--navy)', margin: 0, fontWeight: 700 }}>
+                                    <h3 style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', margin: 0, fontWeight: 700 }}>
                                         Ca đã chốt sắp tới
                                     </h3>
-                                    <span className="chip grey" style={{ fontSize: '12px', padding: '1px 8px' }}>
+                                    <span className="chip grey" style={{ fontSize: 'var(--text-caption)', padding: '1px 8px' }}>
                                         {bookings.length}
                                     </span>
                                 </div>
-                                <span className="chip grey" style={{ fontSize: '12px', padding: '2px 8px' }}>Chỉ đọc</span>
+                                <span className="chip grey" style={{ fontSize: 'var(--text-caption)', padding: '2px 8px' }}>Chỉ đọc</span>
                             </div>
                             <div className="avail-shifts-list">
                                 {[...bookings]
@@ -697,7 +698,7 @@ export const AvailabilityPage: React.FC = () => {
                                                         {b.serviceName}
                                                     </span>
                                                 </div>
-                                                <span className="chip teal" style={{ fontSize: '12px', padding: '2px 8px', flexShrink: 0 }}>
+                                                <span className="chip teal" style={{ fontSize: 'var(--text-caption)', padding: '2px 8px', flexShrink: 0 }}>
                                                     {b.status === 'CONFIRMED' ? 'Đã xác nhận' : 'Đang trực'}
                                                 </span>
                                             </div>
@@ -721,7 +722,7 @@ export const AvailabilityPage: React.FC = () => {
                                                 <Link
                                                     to={`/shifts/${b.code || b.id}`}
                                                     className="btn btn-secondary btn-sm"
-                                                    style={{ fontSize: '14px', marginLeft: 'auto' }}
+                                                    style={{ fontSize: 'var(--text-body)', marginLeft: 'auto' }}
                                                 >
                                                     Xem chi tiết
                                                 </Link>
@@ -738,8 +739,8 @@ export const AvailabilityPage: React.FC = () => {
             {dirty && (
                 <div className="sticky-save-bar" role="status">
                     <div>
-                        <strong style={{ fontSize: 16 }}>Bạn có thay đổi lịch rảnh chưa lưu</strong>
-                        <div style={{ fontSize: 13.5, opacity: 0.85 }}>
+                        <strong style={{ fontSize: 'var(--text-body-lg)' }}>Bạn có thay đổi lịch rảnh chưa lưu</strong>
+                        <div style={{ fontSize: 'var(--text-caption)', opacity: 0.85 }}>
                             Lưu lại để hệ thống cập nhật gợi ý việc làm phù hợp khung giờ mới.
                         </div>
                     </div>

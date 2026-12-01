@@ -243,13 +243,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navBtnText: {
-    fontSize: 20,
+    fontSize: tokens.type.title,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
-    lineHeight: 22,
+    lineHeight: 26,
   },
   monthTitle: {
-    fontSize: 16.5,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -259,10 +259,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: tokens.colors.accentOchreSoft,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: tokens.colors.accentOchreBorder,
   },
   timeOffActionText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   weekdayText: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
   },
@@ -300,19 +300,19 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   dayCellTimeOff: {
-    backgroundColor: '#E2E8F0', // Shaded gray as required by N13
+    backgroundColor: tokens.colors.borderHairline, // Shaded gray as required by N13
   },
   dayCellToday: {
     borderWidth: 1.5,
     borderColor: tokens.colors.brandJade,
   },
   dayNumberText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '600',
     color: tokens.colors.inkPrimary,
   },
   dayNumberTimeOff: {
-    color: '#64748B',
+    color: tokens.colors.inkSecondary,
   },
   dayNumberToday: {
     color: tokens.colors.brandJade,
@@ -322,9 +322,9 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   timeOffBadgeText: {
-    fontSize: 9,
+    fontSize: tokens.type.micro,
     fontWeight: '700',
-    color: '#475569',
+    color: tokens.colors.inkSecondary,
   },
   dotRow: {
     position: 'absolute',
@@ -360,9 +360,9 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 3,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: tokens.colors.borderHairline,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: tokens.colors.borderStrong,
   },
   legendBoxToday: {
     width: 12,
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
   },
   legendText: {
-    fontSize: 12.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
   },
 });

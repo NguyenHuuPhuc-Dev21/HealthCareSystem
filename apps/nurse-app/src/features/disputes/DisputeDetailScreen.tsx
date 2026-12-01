@@ -399,7 +399,7 @@ export const DisputeDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
                   {dispute.resolution.trustScoreDelta ? (
                     <Text style={styles.impactText}>
-                      • Điểm TrustScore: {dispute.resolution.trustScoreDelta} điểm
+                      • Điểm uy tín: {dispute.resolution.trustScoreDelta} điểm
                     </Text>
                   ) : null}
                   {dispute.resolution.depositDeducted ? (
@@ -456,12 +456,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 19,
+    fontSize: tokens.type.title,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   headerSub: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
   },
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     flex: 1,
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: tokens.type.caption,
     fontWeight: '800',
     color: tokens.colors.accentOchre,
     letterSpacing: 0.4,
@@ -510,16 +510,16 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   kvKey: {
-    fontSize: 14,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
   },
   kvVal: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   kvValCrimson: {
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.alertCrimson,
   },
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cardTitle: {
-    fontSize: 17,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
@@ -542,21 +542,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: tokens.radii.pill,
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
   metaDate: {
-    fontSize: 13,
+    fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
   },
   bodyText: {
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 22,
   },
   subHeading: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkSecondary,
     marginTop: 4,
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.sm,
   },
   dueText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.accentOchre,
   },
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.alertCrimson,
     lineHeight: 19,
@@ -607,12 +607,12 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.borderHairline,
     backgroundColor: tokens.colors.canvas,
     padding: 12,
-    fontSize: 15,
+    fontSize: tokens.type.body,
     color: tokens.colors.inkPrimary,
     lineHeight: 22,
   },
   progressText: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJade,
   },
@@ -637,17 +637,17 @@ const styles = StyleSheet.create({
   },
   resTitle: {
     flex: 1,
-    fontSize: 16,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '800',
     color: tokens.colors.inkPrimary,
   },
   impactText: {
-    fontSize: 14.5,
+    fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.alertCrimson,
   },
   noReappealNote: {
-    fontSize: 13.5,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
     lineHeight: 19,

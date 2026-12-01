@@ -10,6 +10,7 @@ import type {
 import { apiClient, type ApiResponse } from '../../lib/api-client';
 import { USE_MOCK_WALLET } from '../../lib/mock-flags';
 import * as mockWallet from './wallet.mock';
+import { DEFAULT_MIN_NURSE_DEPOSIT_VND } from '@healthcare-system/shared';
 
 export interface WalletBalancesDto {
   available_balance: number;
@@ -43,7 +44,7 @@ export async function getWalletSummary(): Promise<ApiResponse<WalletSummaryDto>>
     availableBalance: raw.availableBalance ?? raw.available_balance ?? 0,
     escrowLockedBalance: raw.escrowLockedBalance ?? raw.escrow_locked_balance ?? 0,
     depositBalance: raw.depositBalance ?? raw.deposit_balance ?? 0,
-    minDeposit: raw.minDeposit ?? raw.min_deposit ?? 300000,
+    minDeposit: raw.minDeposit ?? raw.min_deposit ?? DEFAULT_MIN_NURSE_DEPOSIT_VND,
     isSuspended: raw.isSuspended ?? raw.is_suspended ?? false,
     suspendedReason: raw.suspendedReason ?? raw.suspended_reason ?? null,
     depositGraceActive: raw.depositGraceActive ?? raw.deposit_grace_active ?? false,
@@ -67,7 +68,19 @@ export async function getWalletBalances(): Promise<ApiResponse<WalletBalancesDto
       };
     }
   }
-  return apiClient<WalletBalancesDto>('/wallets/me');
+  // GET /wallets/me trả camelCase (availableBalance…) — chuyển về dạng FE dùng; trước đây gán thẳng nên
+  // trang chủ luôn hiện "0 đ" và "Cần bổ sung ký quỹ" khi chạy API thật.
+  const res = await apiClient<any>('/wallets/me');
+  if (!res.success || !res.data) return res as ApiResponse<WalletBalancesDto>;
+  const raw = res.data;
+  return {
+    success: true,
+    data: {
+      available_balance: raw.availableBalance ?? raw.available_balance ?? 0,
+      escrow_locked_balance: raw.escrowLockedBalance ?? raw.escrow_locked_balance ?? 0,
+      deposit_balance: raw.depositBalance ?? raw.deposit_balance ?? 0,
+    },
+  };
 }
 
 export async function getBankAccount(): Promise<ApiResponse<BankAccountDto | null>> {
@@ -87,6 +100,67 @@ export async function getBankAccount(): Promise<ApiResponse<BankAccountDto | nul
     }
   }
   return apiClient<BankAccountDto | null>('/nurse/bank-account');
+}
+
+export interface BankOptionDto {
+  code: string;
+  bin: string;
+  shortName: string;
+  name: string;
+}
+
+const MOCK_BANKS: BankOptionDto[] = [
+  { code: 'VCB', bin: '970436', shortName: 'Vietcombank', name: 'Ngân hàng TMCP Ngoại thương Việt Nam' },
+  { code: 'ICB', bin: '970415', shortName: 'VietinBank', name: 'Ngân hàng TMCP Công thương Việt Nam' },
+  { code: 'BIDV', bin: '970418', shortName: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển Việt Nam' },
+  { code: 'VBA', bin: '970405', shortName: 'Agribank', name: 'Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam' },
+  { code: 'TCB', bin: '970407', shortName: 'Techcombank', name: 'Ngân hàng TMCP Kỹ thương Việt Nam' },
+  { code: 'MB', bin: '970422', shortName: 'MBBank', name: 'Ngân hàng TMCP Quân đội' },
+  { code: 'ACB', bin: '970416', shortName: 'ACB', name: 'Ngân hàng TMCP Á Châu' },
+  { code: 'VPB', bin: '970432', shortName: 'VPBank', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng' },
+  { code: 'TPB', bin: '970423', shortName: 'TPBank', name: 'Ngân hàng TMCP Tiên Phong' },
+  { code: 'STB', bin: '970403', shortName: 'Sacombank', name: 'Ngân hàng TMCP Sài Gòn Thương Tín' },
+];
+
+export async function getBanks(): Promise<ApiResponse<BankOptionDto[]>> {
+  if (USE_MOCK_WALLET) {
+    return { success: true, data: MOCK_BANKS };
+  }
+  return apiClient<BankOptionDto[]>('/banks');
+}
+
+export interface UpsertBankAccountInput {
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+}
+
+export async function upsertBankAccount(
+  input: UpsertBankAccountInput
+): Promise<ApiResponse<BankAccountDto>> {
+  if (USE_MOCK_WALLET) {
+    const masked =
+      input.accountNumber.length > 4
+        ? `${'*'.repeat(input.accountNumber.length - 4)}${input.accountNumber.slice(-4)}`
+        : input.accountNumber;
+    return {
+      success: true,
+      data: {
+        bankName: input.bankName.trim(),
+        accountMasked: masked,
+        accountHolder: input.accountHolder.trim(),
+      },
+    };
+  }
+
+  return apiClient<BankAccountDto>('/nurse/bank-account', {
+    method: 'PUT',
+    body: JSON.stringify({
+      bankName: input.bankName.trim(),
+      accountNumber: input.accountNumber.trim(),
+      accountHolder: input.accountHolder.trim(),
+    }),
+  });
 }
 
 export async function getWithdrawals(): Promise<ApiResponse<WithdrawalDto[]>> {

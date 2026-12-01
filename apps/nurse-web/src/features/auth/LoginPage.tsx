@@ -35,15 +35,20 @@ export const LoginPage: React.FC = () => {
         setError('');
         setLoading(true);
         const clean = phone.replace(/\s/g, '');
-        const res = await requestOtp(clean);
-        setLoading(false);
-        if (!res.success) {
-            setError(res.error?.message ?? 'Không gửi được mã OTP. Vui lòng thử lại');
-            return;
+        try {
+            const res = await requestOtp(clean);
+            if (!res.success) {
+                setError(res.error?.message ?? 'Không gửi được mã OTP. Vui lòng thử lại');
+                return;
+            }
+            sessionStorage.setItem('pending_phone', clean);
+            sessionStorage.setItem('otp_resend_after', String(res.data.resendAfterSeconds));
+            navigate('/login/otp');
+        } catch {
+            setError('Không thể kết nối tới máy chủ. Vui lòng kiểm tra backend API đã chạy chưa.');
+        } finally {
+            setLoading(false);
         }
-        sessionStorage.setItem('pending_phone', clean);
-        sessionStorage.setItem('otp_resend_after', String(res.data.resendAfterSeconds));
-        navigate('/login/otp');
     };
 
     return (
@@ -78,16 +83,18 @@ export const LoginPage: React.FC = () => {
                         </div>
                         <div className="hint">ⓘ Mã OTP gồm 6 chữ số sẽ được gửi qua SMS hoặc Zalo ZNS.</div>
                     </div>
-                    {error && <div className="alert-error">
-                        <AlertTriangle size={16} aria-hidden="true" /> <strong>{error}</strong>
-                        <br />
-                        Nếu không nhận được mã, bạn có thể gửi lại sau khi hết đếm ngược.
-                    </div>}
+                    {error && (
+                        <div className="alert-error" role="alert">
+                            <AlertTriangle size={16} aria-hidden="true" /> <strong>{error}</strong>
+                            <br />
+                            Vui lòng kiểm tra lại số điện thoại và thử lại sau ít phút.
+                        </div>
+                    )}
                     <Button type="submit" className="btn-block btn-lg" disabled={!phoneValid || loading}>
                         {loading ? 'Đang gửi mã…' : 'Nhận mã OTP →'}
                     </Button>
                 </form>
-                <p style={{ textAlign: 'center', fontSize: '15px', color: 'var(--color-text-muted, #5f7d75)', margin: '20px 0 0', lineHeight: 1.5 }}>
+                <p style={{ textAlign: 'center', fontSize: 'var(--text-body)', color: 'var(--color-text-muted, #5f7d75)', margin: '20px 0 0', lineHeight: 1.5 }}>
                     Chưa có tài khoản? Chỉ cần nhập số điện thoại và nhận OTP — hệ thống sẽ hướng dẫn bạn
                     đăng ký hồ sơ điều dưỡng ngay sau đó.
                 </p>
@@ -112,7 +119,7 @@ export const LoginPage: React.FC = () => {
                         </thead>
                         <tbody>
                             <tr><td><strong>0901 111 111</strong></td><td>Chưa có hồ sơ → đi đăng ký (wizard)</td></tr>
-                            <tr><td><strong>0902 222 222</strong></td><td>Trần Thị Mai — ACTIVE, Tier 2, TrustScore 92</td></tr>
+                            <tr><td><strong>0902 222 222</strong></td><td>Trần Thị Mai — ACTIVE, Tier 2, điểm uy tín 92</td></tr>
                             <tr><td><strong>0903 333 333</strong></td><td>Phạm Thu Hà — đang chờ duyệt</td></tr>
                             <tr><td><strong>0906 666 666</strong></td><td>Đỗ Văn Bình — chờ duyệt, GPHN bị từ chối</td></tr>
                             <tr><td><strong>0904 444 444</strong></td><td>Nguyễn Văn An — bị tạm khoá (SUSPENDED)</td></tr>
