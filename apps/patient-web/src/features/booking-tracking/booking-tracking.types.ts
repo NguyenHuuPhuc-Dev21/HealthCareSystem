@@ -125,6 +125,22 @@ export interface ExtendQuote extends PricingQuote {
   hours: number;
 }
 
+/** GET /bookings/:id/nurse-location — vị trí điều dưỡng (chỉ khi ca CONFIRMED / IN_PROGRESS) và nơi chăm sóc. */
+export interface NurseLocation {
+  bookingId: string;
+  bookingCode: string;
+  executionStatus: string;
+  /** true khi được xem vị trí điều dưỡng: đang làm ca, hoặc đã xác nhận + điều dưỡng bấm "Bắt đầu di chuyển". */
+  live: boolean;
+  /** Lúc điều dưỡng bấm "Bắt đầu di chuyển" (ISO) hoặc null. */
+  travelStartedAt: string | null;
+  /** Đã xác nhận và đang trên đường tới → vẽ lộ trình. */
+  onTheWay: boolean;
+  nurse: { lat: number; lng: number; updatedAt: string; stale: boolean } | null;
+  care: { lat: number; lng: number; addressText: string | null } | null;
+  staleAfterMinutes: number;
+}
+
 /** Cho phép gia hạn từ 30 phút trước giờ kết thúc (FR-SHIFT-03, BR-13 §2.4). */
 export const EXTENSION_WINDOW_MINUTES = 30;
 export const MAX_EXTENSION_HOURS = 4;

@@ -79,3 +79,44 @@ export const CALL_SIGNAL_MAX_BYTES = 16 * 1024;
 
 /** Newest messages returned by GET conversation. */
 export const CHAT_HISTORY_LIMIT = 500;
+
+/** One row of GET /conversations: a booking the viewer chats in, with its latest message and unread count. */
+export interface ConversationListRow {
+  id: string;
+  booking_code: string;
+  customer_id: string;
+  execution_status: string;
+  start_time: Date;
+  end_time: Date;
+  service_name: string;
+  patient_name: string;
+  counterpart_name: string | null;
+  last_id: string | null;
+  last_type: MessageType | null;
+  last_content: string | null;
+  last_call_sec: number | null;
+  last_sender_id: string | null;
+  last_at: Date | null;
+  unread: string | number;
+}
+
+/** GET /conversations item. */
+export interface ConversationSummaryDto {
+  conversationId: string;
+  bookingId: string;
+  bookingCode: string;
+  serviceName: string;
+  patientName: string;
+  /** The other side: the nurse for a customer, the customer for a nurse. */
+  counterpartName: string;
+  executionStatus: string;
+  /** Messages can be sent (booking CONFIRMED / IN_PROGRESS). */
+  isOpen: boolean;
+  startTime: string;
+  endTime: string;
+  lastMessage: { type: MessageType; preview: string; fromMe: boolean; createdAt: string } | null;
+  unreadCount: number;
+}
+
+/** Max conversations returned by GET /conversations (newest activity first). */
+export const CONVERSATION_LIST_LIMIT = 100;

@@ -4,6 +4,7 @@
  */
 import type { Queryable } from "../../core/database";
 import type {
+  AdminPrivacyRequestRow,
   BookingNurseRow,
   ConsentStateRow,
   MedicalRecordRow,
@@ -191,17 +192,28 @@ export async function listPrivacyRequests(
     limit: number;
     offset: number;
   },
-): Promise<{ rows: PrivacyRequestRow[]; total: number }> {
+): Promise<{ rows: AdminPrivacyRequestRow[]; total: number }> {
   const where =
     "WHERE ($1::privacy_request_status_enum IS NULL OR status = $1::privacy_request_status_enum)";
   const count = await db.query<{ n: string | number }>(
     `SELECT count(*) AS n FROM privacy_requests ${where}`,
     [filter.status],
   );
-  const { rows } = await db.query<PrivacyRequestRow>(
-    `SELECT ${PRIVACY_REQUEST_COLUMNS} FROM privacy_requests ${where}
-      ORDER BY created_at ASC, id
-      LIMIT $2 OFFSET $3`,
+  // Who asked and for which profile + whether an open dispute would block DONE (admin decides from this).
+  const { rows } = await db.query<AdminPrivacyRequestRow>(
+    `SELECT pr.id, pr.customer_id, pr.patient_profile_id, pr.request_type, pr.status,
+            pr.processed_by, pr.processed_at, pr.created_at,
+            u.full_name AS customer_name, u.phone AS customer_phone,
+            pp.full_name AS profile_name, pp.deleted_at AS profile_deleted_at,
+            EXISTS (SELECT 1 FROM disputes d JOIN bookings b ON b.id = d.booking_id
+                     WHERE b.patient_profile_id = pr.patient_profile_id
+                       AND d.status IN ('OPEN', 'UNDER_REVIEW')) AS has_open_dispute
+       FROM (SELECT * FROM privacy_requests ${where}
+              ORDER BY created_at ASC, id
+              LIMIT $2 OFFSET $3) pr
+       LEFT JOIN users u ON u.id = pr.customer_id
+       LEFT JOIN patient_profiles pp ON pp.id = pr.patient_profile_id
+      ORDER BY pr.created_at ASC, pr.id`,
     [filter.status, filter.limit, filter.offset],
   );
   return { rows, total: Number(count.rows[0].n) };

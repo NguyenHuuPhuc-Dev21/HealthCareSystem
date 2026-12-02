@@ -54,6 +54,8 @@ import {
   profileHasOpenDispute,
 } from "./privacy-consent.repo";
 import type {
+  AdminPrivacyRequestRow,
+  AdminPrivacyRequestView,
   ConsentColumns,
   ConsentInput,
   ConsentWithdrawalView,
@@ -224,6 +226,17 @@ function toDateOnly(value: Date | string | null): string | null {
 
 function toNumberOrNull(value: string | number | null): number | null {
   return value === null ? null : Number(value);
+}
+
+function toAdminPrivacyRequestView(row: AdminPrivacyRequestRow): AdminPrivacyRequestView {
+  return {
+    ...toPrivacyRequestView(row),
+    customerName: row.customer_name,
+    customerPhone: row.customer_phone,
+    patientProfileName: row.profile_name,
+    profileDeleted: row.profile_deleted_at !== null,
+    hasOpenDispute: row.has_open_dispute === true,
+  };
 }
 
 function toPrivacyRequestView(row: PrivacyRequestRow): PrivacyRequestView {
@@ -480,7 +493,7 @@ export class PrivacyConsentService {
       listPrivacyRequests(client, filter),
     );
     return {
-      items: rows.map(toPrivacyRequestView),
+      items: rows.map(toAdminPrivacyRequestView),
       total,
       limit: filter.limit,
       offset: filter.offset,

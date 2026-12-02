@@ -8,7 +8,6 @@ import {
   Briefcase,
   Calendar,
   Clock,
-  ExternalLink,
   MapPin,
   ShieldCheck,
 } from 'lucide-react';
@@ -352,17 +351,10 @@ export const NurseHomePage: React.FC = () => {
                   </Link>
                 )}
 
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                    primaryShift.patientAddress
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-secondary"
-                >
-                  <ExternalLink size={15} />
-                  Chỉ đường Maps
-                </a>
+                <Link to={`/shifts/${primaryShift.bookingId}#map`} className="btn btn-secondary">
+                  <MapPin size={15} />
+                  Xem đường đi
+                </Link>
 
                 <Link to="/shifts" className="ledger-link" style={{ marginLeft: 6 }}>
                   Tất cả ca của tôi

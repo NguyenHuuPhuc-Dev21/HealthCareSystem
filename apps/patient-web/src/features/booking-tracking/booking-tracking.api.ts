@@ -1,9 +1,14 @@
 import { apiClient } from '../../lib/api-client';
-import type { BookingTracking, ConditionSurcharge, ExtendQuote, ShiftExtension, SosAlert } from './booking-tracking.types';
+import type { BookingTracking, ConditionSurcharge, ExtendQuote, NurseLocation, ShiftExtension, SosAlert } from './booking-tracking.types';
 
 /** GET /bookings/:id/tracking — trạng thái ca, selfie check-in, sinh hiệu, nhật ký chăm sóc, gia hạn, SOS. */
 export function getBookingTracking(bookingId: string) {
   return apiClient<BookingTracking>(`/bookings/${bookingId}/tracking`);
+}
+
+/** GET /bookings/:id/nurse-location — vị trí điều dưỡng cho bản đồ (BE-1 nurse-location). */
+export function getNurseLocation(bookingId: string) {
+  return apiClient<NurseLocation>(`/bookings/${bookingId}/nurse-location`);
 }
 
 /** POST /bookings/:id/extend/quote — giá gia hạn do backend tính (cùng công thức đặt ca, BR-15 §2.5). */

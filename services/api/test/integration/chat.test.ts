@@ -174,6 +174,10 @@ describe('chat (integration)', () => {
     const m2 = await chat.send(b.customer, b.id, 'Em có ở đó không');
     expect(notices).toHaveLength(1); // nurse has the conversation open: socket only
 
+    watching.delete(`${b.id}:${b.nurse.id}`);
+    await chat.send(b.nurse, b.id, 'Dạ em đang tới');
+    expect(notices).toHaveLength(1); // the family reads chats in "Tin nhắn" (unread badge), never as a notification
+
     const call = await chat.logCall(b.nurse, b.id, { durationSec: 192, outcome: 'COMPLETED' });
     expect(call).toMatchObject({ type: 'VOICE_CALL_LOG', senderRole: 'NURSE', content: 'Cuộc gọi trong ứng dụng · 3 phút 12 giây' });
     const missed = await chat.logCall(b.customer, b.id, { durationSec: 40, outcome: 'MISSED' });
@@ -189,8 +193,34 @@ describe('chat (integration)', () => {
     await rejectsWith(chat.markRead(b.nurse, b.id, '00000000-0000-4000-8000-000000000000'), 404, 'MESSAGE_NOT_FOUND');
 
     const mine = events.filter((e) => e.bookingId === b.id).map((e) => e.m.type);
-    expect(mine).toEqual(['NEW_MESSAGE', 'NEW_MESSAGE', 'NEW_MESSAGE', 'NEW_MESSAGE', 'READ']);
+    expect(mine).toEqual(['NEW_MESSAGE', 'NEW_MESSAGE', 'NEW_MESSAGE', 'NEW_MESSAGE', 'NEW_MESSAGE', 'READ']);
     expect(events.at(-1)!.m).toMatchObject({ type: 'READ', conversationId: b.id, readerRole: 'NURSE' });
+  });
+
+  it('GET /conversations: the viewer\'s chats, latest message and unread count; outsiders see nothing', async () => {
+    const b = await booking('CONFIRMED');
+    const quiet = await booking('CONFIRMED'); // open, no message yet → still listed (the family can start)
+    await chat.send(b.customer, b.id, 'Chào em');
+    const reply = await chat.send(b.nurse, b.id, 'Em tới rồi ạ');
+
+    const forCustomer = await chat.listConversations(b.customer);
+    const row = forCustomer.items.find((i) => i.bookingId === b.id)!;
+    expect(row).toMatchObject({
+      conversationId: b.id,
+      isOpen: true,
+      counterpartName: expect.any(String),
+      lastMessage: { type: 'TEXT', preview: 'Em tới rồi ạ', fromMe: false },
+      unreadCount: 1,
+    });
+    expect(forCustomer.unreadTotal).toBeGreaterThanOrEqual(1);
+    expect((await chat.listConversations(quiet.customer)).items.find((i) => i.bookingId === quiet.id)).toMatchObject({ lastMessage: null, unreadCount: 0 });
+
+    const forNurse = (await chat.listConversations(b.nurse)).items.find((i) => i.bookingId === b.id)!;
+    expect(forNurse).toMatchObject({ lastMessage: { fromMe: true }, unreadCount: 1 });
+
+    await chat.markRead(b.customer, b.id, reply.id);
+    expect((await chat.listConversations(b.customer)).items.find((i) => i.bookingId === b.id)!.unreadCount).toBe(0);
+    expect((await chat.listConversations(quiet.customer)).items.some((i) => i.bookingId === b.id)).toBe(false); // another family
   });
 
   it('closes when the shift ends; history stays readable; rows can never be deleted or edited', async () => {

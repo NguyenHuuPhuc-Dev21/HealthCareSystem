@@ -37,6 +37,8 @@ import { getNurseCancelService } from './modules/cancellation-policy/cancellatio
 import { getShiftExtendService } from './modules/shift-extend/shift-extend.service';
 import { createReviewsRouter } from './modules/reviews-trustscore/reviews-trustscore.routes';
 import { getReviewsService } from './modules/reviews-trustscore/reviews-trustscore.service';
+import { createNurseLocationRouter } from './modules/nurse-location/nurse-location.routes';
+import { getNurseLocationService } from './modules/nurse-location/nurse-location.service';
 import { createWalletsLedgerRouter } from './modules/wallets-ledger/wallets-ledger.routes';
 import { getWalletsLedgerService } from './modules/wallets-ledger/wallets-ledger.service';
 import { createDepositsRouter } from './modules/deposits/deposits.routes';
@@ -114,6 +116,7 @@ function buildApiRouter(): Router {
   api.use(createCancellationPolicyRouter(getCancellationPolicyService())); // BE-1 · Phase 5 · cancellation-policy
   api.use(createNurseCancelRouter(getNurseCancelService())); // BE-1 · cancellation-policy, nurse side (SRS §5.2 rows 6–7)
   api.use(createReviewsRouter(getReviewsService())); // BE-1 · Phase 6 · reviews-trustscore
+  api.use(createNurseLocationRouter(getNurseLocationService())); // BE-1 · nurse-location (live map)
   api.use(createWalletsLedgerRouter(getWalletsLedgerService())); // BE-3 · Phase 5 · wallets-ledger (balances, history, earnings, upcoming settlements)
   api.use(createDepositsRouter(getDepositsService())); // BE-3 · Phase 5 · deposits (ADR-0004: top-up, penalties, appeal, closure refund, bank account)
   api.use(createSettlementsRouter(getSettlementsService())); // BE-3 · Phase 5 · settlements (85/15 payout, customer confirm-completion)

@@ -5387,3 +5387,62 @@ a.sidebar__bell.active {
 .chat-backdrop {
   text-align: left;
 }
+
+/* ---------- Tin nhắn (MessagesPage) ---------- */
+.msg-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.msg-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+.msg-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.msg-item:hover { background: var(--bg-soft, #f1f5f4); }
+.msg-item.is-active { background: var(--teal-soft, #e3f1ec); }
+.msg-item__top { display: flex; justify-content: space-between; gap: 8px; }
+.msg-item__top time { font-size: 12px; color: var(--muted, #64748b); white-space: nowrap; }
+.msg-item__sub { font-size: 12px; color: var(--muted, #64748b); }
+.msg-item__last { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--slate, #475569); }
+.msg-item__last > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-item.is-unread .msg-item__last > span:first-child { font-weight: 700; color: var(--navy, #0f2f3a); }
+.msg-badge {
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--red, #dc2626);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+.msg-thread .chat--inline { height: 560px; }
+.msg-back { display: none; margin-bottom: 8px; }
+.msg-empty { min-height: 200px; display: grid; place-items: center; }
+@media (max-width: 899px) {
+  .msg-layout { grid-template-columns: 1fr; }
+  .msg-layout.has-selection .msg-list { display: none; }
+  .msg-layout:not(.has-selection) .msg-thread { display: none; }
+  .msg-back { display: inline-block; }
+  .msg-thread .chat--inline { height: calc(100vh - 220px); }
+}

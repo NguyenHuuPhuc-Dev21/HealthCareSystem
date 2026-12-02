@@ -13,9 +13,9 @@ import {
   Lock,
   Check,
   Copy,
-  Navigation,
   Scale,
   ShieldAlert,
+  Navigation,
 } from 'lucide-react';
 import { DisputeDto, DisputeStatus } from '@healthcare-system/shared';
 import { getMyDisputes } from '../disputes/disputes.api';
@@ -31,6 +31,10 @@ import { ShiftExecutionState } from './shift.types';
 import { useAuth } from '../auth/AuthContext';
 import { USE_MOCK_AUTH } from '../../lib/mock-flags';
 import { Modal, ModalCloseButton } from '../../components';
+import { LiveMap } from '../../components/LiveMap';
+import { sendLocationNow, subscribeLiveLocation, type NursePosition } from '../../lib/location';
+import { getTravelState, startTravel } from './travel.api';
+import { formatRoute, useRoute } from '../../lib/route';
 import { ChatPanel } from '../chat/ChatPanel';
 import { useConversation } from '../chat/useConversation';
 import {
@@ -132,6 +136,53 @@ export const ShiftDetailPage: React.FC = () => {
   const [showOpenDisputeModal, setShowOpenDisputeModal] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [liveDistanceKm, setLiveDistanceKm] = useState<number | null>(null);
+  // Vị trí của chính điều dưỡng (GPS trình duyệt, cập nhật liên tục) để vẽ trên bản đồ cùng nhà bệnh nhân.
+  const [myPosition, setMyPosition] = useState<NursePosition | null>(null);
+  useEffect(() => subscribeLiveLocation(setMyPosition), []);
+  // Đường đi thật (OSRM) từ vị trí hiện tại tới nhà bệnh nhân — vẽ trên bản đồ + số km, thời gian dự kiến.
+  const patientPoint =
+    shiftExecState?.patientLatitude && shiftExecState?.patientLongitude
+      ? { lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude }
+      : null;
+  // "Bắt đầu di chuyển": chỉ khi ca đã xác nhận. Sau khi bấm, người nhà thấy vị trí + lộ trình của bạn.
+  const isConfirmed = shiftExecState?.executionStatus === ExecutionStatus.CONFIRMED;
+  const [travelStartedAt, setTravelStartedAt] = useState<string | null>(null);
+  const [travelBusy, setTravelBusy] = useState(false);
+  const [travelError, setTravelError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!id || !isConfirmed) return;
+    let alive = true;
+    void getTravelState(id).then((res) => {
+      if (alive && res.success) setTravelStartedAt(res.data.travelStartedAt);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [id, isConfirmed]);
+  const onTheWay = isConfirmed && travelStartedAt !== null;
+  const handleStartTravel = async () => {
+    if (!id || travelBusy) return;
+    setTravelBusy(true);
+    setTravelError(null);
+    sendLocationNow();
+    const res = await startTravel(id);
+    setTravelBusy(false);
+    if (res.success) {
+      setTravelStartedAt(res.data.travelStartedAt);
+      setToastMessage('Đã bắt đầu di chuyển — người nhà đang theo dõi lộ trình của bạn.');
+    } else {
+      setTravelError(res.message);
+    }
+  };
+  // Lộ trình chỉ vẽ khi đang di chuyển tới nhà bệnh nhân (chưa bấm thì chỉ hiện hai điểm).
+  const routeToPatient = useRoute(onTheWay ? myPosition : null, patientPoint);
+  const hasPatientPoint = patientPoint !== null;
+  // Mở từ nút "Xem đường đi" (…#map) ở trang chủ → cuộn tới bản đồ khi đã có toạ độ nhà bệnh nhân.
+  useEffect(() => {
+    if (hasPatientPoint && window.location.hash === '#map') {
+      document.getElementById('map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [hasPatientPoint]);
   const cancelModalTitleId = useId();
   const cancelBaseId = useId();
 
@@ -673,20 +724,20 @@ export const ShiftDetailPage: React.FC = () => {
               )}
 
               {shiftExecState?.patientLatitude && shiftExecState?.patientLongitude ? (
-                <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border-hairline)' }}>
-                  <iframe
-                    title={`Bản đồ vị trí ${job.patientName}`}
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${
-                      shiftExecState.patientLongitude - 0.004
-                    },${shiftExecState.patientLatitude - 0.004},${
-                      shiftExecState.patientLongitude + 0.004
-                    },${shiftExecState.patientLatitude + 0.004}&layer=mapnik&marker=${
-                      shiftExecState.patientLatitude
-                    },${shiftExecState.patientLongitude}`}
-                    style={{ width: '100%', height: 220, border: 0, display: 'block' }}
-                    loading="lazy"
+                <div id="map" style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border-hairline)', scrollMarginTop: 96 }}>
+                  <LiveMap
+                    care={{ lat: shiftExecState.patientLatitude, lng: shiftExecState.patientLongitude, label: `Nhà ${job.patientName}` }}
+                    nurse={myPosition ? { lat: myPosition.lat, lng: myPosition.lng, label: 'Bạn' } : null}
+                    route={routeToPatient?.coords ?? null}
+                    height={220}
+                    ariaLabel={`Bản đồ vị trí của bạn và nhà ${job.patientName}`}
                   />
-                  {((job.distanceKm > 0 ? job.distanceKm : liveDistanceKm) ?? 0) > 0 && (
+                  {routeToPatient ? (
+                    <span className="gps-chip" style={{ position: 'absolute', top: 10, left: 10 }}>
+                      <span className="gps-dot" />
+                      Đường đi {formatRoute(routeToPatient)}
+                    </span>
+                  ) : ((job.distanceKm > 0 ? job.distanceKm : liveDistanceKm) ?? 0) > 0 && (
                     <span className="gps-chip" style={{ position: 'absolute', top: 10, left: 10 }}>
                       <span className="gps-dot" />
                       Cách bạn {job.distanceKm > 0 ? job.distanceKm : liveDistanceKm} km
@@ -708,20 +759,38 @@ export const ShiftDetailPage: React.FC = () => {
                 </div>
               )}
 
+              {isConfirmed && !onTheWay && (
+                <div style={{ display: 'grid', gap: 6, marginTop: 14 }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-block"
+                    style={{ minHeight: 52, width: '100%', justifyContent: 'center' }}
+                    onClick={() => void handleStartTravel()}
+                    disabled={travelBusy}
+                  >
+                    <Navigation size={18} aria-hidden="true" style={{ marginRight: 6, flexShrink: 0 }} />
+                    <span>{travelBusy ? 'Đang bắt đầu…' : 'Bắt đầu di chuyển'}</span>
+                  </button>
+                  <p style={{ fontSize: 'var(--text-caption)', color: 'var(--muted)', margin: 0 }}>
+                    Bấm khi bạn chuẩn bị đi: bản đồ hiện lộ trình tới nhà bệnh nhân, người nhà nhận thông báo và theo dõi được
+                    vị trí của bạn tới khi điểm danh.
+                  </p>
+                  {travelError && (
+                    <p role="alert" style={{ fontSize: 'var(--text-caption)', color: 'var(--red)', margin: 0 }}>
+                      {travelError}
+                    </p>
+                  )}
+                </div>
+              )}
+              {onTheWay && travelStartedAt && (
+                <p role="status" className="gps-chip" style={{ marginTop: 14, display: 'inline-flex' }}>
+                  <span className="gps-dot" />
+                  Đang di chuyển từ {formatVnClock(travelStartedAt)} — người nhà đang xem lộ trình của bạn
+                </p>
+              )}
+
               {job.fullAddress || job.district ? (
                 <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      job.fullAddress || job.district
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-secondary btn-block"
-                    style={{ minHeight: 48, width: '100%', justifyContent: 'center' }}
-                  >
-                    <Navigation size={16} aria-hidden="true" style={{ marginRight: 6, flexShrink: 0 }} />
-                    <span>Chỉ đường (Google Maps)</span>
-                  </a>
                   {job.fullAddress && (
                     <button
                       type="button"

@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useState } from 'react';
 import { Camera, MapPin, AlertTriangle, RefreshCw } from 'lucide-react';
 import { ShiftExecutionState } from '../shift.types';
 import { submitCheckIn } from '../shift.api';
 import { haversineDistanceMeters, CHECKIN_MAX_RADIUS_METERS } from '@healthcare-system/shared';
 import { Modal, ModalCloseButton } from '../../../components';
+import { LiveCamera } from '../../../components/LiveCamera';
 import { USE_MOCK_SHIFTS } from '../../../lib/mock-flags';
 
 interface CheckInModalProps {
@@ -16,7 +17,7 @@ const ALLOW_GPS_SIMULATOR = USE_MOCK_SHIFTS && import.meta.env.DEV;
 
 export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, onClose }) => {
   const titleId = useId();
-  const selfieInputId = useId();
+  const selfieLabelId = useId();
 
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
@@ -29,7 +30,8 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  /** Đang mở camera trực tiếp (getUserMedia) để chụp selfie — không cho chọn ảnh có sẵn trong máy. */
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const requestRealGps = useCallback(() => {
     if (!navigator.geolocation) {
@@ -63,17 +65,11 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
       : null;
   const isWithinRadius = distance !== null && distance <= CHECKIN_MAX_RADIUS_METERS;
 
-  const handleCapturePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setSelfieFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSelfieBase64(reader.result as string);
-        setCapturedAt(new Date().toLocaleTimeString('vi-VN'));
-      };
-      reader.readAsDataURL(file);
-    }
+  const handleCaptured = (file: File, dataUrl: string) => {
+    setSelfieFile(file);
+    setSelfieBase64(dataUrl);
+    setCapturedAt(new Date().toLocaleTimeString('vi-VN'));
+    setCameraOpen(false);
   };
 
   const handleCheckInSubmit = async () => {
@@ -241,28 +237,24 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
 
         {/* Section 2: Camera Live Selfie Capture */}
         <div style={{ marginBottom: 20 }}>
-          <label
-            htmlFor={selfieInputId}
+          <div
+            id={selfieLabelId}
             style={{ display: 'block', fontWeight: 700, fontSize: 'var(--text-body)', color: 'var(--navy)', marginBottom: 8 }}
           >
             Chụp ảnh selfie trực tiếp tại chỗ (Camera thiết bị):
-          </label>
+          </div>
           <p style={{ fontSize: 'var(--text-caption)', color: 'var(--slate)', margin: '0 0 10px 0' }}>
             Trên điện thoại hệ thống ưu tiên mở camera trước trực tiếp. Ảnh sẽ được gắn dấu GPS + thời gian để gửi người nhà đối chiếu.
           </p>
 
-          {/* Hidden camera capture input */}
-          <input
-            id={selfieInputId}
-            type="file"
-            accept="image/*"
-            capture="user"
-            ref={fileInputRef}
-            className="sr-only"
-            onChange={handleCapturePhoto}
-          />
-
-          {selfieBase64 ? (
+          {cameraOpen ? (
+            <LiveCamera
+              facingMode="user"
+              fileName={`checkin_${shift.bookingCode}.jpg`}
+              onCapture={handleCaptured}
+              onCancel={() => setCameraOpen(false)}
+            />
+          ) : selfieBase64 ? (
             <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '2px solid var(--teal)' }}>
               <img
                 src={selfieBase64}
@@ -294,7 +286,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
                   type="button"
                   className="btn btn-secondary btn-sm"
                   style={{ fontSize: 'var(--text-caption)', background: 'rgba(255,255,255,0.2)', color: '#fff', border: '1px solid rgba(255,255,255,0.35)' }}
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={() => setCameraOpen(true)}
                 >
                   <RefreshCw size={14} aria-hidden="true" /> Chụp lại
                 </button>
@@ -304,7 +296,8 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
             <button
               type="button"
               className="camera-dropzone"
-              onClick={() => fileInputRef.current?.click()}
+              aria-describedby={selfieLabelId}
+              onClick={() => setCameraOpen(true)}
             >
               <div
                 style={{

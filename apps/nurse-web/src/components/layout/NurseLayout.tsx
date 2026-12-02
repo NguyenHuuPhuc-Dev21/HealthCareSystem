@@ -17,9 +17,10 @@ import { useNotifications } from '../../features/notifications/NotificationConte
 import { getNotificationRoute } from '../../features/notifications/notification-routes';
 import { getCommissionDebts } from '../../features/commission-payment/commission-payment.api';
 import { maskPhone } from '../../lib/formatters';
-import { syncBrowserLocationOnce } from '../../lib/location';
+import { startLiveLocation } from '../../lib/location';
 import { DepositWarningBanner } from '../DepositWarningBanner';
 import { CommissionOverdueBanner } from '../CommissionOverdueBanner';
+import { LocationBanner } from '../LocationBanner';
 
 export function LogoMark({ size = 33 }: { size?: number }) {
   return (
@@ -113,9 +114,8 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const tier = profile?.tier === 'TIER_2_SPECIALIST' ? 'Cấp 2' : 'Cấp 1';
   const tierDesc = profile?.tier === 'TIER_2_SPECIALIST' ? 'Điều dưỡng Cấp 2 — Chuyên môn' : 'Điều dưỡng Cấp 1 — Cơ bản';
 
-  useEffect(() => {
-    syncBrowserLocationOnce();
-  }, []);
+  // Vị trí liên tục khi ứng dụng mở: Radar/Job Board tính khoảng cách, gia đình xem trên bản đồ khi ca đang diễn ra.
+  useEffect(() => startLiveLocation(), []);
 
   // Check commission debts for Wallet navigation badge
   useEffect(() => {
@@ -475,6 +475,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
       <CommissionOverdueBanner />
       <DepositWarningBanner />
+      <LocationBanner />
 
       {mobileNavOpen && (
         <nav

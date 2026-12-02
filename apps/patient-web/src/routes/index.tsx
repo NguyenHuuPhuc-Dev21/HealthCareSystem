@@ -15,6 +15,7 @@ import { NurseSearchPage } from '../features/nurse-search/NurseSearchPage';
 import { DisputesPage } from '../features/disputes/DisputesPage';
 import { NotificationProvider } from '../features/notifications/NotificationProvider';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
+import { MessagesPage } from '../features/chat/MessagesPage';
 import { HomePage } from './HomePage';
 
 /** Các trang đã đăng nhập dùng chung một nguồn thông báo (huy hiệu chuông, WebSocket) thay vì mỗi trang tự dựng lại. */
@@ -70,6 +71,7 @@ export const AppRoutes = () => {
         <Route path="/bookings/:id" element={<ShiftTrackingPage />} />
         <Route path="/disputes" element={<DisputesPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/messages" element={<MessagesPage />} />
        </Route>
       </Route>
 

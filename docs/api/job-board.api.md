@@ -76,5 +76,8 @@ Only while the window is open: `403 NO_ACTIVE_OFFER` after it. Then the same cla
 - **Invited nurse in grace on a cash booking:** `POST /bookings` (BE-2) only checks that the invited nurse is `ACTIVE`; she will get
   `DEPOSIT_SHORTFALL` when accepting. Suggest BE-2 applies `depositAllows` at creation.
 - `district` stays `""` (not stored on patient profiles).
-- No radius filter on the board (FR-BOOK-03 says "in district"; no district data yet) — `distanceKm` is returned for client-side "near" filtering.
+- **Board reach:** `GET /nurse/job-board` (and `/nurse/job-board/:id`) only shows bookings whose care location is within
+  `RADAR_EXPANDED_RADIUS_KM` (10 km) of the nurse's last reported position (`PUT /nurse/location`) — the same reach as Radar
+  and nurse search. No position yet, or a booking without a pinned care location → not shown. Direct requests (invites) are
+  not limited by distance: the customer chose that nurse.
 - Push notifications for direct requests wait for the shared notification service (same as Radar).

@@ -19,10 +19,10 @@ import { getConfigNumber } from '../../core/config';
 import { query, withTransaction, type Queryable } from '../../core/database';
 import { AppError, notFound } from '../../core/errors';
 import { checkNurseAvailability } from '../availability-engine/availability-engine.service';
-import { routeMatchingMode } from '../matching-radar/matching-radar.policy';
+import { boundingBox, routeMatchingMode } from '../matching-radar/matching-radar.policy';
 import { getMatchingRadarService } from '../matching-radar/matching-radar.service';
 import type { ClaimVia, DepositRule } from '../matching-radar/matching-radar.types';
-import { eligibleFor, toDirectInvitation, toJobItem } from './job-board.policy';
+import { eligibleFor, toDirectInvitation, toJobItem, withinBoardRadius } from './job-board.policy';
 import * as repo from './job-board.repo';
 import type { BoardBookingRow, ClaimOk, SweepResult } from './job-board.types';
 
@@ -58,15 +58,25 @@ export class JobBoardService {
     return { minDeposit, graceMaxShifts };
   }
 
-  /** Board rows this nurse may take now: hard gate, then availability-engine (60-minute buffer). */
-  private async visible(nurseId: string, rows: BoardBookingRow[]): Promise<{ items: BoardBookingRow[]; nurse: Awaited<ReturnType<typeof repo.getNurseGate>> }> {
-    const nurse = await repo.getNurseGate(this.deps.read, nurseId);
+  /** Board reach (km) — same as Radar's widest wave and nurse search. */
+  private boardRadiusKm(): Promise<number> {
+    return this.cfg('RADAR_EXPANDED_RADIUS_KM');
+  }
+
+  /** Board rows this nurse may take now: within the board radius, hard gate, then availability-engine (60-minute buffer). */
+  private async visible(
+    nurseId: string,
+    rows: BoardBookingRow[],
+    loaded?: Awaited<ReturnType<typeof repo.getNurseGate>>,
+  ): Promise<{ items: BoardBookingRow[]; nurse: Awaited<ReturnType<typeof repo.getNurseGate>> }> {
+    const nurse = loaded ?? (await repo.getNurseGate(this.deps.read, nurseId));
     if (!nurse) return { items: [], nurse };
     const nowMs = this.nowMs();
-    const rule = await this.depositRule();
+    const [rule, radiusKm] = await Promise.all([this.depositRule(), this.boardRadiusKm()]);
     const items: BoardBookingRow[] = [];
     for (const b of rows) {
       if (items.length >= MAX_BOARD_ITEMS) break;
+      if (!withinBoardRadius(nurse, b, radiusKm)) continue;
       if (!eligibleFor(nurse, b, rule, nowMs)) continue;
       const free = await checkNurseAvailability(this.deps.read, nurseId, { start: new Date(b.start_time), end: new Date(b.end_time) });
       if (free.available) items.push(b);
@@ -74,11 +84,18 @@ export class JobBoardService {
     return { items, nurse };
   }
 
+  /**
+   * GET /nurse/jobs — open board bookings within RADAR_EXPANDED_RADIUS_KM of the nurse's last reported position
+   * (PUT /nurse/location). No position yet → empty list (nurse-web shows the "turn location on" banner).
+   */
   async listJobs(nurseId: string): Promise<JobItem[]> {
     const nowMs = this.nowMs();
-    const rows = await repo.listBoardBookings(this.deps.read, new Date(nowMs), nurseId, MAX_BOARD_SCAN);
-    const { items, nurse } = await this.visible(nurseId, rows);
-    return nurse ? items.map((b) => toJobItem(b, nurse, nowMs)) : [];
+    const nurse = await repo.getNurseGate(this.deps.read, nurseId);
+    if (!nurse || nurse.current_lat === null || nurse.current_lng === null) return [];
+    const box = boundingBox(Number(nurse.current_lat), Number(nurse.current_lng), await this.boardRadiusKm());
+    const rows = await repo.listBoardBookings(this.deps.read, new Date(nowMs), nurseId, MAX_BOARD_SCAN, box);
+    const { items } = await this.visible(nurseId, rows, nurse);
+    return items.map((b) => toJobItem(b, nurse, nowMs));
   }
 
   async getJob(nurseId: string, bookingId: string): Promise<JobItem> {

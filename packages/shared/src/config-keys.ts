@@ -112,6 +112,9 @@ export const SYSTEM_CONFIG_KEYS = {
   // Maintenance embargo (BE-2 Phase 8 — migration 0028, NFR-AVAIL-01): no migration / deploy in the shift handover
   MAINTENANCE_EMBARGO_START: 'MAINTENANCE_EMBARGO_START',                   // '19:00' (Vietnam time)
   MAINTENANCE_EMBARGO_END: 'MAINTENANCE_EMBARGO_END',                       // '21:00' (exclusive)
+
+  // Live nurse location on the map (BE-1 nurse-location — migration 0036; proposed, pending PO)
+  NURSE_LOCATION_STALE_MINUTES: 'NURSE_LOCATION_STALE_MINUTES',             // 5 (older position shown as not live)
 } as const;
 
 export type SystemConfigKey = keyof typeof SYSTEM_CONFIG_KEYS;

@@ -330,6 +330,28 @@ describe('BE-3 Phase 3: gateway-webhooks + booking-expiry + job-board (integrati
       expect(await board.accept(graceNurse, transferJob.id)).toMatchObject({ success: true });
     });
 
+    it('board reach: only bookings within RADAR_EXPANDED_RADIUS_KM (10 km); far or no position → not shown', async () => {
+      clock = T0;
+      const c = await createCustomer();
+      const job = await book(c, 9, 'CASH');
+
+      const near = await createNurse(); // ~1 km from the care location
+      expect(await boardIds(near)).toContain(job.id);
+
+      const far = await createNurse();
+      await pool.query('UPDATE nurse_profiles SET current_lat = $2, current_lng = $3 WHERE user_id = $1', [far, 10.7769, 106.7009]); // TP.HCM, ~600 km
+      expect(await boardIds(far)).not.toContain(job.id);
+      await rejectsWith(board.getJob(far, job.id), 404, 'JOB_NOT_FOUND');
+
+      const edge = await createNurse();
+      await pool.query('UPDATE nurse_profiles SET current_lat = $2, current_lng = $3 WHERE user_id = $1', [edge, CARE.lat + 0.12, CARE.lng]); // ~13 km
+      expect(await boardIds(edge)).not.toContain(job.id);
+
+      const unknown = await createNurse();
+      await pool.query('UPDATE nurse_profiles SET current_lat = NULL, current_lng = NULL WHERE user_id = $1', [unknown]);
+      expect(await boardIds(unknown)).toEqual([]);
+    });
+
     it('an urgent booking is not claimed through the board', async () => {
       clock = T0;
       const c = await createCustomer();
