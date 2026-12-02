@@ -21,6 +21,7 @@ import { getJobBoard } from '../job-board/job-board.api';
 import type { JobItem } from '../job-board/job-board.types';
 import { getTrustScore } from '../trust-score/trust-score.api';
 import { getWalletBalances, type WalletBalancesDto } from '../wallet/wallet.api';
+import { getAvailabilities, isTimeOffNow } from '../availabilities/availabilities.api';
 import { DailyPulseBar } from './components/DailyPulseBar';
 import { DailyTimeline } from './components/DailyTimeline';
 import { ClinicalSafetyCard } from './components/ClinicalSafetyCard';
@@ -56,6 +57,7 @@ export const NurseHomePage: React.FC = () => {
     }
   });
   const [radarToast, setRadarToast] = useState<string | null>(null);
+  const [isDayOffToday, setIsDayOffToday] = useState(false);
 
   const handleToggleRadar = () => {
     const next = !radarActive;
@@ -78,8 +80,8 @@ export const NurseHomePage: React.FC = () => {
     setLoading(true);
     setLoadError(null);
 
-    Promise.all([getMyShifts(), getJobBoard(), getTrustScore(), getWalletBalances()])
-      .then(([shiftsRes, jobsRes, tsRes, walletRes]) => {
+    Promise.all([getMyShifts(), getJobBoard(), getTrustScore(), getWalletBalances(), getAvailabilities()])
+      .then(([shiftsRes, jobsRes, tsRes, walletRes, availRes]) => {
         if (cancelled) return;
         if (!shiftsRes.success && !jobsRes.success) {
           setLoadError('Không thể tải dữ liệu ca trực và việc làm mới. Vui lòng thử lại.');
@@ -95,6 +97,9 @@ export const NurseHomePage: React.FC = () => {
         }
         if (walletRes.success && walletRes.data) {
           setWalletBalances(walletRes.data);
+        }
+        if (availRes.success && availRes.data) {
+          setIsDayOffToday(isTimeOffNow(availRes.data.timeOff));
         }
       })
       .catch(() => {
@@ -190,14 +195,31 @@ export const NurseHomePage: React.FC = () => {
             <button
               type="button"
               className={`radar-pill ${
-                radarActive ? 'radar-pill--active' : 'radar-pill--inactive'
+                radarActive && !isDayOffToday ? 'radar-pill--active' : 'radar-pill--inactive'
               }`}
-              onClick={handleToggleRadar}
-              aria-pressed={radarActive}
-              title="Bật/Tắt chế độ nhận ca khẩn cấp trong bán kính 5km"
+              onClick={() => {
+                if (isDayOffToday) {
+                  setRadarToast('Hôm nay bạn đang đăng ký ngày nghỉ — Radar tự động tạm tắt để không làm phiền.');
+                  setTimeout(() => setRadarToast(null), 4500);
+                  return;
+                }
+                handleToggleRadar();
+              }}
+              aria-pressed={radarActive && !isDayOffToday}
+              title={
+                isDayOffToday
+                  ? 'Radar tự động tạm tắt vì hôm nay là ngày nghỉ đã đăng ký'
+                  : 'Bật/Tắt chế độ nhận ca khẩn cấp trong bán kính 5km'
+              }
             >
               <span className="radar-dot" aria-hidden="true" />
-              <span>{radarActive ? 'Radar nhận ca: Đang BẬT' : 'Radar nhận ca: Đang TẮT'}</span>
+              <span>
+                {isDayOffToday
+                  ? 'Radar tự tắt (Hôm nay là ngày nghỉ)'
+                  : radarActive
+                  ? 'Radar nhận ca: Đang BẬT'
+                  : 'Radar nhận ca: Đang TẮT'}
+              </span>
             </button>
 
             {/* Chuyên môn badge */}
