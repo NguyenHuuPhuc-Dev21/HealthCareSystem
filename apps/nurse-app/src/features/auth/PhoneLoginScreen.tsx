@@ -156,7 +156,7 @@ export const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
             {/* Small Print: Decree 13/2023 */}
             <Text style={styles.smallPrint}>
               Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng và chấp thuận việc xử lý dữ liệu cá nhân theo{' '}
-              <Text style={styles.smallPrintBold}>Nghị định 13/2023/NĐ-CP</Text>.
+              <Text style={styles.smallPrintBold}>Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 &amp; NĐ 356/2025/NĐ-CP</Text>.
             </Text>
           </View>
 

@@ -1,4 +1,4 @@
-export const PLATFORM_POLICY_VERSION = '2026.1';
+export const PLATFORM_POLICY_VERSION = '2026.2';
 
 export interface PlatformPolicySection {
   id: 'terms' | 'privacy' | 'safety_sla';
@@ -21,9 +21,9 @@ export const PLATFORM_POLICIES: PlatformPolicySection[] = [
   },
   {
     id: 'privacy',
-    title: '2. Chính sách bảo mật & Dữ liệu cá nhân (Nghị định 13/2023/NĐ-CP)',
+    title: '2. Chính sách bảo mật & Dữ liệu cá nhân (Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP)',
     summary:
-      'Dữ liệu sức khỏe, tình trạng bệnh lý và giấy tờ định danh là dữ liệu cá nhân nhạy cảm và được bảo vệ nghiêm ngặt theo Nghị định 13/2023/NĐ-CP.',
+      'Dữ liệu sức khỏe, tình trạng bệnh lý và giấy tờ định danh là dữ liệu cá nhân nhạy cảm và được bảo vệ nghiêm ngặt theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.',
     items: [
       'Khách hàng và người thân chỉ cung cấp thông tin y tế khi có sự đồng ý hợp lệ của người bệnh hoặc người giám hộ hợp pháp.',
       'Điều dưỡng chỉ được cấp quyền xem hồ sơ người bệnh liên quan đến ca đã nhận; quyền truy cập tự động đóng sau 12 giờ kể từ khi hoàn tất check-out.',

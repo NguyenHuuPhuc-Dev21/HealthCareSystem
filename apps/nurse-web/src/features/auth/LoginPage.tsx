@@ -151,7 +151,7 @@ export const LoginPage: React.FC = () => {
                                         lineHeight: 'inherit',
                                     }}
                                 >
-                                    Điều khoản sử dụng, Chính sách bảo mật (NĐ 13/2023) &amp; Quy tắc SLA.
+                                    Điều khoản sử dụng, Chính sách bảo mật (Luật BVDLCN 91/2025 &amp; NĐ 356/2025) &amp; Quy tắc SLA.
                                 </button>
                             </span>
                         </label>

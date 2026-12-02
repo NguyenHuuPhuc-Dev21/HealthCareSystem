@@ -79,3 +79,29 @@ export async function updateAvailabilities(
   if (!res.success) return res as unknown as ApiResponse<AvailabilityData>;
   return { success: true, data: fromDto(res.data) };
 }
+
+/** Kiểm tra thời điểm hiện tại (giờ VN) có rơi vào ngày/khung giờ nghỉ TIME_OFF_EXCEPTION hay không. */
+export function isTimeOffNow(timeOff: TimeOffException[]): boolean {
+  if (!timeOff.length) return false;
+  const now = new Date();
+  const vnDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  const vnClock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(now);
+
+  return timeOff.some((t) => {
+    if (t.specificDate !== vnDate) return false;
+    const start = t.startTime.slice(0, 5);
+    const end = t.endTime.slice(0, 5);
+    if (start === '00:00' && (end === '23:59' || end === '24:00')) return true;
+    return vnClock >= start && vnClock < end;
+  });
+}

@@ -191,7 +191,7 @@ export function PolicyGateModal({
               />
               <span>
                 Tôi đã đọc, hiểu rõ và đồng ý tuân thủ toàn bộ Điều khoản sử dụng, Chính sách bảo mật
-                (Nghị định 13/2023/NĐ-CP) và Quy tắc an toàn/SLA của CareNest.
+                (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP) và Quy tắc an toàn/SLA của CareNest.
               </span>
             </label>
           )}

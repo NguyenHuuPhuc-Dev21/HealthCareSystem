@@ -105,7 +105,7 @@ export function captureConsent(
   if (input.accepted !== true) {
     throw badRequest(
       "CONSENT_REQUIRED",
-      "Explicit consent to health-data processing is required (Decree 13/2023/ND-CP)",
+      "Explicit consent to health-data processing is required (Personal Data Protection Law 91/2025/QH15 & Decree 356/2025/ND-CP)",
     );
   }
   return {

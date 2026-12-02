@@ -29,7 +29,7 @@ type Notice = { tone: 'success' | 'error'; text: string } | null;
 const CONSENT_TEXT = (
   <>
     Tôi xác nhận và đồng ý cho nền tảng xử lý dữ liệu sức khỏe của người được chăm sóc theo{' '}
-    <b>Nghị định 13/2023/NĐ-CP</b>. Tôi là người bệnh hoặc người giám hộ/người thân được người bệnh cho phép.
+    <b>Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP</b>. Tôi là người bệnh hoặc người giám hộ/người thân được người bệnh cho phép.
   </>
 );
 
@@ -223,7 +223,7 @@ export function PatientProfilesPage() {
           <h3 className="step-card__title">Hồ sơ — {selected.full_name}</h3>
           <Alert tone="info" title="Đã gửi yêu cầu xóa dữ liệu.">
             Gửi lúc {formatDateTime(selected.deletion_requested_at)}. Hồ sơ chuyển sang chỉ đọc trong lúc đội ngũ vận
-            hành xử lý theo Nghị định 13/2023.
+            hành xử lý theo Luật BVDLCN 91/2025 & NĐ 356/2025.
           </Alert>
         </section>
       );

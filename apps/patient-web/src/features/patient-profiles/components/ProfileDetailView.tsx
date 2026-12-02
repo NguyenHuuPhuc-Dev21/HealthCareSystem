@@ -193,7 +193,7 @@ export function ProfileDetailView({
 
       {/* Quyền dữ liệu NĐ 13 */}
       <div className="card detail-section">
-        <h4 className="detail-section__title">Đồng ý & Quyền riêng tư dữ liệu (Nghị định 13/2023)</h4>
+        <h4 className="detail-section__title">Đồng ý & Quyền riêng tư dữ liệu (Luật BVDLCN 91/2025 & NĐ 356/2025)</h4>
         <ConsentRecord profile={profile} />
         <DangerZone
           canWithdraw={canWithdraw}

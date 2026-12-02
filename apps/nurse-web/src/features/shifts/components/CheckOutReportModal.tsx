@@ -254,7 +254,7 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
           <strong>Hệ quả sau khi check-out:</strong>
           <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
             <li>Kích hoạt đếm ngược {DEFAULT_SETTLEMENT_COOLING_HOURS}h tự động giải ngân thù lao (nếu không có khiếu nại).</li>
-            <li>Kích hoạt đếm ngược {DEFAULT_RECORD_ACCESS_EXPIRY_HOURS}h đóng quyền truy cập bệnh án theo Nghị định 13.</li>
+            <li>Kích hoạt đếm ngược {DEFAULT_RECORD_ACCESS_EXPIRY_HOURS}h đóng quyền truy cập bệnh án theo Luật BVDLCN 91/2025 &amp; NĐ 356/2025.</li>
             <li>Mở ngay màn hình đánh giá chất lượng 2 chiều.</li>
           </ul>
         </div>

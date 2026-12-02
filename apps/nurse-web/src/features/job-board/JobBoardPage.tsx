@@ -26,6 +26,7 @@ import {
   getJobById,
 } from './job-board.api';
 import { getWalletSummary } from '../wallet/wallet.api';
+import { getAvailabilities, isTimeOffNow } from '../availabilities/availabilities.api';
 import { JobCard } from './components/JobCard';
 import { DirectInviteCard } from './components/DirectInviteCard';
 import { RadarModal } from './components/RadarModal';
@@ -135,19 +136,28 @@ export const JobBoardPage: React.FC = () => {
     if (!radarEnabled) return;
 
     let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
     const pollRadar = async () => {
       const res = await getRadarJob();
       if (!cancelled && res.success && res.data) {
         setRadarJob(res.data);
       }
     };
-    void pollRadar();
-    const timer = setInterval(() => {
+
+    void getAvailabilities().then((availRes) => {
+      if (cancelled) return;
+      if (availRes.success && availRes.data && isTimeOffNow(availRes.data.timeOff)) {
+        return;
+      }
       void pollRadar();
-    }, 15000);
+      timer = setInterval(() => {
+        void pollRadar();
+      }, 15000);
+    });
+
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
     };
   }, [radarJob]);
 

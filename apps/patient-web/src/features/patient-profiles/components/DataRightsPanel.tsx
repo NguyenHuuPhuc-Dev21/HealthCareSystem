@@ -16,7 +16,7 @@ export function ConsentRecord({ profile }: ConsentRecordProps) {
       <input type="checkbox" checked readOnly disabled aria-label="Đã đồng ý xử lý dữ liệu" />
       <span>
         Tôi xác nhận và đồng ý cho nền tảng xử lý dữ liệu sức khỏe của người được chăm sóc theo{' '}
-        <b>Nghị định 13/2023/NĐ-CP</b>.
+        <b>Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP</b>.
         {profile.consent_timestamp && <> Đã ghi nhận đồng ý lúc {formatDateTime(profile.consent_timestamp)}.</>}
       </span>
     </div>
@@ -50,7 +50,7 @@ export function DangerZone({ canWithdraw, onWithdraw, onRequestDelete }: DangerZ
       <b className="danger-zone__title">Vùng nguy hiểm — Quyền dữ liệu</b>
       <p>
         Rút lại đồng ý sẽ dừng mọi ca chưa diễn ra của hồ sơ này. Yêu cầu xóa/ẩn danh hóa dữ liệu được xử lý theo
-        Nghị định 13/2023; dữ liệu liên quan giao dịch tài chính được giữ theo thời hạn pháp luật yêu cầu.
+        Luật BVDLCN 91/2025 & NĐ 356/2025; dữ liệu liên quan giao dịch tài chính được giữ theo thời hạn pháp luật yêu cầu.
       </p>
       {error && <Alert title={error} />}
       <div className="danger-zone__actions">
@@ -85,7 +85,7 @@ export function DangerZone({ canWithdraw, onWithdraw, onRequestDelete }: DangerZ
           onConfirm={run}
           onCancel={() => setPending(null)}
         >
-          Dữ liệu sức khỏe của hồ sơ này sẽ được xóa hoặc ẩn danh hóa theo Nghị định 13/2023. Hồ sơ chuyển sang chỉ đọc
+          Dữ liệu sức khỏe của hồ sơ này sẽ được xóa hoặc ẩn danh hóa theo Luật BVDLCN 91/2025 & NĐ 356/2025. Hồ sơ chuyển sang chỉ đọc
           trong lúc xử lý. Thao tác này không hoàn tác được.
         </ConfirmDialog>
       )}

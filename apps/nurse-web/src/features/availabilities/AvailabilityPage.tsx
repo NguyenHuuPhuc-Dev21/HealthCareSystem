@@ -725,7 +725,7 @@ export const AvailabilityPage: React.FC = () => {
                                                     <span>Đơn <strong>{b.code}</strong></span>
                                                 </span>
                                                 <Link
-                                                    to={`/shifts/${b.code || b.id}`}
+                                                    to={`/shifts/${b.id || b.code}`}
                                                     className="btn btn-secondary btn-sm"
                                                     style={{ fontSize: 'var(--text-body)', marginLeft: 'auto' }}
                                                 >
