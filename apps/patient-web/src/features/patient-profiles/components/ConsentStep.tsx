@@ -8,7 +8,7 @@ interface ConsentStepProps {
 }
 
 /**
- * SH3 · Bước 3 — Đồng ý xử lý dữ liệu sức khoẻ (FR-PRIV-01, NĐ 13/2023/NĐ-CP).
+ * SH3 · Bước 3 — Đồng ý xử lý dữ liệu sức khoẻ (FR-PRIV-01, Luật BVDLCN 91/2025 & NĐ 356/2025/NĐ-CP).
  * Checkbox KHÔNG được tick sẵn. Thời điểm, IP, thiết bị do backend ghi nhận khi nhận request.
  *
  * TODO: nội dung tóm tắt + link toàn văn cần bộ phận pháp lý/PO duyệt; link đang tạm.
@@ -20,7 +20,7 @@ export function ConsentStep({ submitting, error, onSubmit }: ConsentStepProps) {
     <section className="card step-card" aria-labelledby="consent-title">
       <h3 id="consent-title" className="step-card__title">Bước 3 · Đồng ý xử lý dữ liệu sức khỏe</h3>
       <p className="step-card__sub">
-        Xác nhận theo Nghị định 13/2023/NĐ-CP — hệ thống ghi lại thời điểm và thiết bị khi bạn đồng ý.
+        Xác nhận theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP — hệ thống ghi lại thời điểm và thiết bị khi bạn đồng ý.
       </p>
 
       <div className="terms-box" tabIndex={0} aria-label="Tóm tắt điều khoản xử lý dữ liệu">
@@ -43,7 +43,7 @@ export function ConsentStep({ submitting, error, onSubmit }: ConsentStepProps) {
         />
         <span>
           Tôi xác nhận và đồng ý cho nền tảng xử lý dữ liệu sức khỏe của người được chăm sóc theo{' '}
-          <b>Nghị định 13/2023/NĐ-CP</b>. Tôi là người bệnh hoặc người giám hộ/người thân được người bệnh cho phép.
+          <b>Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP</b>. Tôi là người bệnh hoặc người giám hộ/người thân được người bệnh cho phép.
         </span>
       </label>
 

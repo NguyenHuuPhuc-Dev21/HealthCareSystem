@@ -110,7 +110,7 @@ export const patientProfileHandlers: Record<string, MockHandler> = {
     const userId = userIdFromHeaders(headers);
     if (!userId) return fail(401, 'UNAUTHORIZED', 'Phiên đăng nhập đã hết hạn');
     if (body?.dataConsentAccepted !== true) {
-      return fail(400, 'CONSENT_REQUIRED', 'Cần đồng ý xử lý dữ liệu sức khỏe theo NĐ 13/2023 trước khi lưu hồ sơ.');
+      return fail(400, 'CONSENT_REQUIRED', 'Cần đồng ý xử lý dữ liệu sức khỏe theo Luật BVDLCN 91/2025 & NĐ 356/2025 trước khi lưu hồ sơ.');
     }
     const missing = REQUIRED.filter((k) => body[k] === undefined || body[k] === null || body[k] === '');
     if (missing.length) return fail(400, 'VALIDATION_ERROR', 'Thiếu thông tin bắt buộc.', { fields: missing });

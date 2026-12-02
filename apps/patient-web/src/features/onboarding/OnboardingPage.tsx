@@ -148,7 +148,7 @@ export function OnboardingPage() {
           <StepSummary
             n={3}
             title="Bước 3 · Đồng ý xử lý dữ liệu sức khỏe"
-            description="Xác nhận theo Nghị định 13/2023/NĐ-CP — hệ thống ghi lại thời điểm và thiết bị khi bạn đồng ý. Hoàn tất Bước 2 để mở bước này."
+            description="Xác nhận theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP — hệ thống ghi lại thời điểm và thiết bị khi bạn đồng ý. Hoàn tất Bước 2 để mở bước này."
             action={<Button variant="secondary" disabled>Hoàn tất</Button>}
           />
         )

@@ -394,7 +394,7 @@ export function HomePage() {
           <p>
             {primaryPatient
               ? `Đang có hồ sơ: ${primaryPatient.full_name} · Xem & quản lý →`
-              : 'Cập nhật tiền sử bệnh, dị ứng & sự đồng ý xử lý dữ liệu NĐ 13/2023.'}
+              : 'Cập nhật tiền sử bệnh, dị ứng & sự đồng ý xử lý dữ liệu Luật BVDLCN 91/2025 & NĐ 356/2025.'}
           </p>
         </Link>
 

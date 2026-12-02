@@ -128,7 +128,7 @@ export const PRICE_EXAMPLES = [
 export const STEPS = [
     {
         title: 'Đăng ký & tạo hồ sơ',
-        text: 'Đăng nhập bằng số điện thoại + mã OTP. Tạo hồ sơ người được chăm sóc và đồng ý xử lý dữ liệu theo Nghị định 13/2023.',
+        text: 'Đăng nhập bằng số điện thoại + mã OTP. Tạo hồ sơ người được chăm sóc và đồng ý xử lý dữ liệu theo Luật BVDLCN 91/2025 & NĐ 356/2025.',
     },
     {
         title: 'Chọn dịch vụ & điều dưỡng',
@@ -219,7 +219,7 @@ export const FAQS = [
     {
         question: 'Đặt ca chăm sóc tại nhà cần những gì?',
         answer:
-            'Bạn cần tài khoản đăng nhập bằng số điện thoại, hồ sơ người được chăm sóc (tình trạng vận động, tiền sử bệnh) và đồng ý xử lý dữ liệu theo Nghị định 13/2023. Nếu chăm sóc tại nhà riêng, tài khoản của bạn cần hoàn tất xác thực CCCD. Dịch vụ xâm lấn (Nhóm 2) bắt buộc đính kèm ảnh y lệnh/đơn thuốc còn hạn.',
+            'Bạn cần tài khoản đăng nhập bằng số điện thoại, hồ sơ người được chăm sóc (tình trạng vận động, tiền sử bệnh) và đồng ý xử lý dữ liệu theo Luật BVDLCN 91/2025 & NĐ 356/2025. Nếu chăm sóc tại nhà riêng, tài khoản của bạn cần hoàn tất xác thực CCCD. Dịch vụ xâm lấn (Nhóm 2) bắt buộc đính kèm ảnh y lệnh/đơn thuốc còn hạn.',
     },
     {
         question: 'Tiền trả trước được giữ như thế nào?',
@@ -273,7 +273,7 @@ export const FOOTER_COLS = [
             { href: '#dich-vu', label: 'Dịch vụ cấm tuyệt đối' },
             { href: '#tinh-nang', label: 'Quy tắc bảo vệ bệnh án' },
             { href: '#faq', label: 'Chính sách hủy & hoàn tiền' },
-            { href: '#faq', label: 'Đồng ý dữ liệu · Nghị định 13/2023' },
+            { href: '#faq', label: 'Đồng ý dữ liệu · Luật BVDLCN 91/2025 & NĐ 356/2025' },
         ],
     },
 ];

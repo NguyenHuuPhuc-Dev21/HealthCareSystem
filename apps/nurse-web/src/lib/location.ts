@@ -22,6 +22,7 @@ export function syncBrowserLocationOnce(): void {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const lat = pos.coords.latitude;
+    
       const lng = pos.coords.longitude;
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
