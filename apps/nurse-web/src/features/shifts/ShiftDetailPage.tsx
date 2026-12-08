@@ -24,6 +24,8 @@ import { getJobById, acceptJob } from '../job-board/job-board.api';
 import { JobItem } from '../job-board/job-board.types';
 import { CheckInModal } from './components/CheckInModal';
 import { InvalidPrescriptionModal } from './components/InvalidPrescriptionModal';
+import { MedicalRecordModal } from './components/MedicalRecordModal';
+import { getBookingPrescription } from './medical-record.api';
 import { getMyShifts, getShiftExecutionState } from './shift.api';
 import { cancelShiftAsNurse, getNurseCancelPreview } from './nurse-cancel.api';
 import type { NurseCancelPreview } from './nurse-cancel.api';
@@ -118,6 +120,10 @@ export const ShiftDetailPage: React.FC = () => {
   const [check2, setCheck2] = useState(false);
   const [reportedMismatch, setReportedMismatch] = useState(false);
   const [showInvalidRxModal, setShowInvalidRxModal] = useState(false);
+  const [showMedicalRecordModal, setShowMedicalRecordModal] = useState(false);
+  const [rxImageUrl, setRxImageUrl] = useState<string | null>(null);
+  const [rxLoading, setRxLoading] = useState(false);
+  const [rxError, setRxError] = useState<string | null>(null);
   const [isAccepting, setIsAccepting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showCheckInModal, setShowCheckInModal] = useState(false);
@@ -599,12 +605,20 @@ export const ShiftDetailPage: React.FC = () => {
                 </div>
               ))}
 
-              <p style={{ marginTop: 14, marginBottom: 0 }}>
+              <div className="ui-row-between" style={{ marginTop: 14 }}>
                 <span className="chip amber" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <Lock size={13} />
                   Xem được tới {DEFAULT_RECORD_ACCESS_EXPIRY_HOURS} giờ sau khi kết thúc ca
                 </span>
-              </p>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setShowMedicalRecordModal(true)}
+                >
+                  <FileText size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Xem hồ sơ bệnh án</span>
+                </button>
+              </div>
             </div>
 
             {/* Doctor Prescription — chỉ khi ca thật sự có y lệnh */}
@@ -633,8 +647,49 @@ export const ShiftDetailPage: React.FC = () => {
                     {job.prescriptionExpiryDays ? ` · Còn trong hạn ${job.prescriptionExpiryDays} ngày` : ''}
                   </p>
                 </div>
-                <span className="chip amber" style={{ marginLeft: 'auto' }}>Đối chiếu tại chỗ</span>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ marginLeft: 'auto' }}
+                  disabled={rxLoading}
+                  onClick={async () => {
+                    if (!job?.id) return;
+                    setRxLoading(true);
+                    setRxError(null);
+                    const res = await getBookingPrescription(job.id);
+                    setRxLoading(false);
+                    if (res.success && res.data?.url) {
+                      setRxImageUrl(res.data.url);
+                    } else {
+                      setRxError(res.error?.message ?? 'Không thể tải ảnh y lệnh.');
+                    }
+                  }}
+                >
+                  {rxLoading ? 'Đang tải…' : rxImageUrl ? 'Tải lại ảnh y lệnh' : 'Xem ảnh y lệnh'}
+                </button>
               </div>
+              {rxError && (
+                <div className="alert-error" style={{ marginTop: 10 }}>
+                  {rxError}
+                </div>
+              )}
+              {rxImageUrl && (
+                <div style={{ marginTop: 12 }}>
+                  <img
+                    src={rxImageUrl}
+                    alt="Ảnh y lệnh bác sĩ"
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      maxHeight: 360,
+                      objectFit: 'contain',
+                      borderRadius: 12,
+                      border: '1px solid var(--border-hairline)',
+                      background: 'var(--surface-canvas)',
+                    }}
+                  />
+                </div>
+              )}
 
               <div style={{ marginTop: 16 }}>
                 <b style={{ color: 'var(--navy)' }}>Đối chiếu khi tới nơi (bắt buộc):</b>
@@ -1087,6 +1142,16 @@ export const ShiftDetailPage: React.FC = () => {
             bookingCode={job?.code}
             isOpen={showChatPanel}
             onClose={() => setShowChatPanel(false)}
+          />
+        )}
+
+        {/* Medical Record Modal (GET /nurse/bookings/:id/medical-record) */}
+        {job && (
+          <MedicalRecordModal
+            bookingId={job.id}
+            bookingCode={job.code}
+            open={showMedicalRecordModal}
+            onClose={() => setShowMedicalRecordModal(false)}
           />
         )}
 

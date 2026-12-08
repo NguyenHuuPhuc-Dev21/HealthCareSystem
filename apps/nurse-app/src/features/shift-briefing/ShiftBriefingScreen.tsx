@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { MessageSquare, Navigation, X } from 'lucide-react-native';
+import { FileText, MessageSquare, Navigation, X } from 'lucide-react-native';
 import { DEFAULT_CANCELLATION_PENALTY_RATE } from '@healthcare-system/shared';
 import { showToast } from '../../components/Toast';
 import { requestLocationNow } from '../../lib/location';
@@ -21,6 +21,7 @@ import { getConversation, subscribeConversation } from '../chat/chat.api';
 import { CHAT_LABELS } from '../chat/chat-labels';
 import { countUnreadMessages } from '../chat/useConversation';
 import { getTravelState, startTravel } from '../shifts/travel.api';
+import { MedicalRecordModal } from '../shifts/components/MedicalRecordModal';
 import {
   getNurseCancelPreview,
   nurseCancelBooking,
@@ -82,6 +83,7 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
   const [travelStartedAt, setTravelStartedAt] = useState<string | null>(null);
   const [travelBusy, setTravelBusy] = useState(false);
   const [travelError, setTravelError] = useState<string | null>(null);
+  const [showMedicalRecord, setShowMedicalRecord] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelPreview, setCancelPreview] = useState<NurseCancelPreview | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
@@ -287,6 +289,18 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
         </View>
       )}
 
+      {bookingId ? (
+        <TouchableOpacity
+          style={styles.chatBtn}
+          onPress={() => setShowMedicalRecord(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Xem hồ sơ bệnh án và ảnh y lệnh"
+        >
+          <FileText size={18} color={tokens.colors.brandJade} />
+          <Text style={styles.chatBtnText}>Xem hồ sơ bệnh án &amp; ảnh y lệnh</Text>
+        </TouchableOpacity>
+      ) : null}
+
       {onOpenChat ? (
         <TouchableOpacity
           style={styles.chatBtn}
@@ -459,6 +473,14 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
           </View>
         </View>
       </Modal>
+      {bookingId ? (
+        <MedicalRecordModal
+          bookingId={bookingId}
+          bookingCode={bookingCode}
+          visible={showMedicalRecord}
+          onClose={() => setShowMedicalRecord(false)}
+        />
+      ) : null}
     </ScrollView>
   );
 };
