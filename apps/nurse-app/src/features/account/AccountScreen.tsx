@@ -29,7 +29,7 @@ import {
   UserX,
 } from 'lucide-react-native';
 import { DocType, DisputeStatus, NurseTier, VerificationStatus } from '@healthcare-system/shared';
-import { AppButton, CareNestLogoMark, StatusBadge } from '../../components';
+import { AppButton, CareNestLogoMark, PolicyGateModal, StatusBadge } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { useRadar } from '../radar/RadarContext';
 import { getMyDisputes } from '../disputes/disputes.api';
@@ -59,6 +59,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
   const credentials = session?.credentials ?? [];
 
   const [largeFont, setLargeFont] = useState(false);
+  const [showPolicies, setShowPolicies] = useState(false);
   const { summary: trustSummary } = useTrustScoreSummary();
   const [needsRebuttalCount, setNeedsRebuttalCount] = useState(0);
 
@@ -415,6 +416,29 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
             />
           </View>
 
+          {/* Xem điều khoản & chính sách */}
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => setShowPolicies(true)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Xem điều khoản và chính sách"
+            testID="account-view-policy-row"
+          >
+            <View style={styles.menuIconBox}>
+              <FileText color={tokens.colors.brandJade} size={22} />
+            </View>
+            <View style={styles.menuTextBox}>
+              <Text style={[styles.menuTitle, largeFont && styles.menuTitleLarge]}>
+                Xem điều khoản &amp; chính sách
+              </Text>
+              <Text style={styles.menuSub}>
+                Điều khoản sử dụng, Bảo mật (Luật 91/2025 &amp; NĐ 356/2025) &amp; SLA
+              </Text>
+            </View>
+            <ChevronRight color={tokens.colors.inkSecondary} size={20} />
+          </TouchableOpacity>
+
           {/* 4. Đăng xuất */}
           <TouchableOpacity
             style={[styles.menuItem, styles.menuItemDanger]}
@@ -459,6 +483,13 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
           </View>
         ) : null}
       </ScrollView>
+
+      <PolicyGateModal
+        open={showPolicies}
+        mode="preview"
+        onAccept={() => setShowPolicies(false)}
+        onClose={() => setShowPolicies(false)}
+      />
     </SafeAreaView>
   );
 };
