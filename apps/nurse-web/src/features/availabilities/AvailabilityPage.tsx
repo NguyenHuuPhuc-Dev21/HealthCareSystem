@@ -20,7 +20,6 @@ import type {
     ConfirmedBooking,
     DateAvailability,
     RecurringWindow,
-    TimeOffException,
 } from './availability.types';
 import {
     WEEKDAY_ORDER,
@@ -50,7 +49,6 @@ export const AvailabilityPage: React.FC = () => {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [initial, setInitial] = useState<string>('');
     const [recurring, setRecurring] = useState<RecurringWindow[]>([]);
-    const [timeOff, setTimeOff] = useState<TimeOffException[]>([]);
     const [dateAvailability, setDateAvailability] = useState<DateAvailability[]>([]);
     const [bookings, setBookings] = useState<ConfirmedBooking[]>([]);
 
@@ -74,18 +72,15 @@ export const AvailabilityPage: React.FC = () => {
 
     const applyData = (d: {
         recurring: RecurringWindow[];
-        timeOff: TimeOffException[];
         dateAvailability: DateAvailability[];
         bookings: ConfirmedBooking[];
     }) => {
         setRecurring(d.recurring);
-        setTimeOff(d.timeOff);
         setDateAvailability(d.dateAvailability);
         setBookings(d.bookings);
         setInitial(
             JSON.stringify({
                 recurring: d.recurring,
-                timeOff: d.timeOff,
                 dateAvailability: d.dateAvailability,
             }),
         );
@@ -102,7 +97,7 @@ export const AvailabilityPage: React.FC = () => {
 
     const dirty =
         initial !== '' &&
-        JSON.stringify({ recurring, timeOff, dateAvailability }) !== initial;
+        JSON.stringify({ recurring, dateAvailability }) !== initial;
 
     const locked = useMemo(() => lockedWindows(recurring, bookings), [recurring, bookings]);
 
@@ -167,22 +162,7 @@ export const AvailabilityPage: React.FC = () => {
         return cells;
     }, [monthCursor]);
 
-    const offOn = (iso: string) => timeOff.find((t) => t.specificDate === iso);
     const openOn = (iso: string) => dateAvailability.find((t) => t.specificDate === iso);
-
-    const markTimeOff = (iso: string) => {
-        clearSaveState();
-        if ((bookingByDate.get(iso) ?? []).length > 0) {
-            setPanelError('Ngày này đã có ca đã chốt — không thể đánh dấu nghỉ chồng lên ca.');
-            return;
-        }
-        setPanelError(null);
-        setDateAvailability((prev) => prev.filter((t) => t.specificDate !== iso));
-        setTimeOff((prev) => [
-            ...prev.filter((t) => t.specificDate !== iso),
-            { id: newId('off'), specificDate: iso, ...ALL_DAY },
-        ]);
-    };
 
     const markDateOpen = (iso: string) => {
         clearSaveState();
@@ -191,7 +171,6 @@ export const AvailabilityPage: React.FC = () => {
             return;
         }
         setPanelError(null);
-        setTimeOff((prev) => prev.filter((t) => t.specificDate !== iso));
         setDateAvailability((prev) => [
             ...prev.filter((t) => t.specificDate !== iso),
             { id: newId('open'), specificDate: iso, startTime: openStart, endTime: openEnd },
@@ -201,7 +180,6 @@ export const AvailabilityPage: React.FC = () => {
     const clearOverride = (iso: string) => {
         clearSaveState();
         setPanelError(null);
-        setTimeOff((prev) => prev.filter((t) => t.specificDate !== iso));
         setDateAvailability((prev) => prev.filter((t) => t.specificDate !== iso));
     };
 
@@ -210,7 +188,7 @@ export const AvailabilityPage: React.FC = () => {
         setSaving(true);
         setSaveError(null);
         setSaveOk(false);
-        const res = await updateAvailabilities({ recurring, timeOff, dateAvailability });
+        const res = await updateAvailabilities({ recurring, timeOff: [], dateAvailability });
         setSaving(false);
         if (res.success) {
             applyData(res.data);
@@ -241,7 +219,7 @@ export const AvailabilityPage: React.FC = () => {
             {/* Header trang (chuẩn NAV-0 / N-screens.html) */}
             <div className="page-head">
                 <div>
-                    <h1>Lịch rảnh &amp; ngày nghỉ</h1>
+                    <h1>Lịch rảnh</h1>
                     <p>Radar &amp; Job Board chỉ gợi ý việc trong khung giờ bạn đã mở</p>
                 </div>
                 <Link to="/" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
@@ -279,8 +257,8 @@ export const AvailabilityPage: React.FC = () => {
                                     <span className="dow">{label}</span>
                                     <div className="week-row__slots">
                                         {windows.length === 0 && (
-                                            <span style={{ color: 'var(--muted)', fontSize: 'var(--text-body)' }}>
-                                                Nghỉ — chưa mở khung giờ nào
+                                            <span style={{ color: 'var(--ink-muted)', fontSize: 'var(--text-body)' }}>
+                                                Chưa mở khung giờ rảnh
                                             </span>
                                         )}
                                         {windows.map((w) => {
@@ -469,7 +447,7 @@ export const AvailabilityPage: React.FC = () => {
                     <div className="card" style={{ padding: '22px 24px' }}>
                         <div className="cal-head-row">
                             <h3 className="cal-title">
-                                Ngày nghỉ cụ thể · Tháng {monthCursor.getMonth() + 1}/{monthCursor.getFullYear()}
+                                Lịch rảnh theo ngày · Tháng {monthCursor.getMonth() + 1}/{monthCursor.getFullYear()}
                             </h3>
                             <div className="cal-nav-buttons">
                                 <button
@@ -499,8 +477,8 @@ export const AvailabilityPage: React.FC = () => {
                             </div>
                         </div>
 
-                        <p style={{ color: 'var(--slate)', fontSize: 'var(--text-body)', marginBottom: '14px' }}>
-                            Chạm vào một ngày để đánh dấu <b style={{ color: 'var(--red)' }}>Nghỉ</b> hoặc mở rảnh riêng ngày đó.
+                        <p style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-body)', marginBottom: '14px' }}>
+                            Chạm vào một ngày để mở hoặc đổi khung giờ rảnh riêng cho ngày đó.
                         </p>
 
                         <div className="cal-weekdays">
@@ -518,12 +496,10 @@ export const AvailabilityPage: React.FC = () => {
                                 const hasBooking = (bookingByDate.get(iso) ?? []).length > 0;
                                 const isToday = iso === toISODate(new Date());
                                 const isSelected = iso === selectedDate;
-                                const isOff = !!offOn(iso);
                                 const isOpen = !!openOn(iso);
 
                                 const classNames = [
                                     'cd',
-                                    isOff ? 'off' : '',
                                     isOpen ? 'avail' : '',
                                     isToday ? 'is-today' : '',
                                     isSelected ? 'is-selected' : '',
@@ -551,7 +527,6 @@ export const AvailabilityPage: React.FC = () => {
 
                         {/* Chú thích màu sắc */}
                         <div className="cal-legend">
-                            <span className="chip red">Đỏ = Nghỉ</span>
                             <span className="chip teal">Xanh = Mở rảnh riêng</span>
                             <span className="chip grey">Trắng = Theo lịch tuần</span>
                         </div>
@@ -568,9 +543,7 @@ export const AvailabilityPage: React.FC = () => {
                                         <div className="avail-date-card__status">
                                             Trạng thái:{' '}
                                             <strong>
-                                                {offOn(selectedDate)
-                                                    ? 'Nghỉ cả ngày'
-                                                    : openOn(selectedDate)
+                                                {openOn(selectedDate)
                                                     ? `Mở rảnh riêng ${formatWindow(openOn(selectedDate)!)}`
                                                     : 'Theo lịch tuần'}
                                             </strong>
@@ -592,27 +565,21 @@ export const AvailabilityPage: React.FC = () => {
                                         {selectedBookings
                                             .map((b) => `${b.code} (${formatWindow(b)}${isOvernight(b) ? ', ca đêm' : ''})`)
                                             .join('; ')}
-                                        . Bạn không thể đánh dấu nghỉ chồng lên ca đã chốt.
+                                        .
                                     </div>
                                 )}
 
-                                <div className="avail-date-card__actions">
-                                    <button
-                                        type="button"
-                                        className="btn btn-secondary btn-sm"
-                                        disabled={selectedBookings.length > 0}
-                                        onClick={() => markTimeOff(selectedDate)}
-                                    >
-                                        Đánh dấu nghỉ cả ngày
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-secondary btn-sm"
-                                        onClick={() => clearOverride(selectedDate)}
-                                    >
-                                        Theo lịch tuần (bỏ chọn)
-                                    </button>
-                                </div>
+                                {openOn(selectedDate) && (
+                                    <div className="avail-date-card__actions">
+                                        <button
+                                            type="button"
+                                            className="btn btn-secondary btn-sm"
+                                            onClick={() => clearOverride(selectedDate)}
+                                        >
+                                            Về theo lịch tuần
+                                        </button>
+                                    </div>
+                                )}
 
                                 <div className="avail-custom-hours">
                                     <div className="avail-custom-hours__label">Mở rảnh riêng ngày này:</div>

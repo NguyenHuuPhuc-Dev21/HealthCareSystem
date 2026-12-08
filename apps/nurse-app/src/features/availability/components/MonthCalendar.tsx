@@ -10,16 +10,16 @@ import { tokens } from '../../../styles/tokens';
 import type { ConfirmedBooking, TimeOffException } from '@healthcare-system/shared';
 
 export interface MonthCalendarProps {
-  timeOff: TimeOffException[];
+  timeOff?: TimeOffException[];
   bookings: ConfirmedBooking[];
   onSelectDate?: (dateStr: string) => void;
-  onOpenTimeOffSheet: () => void;
+  onOpenTimeOffSheet?: () => void;
 }
 
 const WEEKDAY_HEADERS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 export const MonthCalendar: React.FC<MonthCalendarProps> = ({
-  timeOff,
+  timeOff = [],
   bookings,
   onSelectDate,
   onOpenTimeOffSheet,
@@ -132,14 +132,16 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          style={styles.timeOffActionBtn}
-          onPress={onOpenTimeOffSheet}
-          accessibilityRole="button"
-          accessibilityLabel="Đăng ký ngày nghỉ"
-        >
-          <Text style={styles.timeOffActionText}>+ Đăng ký nghỉ</Text>
-        </TouchableOpacity>
+        {onOpenTimeOffSheet && (
+          <TouchableOpacity
+            style={styles.timeOffActionBtn}
+            onPress={onOpenTimeOffSheet}
+            accessibilityRole="button"
+            accessibilityLabel="Đăng ký ngày nghỉ"
+          >
+            <Text style={styles.timeOffActionText}>+ Đăng ký nghỉ</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Weekday Labels Header */}
@@ -201,10 +203,12 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
           <View style={styles.legendDotBooking} />
           <Text style={styles.legendText}>Có ca đã nhận</Text>
         </View>
-        <View style={styles.legendItem}>
-          <View style={styles.legendBoxTimeOff} />
-          <Text style={styles.legendText}>Ngày đăng ký nghỉ</Text>
-        </View>
+        {onOpenTimeOffSheet && (
+          <View style={styles.legendItem}>
+            <View style={styles.legendBoxTimeOff} />
+            <Text style={styles.legendText}>Ngày đăng ký nghỉ</Text>
+          </View>
+        )}
         <View style={styles.legendItem}>
           <View style={styles.legendBoxToday} />
           <Text style={styles.legendText}>Hôm nay</Text>

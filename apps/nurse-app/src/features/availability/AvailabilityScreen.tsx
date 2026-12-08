@@ -20,14 +20,12 @@ import {
 } from './availability.api';
 import { WeekdayWindowsEditor } from './components/WeekdayWindowsEditor';
 import { MonthCalendar } from './components/MonthCalendar';
-import { TimeOffSheet } from './components/TimeOffSheet';
 import {
   lockedWindows,
   newId,
   type ConfirmedBooking,
   type DateAvailability,
   type RecurringWindow,
-  type TimeOffException,
 } from '@healthcare-system/shared';
 
 export const AvailabilityScreen: React.FC = () => {
@@ -39,31 +37,25 @@ export const AvailabilityScreen: React.FC = () => {
 
   // Availability state
   const [recurring, setRecurring] = useState<RecurringWindow[]>([]);
-  const [timeOff, setTimeOff] = useState<TimeOffException[]>([]);
   const [dateAvailability, setDateAvailability] = useState<DateAvailability[]>([]);
   const [bookings, setBookings] = useState<ConfirmedBooking[]>([]);
 
   // Snapshot for dirty-checking
   const [initialSnapshot, setInitialSnapshot] = useState<string>('');
 
-  // Active section tab: 'WEEKLY' or 'TIMEOFF'
-  const [activeTab, setActiveTab] = useState<'WEEKLY' | 'TIMEOFF'>('WEEKLY');
-
-  // Time off modal sheet
-  const [timeOffSheetVisible, setTimeOffSheetVisible] = useState(false);
+  // Active section tab: 'WEEKLY' or 'CALENDAR'
+  const [activeTab, setActiveTab] = useState<'WEEKLY' | 'CALENDAR'>('WEEKLY');
 
   const fetchAvailabilities = useCallback(async () => {
     try {
       const res = await getAvailabilities();
       if (res.success && res.data) {
         setRecurring(res.data.recurring || []);
-        setTimeOff(res.data.timeOff || []);
         setDateAvailability(res.data.dateAvailability || []);
         setBookings(res.data.bookings || []);
 
         const snapshot = JSON.stringify({
           recurring: res.data.recurring || [],
-          timeOff: res.data.timeOff || [],
           dateAvailability: res.data.dateAvailability || [],
         });
         setInitialSnapshot(snapshot);
@@ -92,8 +84,8 @@ export const AvailabilityScreen: React.FC = () => {
 
   // Dirty check: hasChanges
   const currentSnapshot = useMemo(
-    () => JSON.stringify({ recurring, timeOff, dateAvailability }),
-    [recurring, timeOff, dateAvailability]
+    () => JSON.stringify({ recurring, dateAvailability }),
+    [recurring, dateAvailability]
   );
   const hasChanges = initialSnapshot !== '' && currentSnapshot !== initialSnapshot;
 
@@ -158,19 +150,6 @@ export const AvailabilityScreen: React.FC = () => {
     showToast(`Đã sao chép ${sourceWindows.length} khung giờ sang ${targetDays.length} ngày`);
   };
 
-  // Handlers for TimeOff
-  const handleAddTimeOff = (newExceptions: TimeOffException[]) => {
-    setTimeOff((prev) => {
-      const existingDates = new Set(prev.map((t) => t.specificDate));
-      const filtered = newExceptions.filter((e) => !existingDates.has(e.specificDate));
-      return [...prev, ...filtered];
-    });
-  };
-
-  const handleRemoveTimeOff = (id: string) => {
-    setTimeOff((prev) => prev.filter((t) => t.id !== id));
-  };
-
   // Save full schedule overwrite
   const handleSaveSchedule = async () => {
     if (!hasChanges || saving) return;
@@ -179,24 +158,22 @@ export const AvailabilityScreen: React.FC = () => {
     try {
       const res = await updateAvailabilities({
         recurring,
-        timeOff,
+        timeOff: [],
         dateAvailability,
       });
 
       if (res.success && res.data) {
         setRecurring(res.data.recurring || []);
-        setTimeOff(res.data.timeOff || []);
         setDateAvailability(res.data.dateAvailability || []);
         setBookings(res.data.bookings || []);
 
         const snapshot = JSON.stringify({
           recurring: res.data.recurring || [],
-          timeOff: res.data.timeOff || [],
           dateAvailability: res.data.dateAvailability || [],
         });
         setInitialSnapshot(snapshot);
 
-        showToast('Đã lưu lịch rảnh và ngày nghỉ');
+        showToast('Đã lưu lịch rảnh');
       } else {
         if (res.error?.code === 'AVAILABILITY_LOCKED') {
           Alert.alert('Lỗi khóa khung giờ', res.error.message);
@@ -215,7 +192,7 @@ export const AvailabilityScreen: React.FC = () => {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={tokens.colors.brandJade} />
-        <Text style={styles.loadingText}>Đang tải lịch rảnh & ngày nghỉ...</Text>
+        <Text style={styles.loadingText}>Đang tải lịch rảnh...</Text>
       </View>
     );
   }
@@ -240,10 +217,10 @@ export const AvailabilityScreen: React.FC = () => {
           >
             <ArrowLeft size={22} color={tokens.colors.inkPrimary} />
           </TouchableOpacity>
-          <Text style={styles.screenTitle}>Lịch rảnh & Ngày nghỉ</Text>
+          <Text style={styles.screenTitle}>Lịch rảnh</Text>
         </View>
         <Text style={styles.screenSubtitle}>
-          Thiết lập khung giờ rảnh cố định theo tuần và đăng ký các ngày nghỉ cụ thể (FR-SCHED-01).
+          Thiết lập khung giờ rảnh theo tuần và theo dõi các ca trực đã chốt.
         </Text>
 
         {/* 2-Section Tabs */}
@@ -259,13 +236,13 @@ export const AvailabilityScreen: React.FC = () => {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.segTab, activeTab === 'TIMEOFF' && styles.segTabActive]}
-            onPress={() => setActiveTab('TIMEOFF')}
+            style={[styles.segTab, activeTab === 'CALENDAR' && styles.segTabActive]}
+            onPress={() => setActiveTab('CALENDAR')}
             accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'TIMEOFF' }}
+            accessibilityState={{ selected: activeTab === 'CALENDAR' }}
           >
-            <Text style={[styles.segTabText, activeTab === 'TIMEOFF' && styles.segTabTextActive]}>
-              Lịch tháng & Ngày nghỉ
+            <Text style={[styles.segTabText, activeTab === 'CALENDAR' && styles.segTabTextActive]}>
+              Lịch tháng & Ca đã nhận
             </Text>
           </TouchableOpacity>
         </View>
@@ -289,13 +266,9 @@ export const AvailabilityScreen: React.FC = () => {
           <View>
             <Text style={styles.monthSectionTitle}>Tổng quan lịch tháng & Ca đã nhận</Text>
             <Text style={styles.monthSectionDesc}>
-              Xem ca trực đã chốt (dấu chấm xanh) và ngày nghỉ phép (tô xám). Bấm "+ Đăng ký nghỉ" để thêm ngày nghỉ.
+              Xem các ca trực đã chốt trên lịch tháng (dấu chấm xanh).
             </Text>
-            <MonthCalendar
-              timeOff={timeOff}
-              bookings={bookings}
-              onOpenTimeOffSheet={() => setTimeOffSheetVisible(true)}
-            />
+            <MonthCalendar timeOff={[]} bookings={bookings} />
           </View>
         )}
       </ScrollView>
@@ -318,7 +291,7 @@ export const AvailabilityScreen: React.FC = () => {
           disabled={!hasChanges || saving}
           onPress={handleSaveSchedule}
           accessibilityRole="button"
-          accessibilityLabel="Lưu lịch rảnh và ngày nghỉ"
+          accessibilityLabel="Lưu lịch rảnh"
         >
           {saving ? (
             <ActivityIndicator color="#FFFFFF" size="small" />
@@ -327,15 +300,6 @@ export const AvailabilityScreen: React.FC = () => {
           )}
         </TouchableOpacity>
       </View>
-
-      {/* Time Off Modal Sheet */}
-      <TimeOffSheet
-        visible={timeOffSheetVisible}
-        timeOffList={timeOff}
-        onAddTimeOff={handleAddTimeOff}
-        onRemoveTimeOff={handleRemoveTimeOff}
-        onClose={() => setTimeOffSheetVisible(false)}
-      />
     </SafeAreaView>
   );
 };
