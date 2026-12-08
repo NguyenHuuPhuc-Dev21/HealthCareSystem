@@ -4600,3 +4600,104 @@ button:disabled,
     flex-basis: auto;
   }
 }
+
+
+/* ==========================================================================
+ * Skeleton Loaders — Chống giật bố cục (CLS) & tôn trọng prefers-reduced-motion
+ * ========================================================================== */
+@keyframes skel-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skel-block {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--surface-subtle) 25%,
+    var(--border-hairline) 50%,
+    var(--surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.5s ease-in-out infinite;
+}
+
+.skel-container,
+.skel-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.skel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.skel-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.skel-card-title-col {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.skel-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.skel-wallet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.skel-mt-8 {
+  margin-top: 8px;
+}
+.skel-mt-10 {
+  margin-top: 10px;
+}
+.skel-mt-12 {
+  margin-top: 12px;
+}
+.skel-mt-16 {
+  margin-top: 16px;
+}
+.skel-mt-20 {
+  margin-top: 20px;
+}
+
+@media (max-width: 860px) {
+  .skel-wallet-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel-block {
+    animation: none;
+    background: var(--surface-subtle);
+  }
+}

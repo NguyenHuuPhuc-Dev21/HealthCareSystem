@@ -13,6 +13,7 @@ import {
   Star,
 } from 'lucide-react';
 import { ExecutionStatus, DEFAULT_PLATFORM_COMMISSION_RATE } from '@healthcare-system/shared';
+import { CardListSkeleton } from '../../components/Skeleton';
 import { getMyShifts } from './shift.api';
 import { ShiftExecutionState } from './shift.types';
 import { getSentReviews } from '../reviews/reviews.api';
@@ -113,9 +114,7 @@ export const MyShiftsPage: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="ledger-panel" style={{ textAlign: 'center', padding: '48px 24px', color: 'var(--ink-secondary)' }}>
-          Đang tải danh sách ca trực của bạn...
-        </div>
+        <CardListSkeleton count={3} label="Đang tải danh sách ca trực của bạn" />
       ) : loadError ? (
         <div className="ledger-panel" role="alert" style={{ textAlign: 'center', padding: '40px 24px', borderColor: 'var(--alert-crimson-border)', background: '#FFFDFD' }}>
           <AlertTriangle size={32} color="var(--alert-crimson)" style={{ margin: '0 auto 10px' }} />

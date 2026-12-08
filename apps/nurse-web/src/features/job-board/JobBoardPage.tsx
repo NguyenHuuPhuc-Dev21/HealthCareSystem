@@ -27,6 +27,7 @@ import {
 } from './job-board.api';
 import { getWalletSummary } from '../wallet/wallet.api';
 import { getAvailabilities, isTimeOffNow } from '../availabilities/availabilities.api';
+import { CardListSkeleton } from '../../components/Skeleton';
 import { JobCard } from './components/JobCard';
 import { DirectInviteCard } from './components/DirectInviteCard';
 import { RadarModal } from './components/RadarModal';
@@ -443,9 +444,7 @@ export const JobBoardPage: React.FC = () => {
 
       {/* Danh sách ca */}
       {loading ? (
-        <div className="ledger-panel" style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--ink-secondary)' }}>
-          Đang tải danh sách việc làm phù hợp...
-        </div>
+        <CardListSkeleton count={3} label="Đang tải danh sách việc làm phù hợp" />
       ) : jobs.length === 0 ? (
         <div className="ledger-panel" style={{ padding: '48px 24px', textAlign: 'center' }}>
           <p className="prose-limit" style={{ fontSize: 'var(--text-body-lg)', color: 'var(--ink-secondary)', margin: '0 auto' }}>
