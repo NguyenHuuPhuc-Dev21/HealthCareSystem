@@ -16,6 +16,7 @@ import { useAuth } from '../../features/auth/AuthContext';
 import { useNotifications } from '../../features/notifications/NotificationContext';
 import { getNotificationRoute } from '../../features/notifications/notification-routes';
 import { getCommissionDebts } from '../../features/commission-payment/commission-payment.api';
+import { useUnreadMessages } from '../../features/chat/useUnreadMessages';
 import { maskPhone } from '../../lib/formatters';
 import { startLiveLocation } from '../../lib/location';
 import { PriorityAlertBar } from '../PriorityAlertBar';
@@ -88,6 +89,7 @@ const NAV_TABS: NavTab[] = [
   { label: 'Trang chủ', path: '/', isReady: true },
   { label: 'Việc làm', path: '/jobs', isReady: true },
   { label: 'Ca của tôi', path: '/shifts', isReady: true },
+  { label: 'Tin nhắn', path: '/messages', isReady: true },
   { label: 'Ví', path: '/wallet', isReady: true },
   { label: 'Lịch rảnh', path: '/schedule', isReady: true },
   { label: 'Giấy tờ', path: '/credentials', isReady: true },
@@ -101,6 +103,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { notifications, unreadCount, loading: notifLoading, markAsRead } = useNotifications();
+  const unreadMessages = useUnreadMessages();
   const [unpaidCommissionCount, setUnpaidCommissionCount] = useState<number>(0);
   const [hasUrgentCommission, setHasUrgentCommission] = useState<boolean>(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -221,6 +224,14 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                   style={{ display: 'inline-flex', alignItems: 'center' }}
                 >
                   <span>{tab.label}</span>
+                  {tab.path === '/messages' && unreadMessages > 0 && (
+                    <span
+                      className="msg-badge msg-badge--nav"
+                      title={`${unreadMessages} tin nhắn chưa đọc`}
+                    >
+                      {unreadMessages > 99 ? '99+' : unreadMessages}
+                    </span>
+                  )}
                   {tab.path === '/wallet' && unpaidCommissionCount > 0 && (
                     <span
                       style={{
@@ -497,6 +508,14 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
                 >
                   <span>{tab.label}</span>
+                  {tab.path === '/messages' && unreadMessages > 0 && (
+                    <span
+                      className="msg-badge msg-badge--nav"
+                      title={`${unreadMessages} tin nhắn chưa đọc`}
+                    >
+                      {unreadMessages > 99 ? '99+' : unreadMessages}
+                    </span>
+                  )}
                   {tab.path === '/wallet' && unpaidCommissionCount > 0 && (
                     <span
                       style={{

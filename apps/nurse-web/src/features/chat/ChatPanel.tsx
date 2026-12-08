@@ -23,6 +23,7 @@ export interface ChatPanelProps {
   bookingCode?: string;
   isOpen: boolean;
   onClose: () => void;
+  variant?: 'drawer' | 'inline';
 }
 
 export const ChatPanel: React.FC<ChatPanelProps> = ({
@@ -30,6 +31,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   bookingCode,
   isOpen,
   onClose,
+  variant = 'drawer',
 }) => {
   const signalHandlerRef = useRef<(s: CallSignalEvent) => void>(() => {});
   const callErrorHandlerRef = useRef<(e: CallErrorEvent) => void>(() => {});
@@ -56,7 +58,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   const drawerRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
-  useDialogA11y({ open: isOpen, onClose, containerRef: drawerRef });
+  useDialogA11y({ open: isOpen && variant === 'drawer', onClose, containerRef: drawerRef });
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -132,17 +134,12 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
     return name.slice(0, 2).toUpperCase();
   };
 
-  return (
+  const drawerContent = (
     <div
-      className="chat-drawer-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Cuộc trò chuyện ca trực ${bookingCode || bookingId} với ${counterpartName}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className={variant === 'inline' ? 'chat-drawer chat-drawer--inline' : 'chat-drawer'}
+      ref={drawerRef}
+      tabIndex={variant === 'drawer' ? -1 : undefined}
     >
-      <div className="chat-drawer" ref={drawerRef} tabIndex={-1}>
         {/* 1. Header */}
         <div className="chat-header">
           <div className="chat-header__info">
@@ -519,6 +516,23 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           )}
         </div>
       </div>
+  );
+
+  if (variant === 'inline') {
+    return drawerContent;
+  }
+
+  return (
+    <div
+      className="chat-drawer-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Cuộc trò chuyện ca trực ${bookingCode || bookingId} với ${counterpartName}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      {drawerContent}
     </div>
   );
 };

@@ -58,5 +58,6 @@ export type ActiveStackParamList = {
   DisputeDetail: { disputeId: string };
   OpenDispute: { bookingId: string };
   Chat: { bookingId: string; bookingCode?: string };
+  MessagesInbox: undefined;
   Notifications: undefined;
 };

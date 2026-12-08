@@ -21,6 +21,7 @@ import { TrustScorePage } from '../features/trust-score/TrustScorePage';
 import { DisputeListPage } from '../features/disputes/DisputeListPage';
 import { DisputeDetailPage } from '../features/disputes/DisputeDetailPage';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
+import { MessagesPage } from '../features/chat/MessagesPage';
 import { NotificationProvider } from '../features/notifications/NotificationContext';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { NurseLayout } from '../components/layout/NurseLayout';
@@ -90,6 +91,16 @@ export const AppRoutes: React.FC = () => {
               <ProtectedRoute zone="active">
                 <NurseLayout>
                   <NurseHomePage />
+                </NurseLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute zone="active">
+                <NurseLayout>
+                  <MessagesPage />
                 </NurseLayout>
               </ProtectedRoute>
             }

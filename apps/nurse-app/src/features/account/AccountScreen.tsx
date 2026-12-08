@@ -21,6 +21,7 @@ import {
   Coins,
   FileText,
   LogOut,
+  MessageSquare,
   Shield,
   ShieldCheck,
   Star,
@@ -327,6 +328,28 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
               </Text>
               <Text style={styles.menuSub}>
                 Điểm uy tín {trustScoreText} · Lịch sử &amp; đánh giá khách hàng
+              </Text>
+            </View>
+            <ChevronRight color={tokens.colors.inkSecondary} size={20} />
+          </TouchableOpacity>
+
+          {/* 5b. Tin nhắn (GET /conversations) */}
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => navigation.navigate('MessagesInbox')}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Tin nhắn với gia đình"
+          >
+            <View style={styles.menuIconBox}>
+              <MessageSquare color={tokens.colors.brandJade} size={22} />
+            </View>
+            <View style={styles.menuTextBox}>
+              <Text style={[styles.menuTitle, largeFont && styles.menuTitleLarge]}>
+                Tin nhắn
+              </Text>
+              <Text style={styles.menuSub}>
+                Hộp thư trao đổi ẩn danh với gia đình theo từng ca
               </Text>
             </View>
             <ChevronRight color={tokens.colors.inkSecondary} size={20} />

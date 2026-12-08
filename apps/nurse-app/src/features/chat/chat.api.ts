@@ -30,6 +30,38 @@ const ALLOWED_IMAGE_TYPES: readonly ChatImageContentType[] = [
   'image/webp',
 ];
 
+export interface ConversationSummary {
+  conversationId: string;
+  bookingId: string;
+  bookingCode: string;
+  serviceName: string;
+  patientName: string;
+  counterpartName: string;
+  executionStatus: string;
+  isOpen: boolean;
+  startTime: string;
+  endTime: string;
+  lastMessage: {
+    type: string;
+    preview: string;
+    fromMe: boolean;
+    createdAt: string;
+  } | null;
+  unreadCount: number;
+}
+
+export interface ConversationsListResponse {
+  items: ConversationSummary[];
+  unreadTotal: number;
+}
+
+export async function getConversations(): Promise<ApiResponse<ConversationsListResponse>> {
+  if (env.useMockChat) {
+    return { success: true, data: { items: [], unreadTotal: 0 } };
+  }
+  return apiClient<ConversationsListResponse>('/conversations');
+}
+
 export async function getConversation(
   bookingId: string
 ): Promise<ApiResponse<ConversationDto>> {
