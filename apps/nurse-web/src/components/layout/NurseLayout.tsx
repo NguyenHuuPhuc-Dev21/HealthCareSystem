@@ -18,9 +18,7 @@ import { getNotificationRoute } from '../../features/notifications/notification-
 import { getCommissionDebts } from '../../features/commission-payment/commission-payment.api';
 import { maskPhone } from '../../lib/formatters';
 import { startLiveLocation } from '../../lib/location';
-import { DepositWarningBanner } from '../DepositWarningBanner';
-import { CommissionOverdueBanner } from '../CommissionOverdueBanner';
-import { LocationBanner } from '../LocationBanner';
+import { PriorityAlertBar } from '../PriorityAlertBar';
 
 export function LogoMark({ size = 33 }: { size?: number }) {
   return (
@@ -473,9 +471,7 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         </div>
       </header>
 
-      <CommissionOverdueBanner />
-      <DepositWarningBanner />
-      <LocationBanner />
+      <PriorityAlertBar />
 
       {mobileNavOpen && (
         <nav

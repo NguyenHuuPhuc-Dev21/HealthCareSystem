@@ -4410,3 +4410,193 @@ button:disabled,
 .hover-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(16, 42, 36, 0.42);
 }
+
+
+/* ==========================================================================
+ * PriorityAlertBar — Gom các thanh cảnh báo toàn cục theo thứ tự ưu tiên
+ * ========================================================================== */
+.priority-alert-bar {
+  width: 100%;
+  position: relative;
+  z-index: 10;
+}
+
+.priority-alert-row {
+  padding: 10px 20px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.45;
+  border-bottom: 1px solid transparent;
+}
+
+.priority-alert-row--secondary {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.priority-alert-row--critical {
+  background: var(--alert-crimson);
+  color: var(--surface-paper);
+  border-bottom-color: var(--alert-crimson-dark);
+}
+
+.priority-alert-row--warning {
+  background: var(--accent-ochre-soft);
+  color: var(--accent-ochre-dark);
+  border-bottom-color: var(--accent-ochre-border);
+}
+
+.priority-alert-row--warning.priority-alert-row--secondary {
+  border-top-color: var(--accent-ochre-border);
+}
+
+.priority-alert-row--info {
+  background: var(--info);
+  color: var(--surface-paper);
+  border-bottom-color: rgba(3, 105, 161, 0.35);
+}
+
+.priority-alert-row--neutral {
+  background: var(--ink-secondary);
+  color: var(--surface-paper);
+  border-bottom-color: rgba(16, 42, 36, 0.25);
+}
+
+.priority-alert-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.priority-alert-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.priority-alert-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.priority-alert-text {
+  min-width: 0;
+}
+
+.priority-alert-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.priority-alert-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.priority-alert-cta:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.priority-alert-cta:active {
+  transform: scale(0.98);
+}
+
+.priority-alert-row--warning .priority-alert-cta {
+  background: var(--accent-ochre-dark);
+  color: var(--surface-paper);
+  border-color: transparent;
+}
+
+.priority-alert-row--warning .priority-alert-cta:hover {
+  background: var(--accent-ochre);
+}
+
+.priority-alert-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 4px 6px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.priority-alert-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.16);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: background 0.15s ease;
+}
+
+.priority-alert-more-btn:hover {
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.priority-alert-row--warning .priority-alert-more-btn {
+  background: rgba(146, 64, 14, 0.12);
+  border-color: var(--accent-ochre-border);
+}
+
+.priority-alert-dismiss {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+.priority-alert-dismiss:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 768px) {
+  .priority-alert-row {
+    padding: 10px 14px;
+  }
+  .priority-alert-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .priority-alert-body {
+    flex-basis: auto;
+  }
+}
