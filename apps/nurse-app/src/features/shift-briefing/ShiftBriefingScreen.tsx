@@ -1,19 +1,45 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking } from 'react-native';
-import { MessageSquare, Navigation } from 'lucide-react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { MessageSquare, Navigation, X } from 'lucide-react-native';
+import { DEFAULT_CANCELLATION_PENALTY_RATE } from '@healthcare-system/shared';
 import { showToast } from '../../components/Toast';
 import { requestLocationNow } from '../../lib/location';
 import { tokens } from '../../styles/tokens';
+import { CANCEL_FREE_HOURS, TRUST_CANCEL_EARLY, TRUST_CANCEL_LATE } from '../../lib/policy-text';
 import { getConversation, subscribeConversation } from '../chat/chat.api';
 import { CHAT_LABELS } from '../chat/chat-labels';
 import { countUnreadMessages } from '../chat/useConversation';
 import { getTravelState, startTravel } from '../shifts/travel.api';
+import {
+  getNurseCancelPreview,
+  nurseCancelBooking,
+  type NurseCancelPreview,
+  type NurseCancelResult,
+} from '../shifts/nurse-cancel.api';
 
 function formatVnClock(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
+
+const CANCEL_REASONS = [
+  'Lý do sức khỏe / việc gia đình đột xuất',
+  'Trùng lịch ca làm việc khác',
+  'Khoảng cách di chuyển không phù hợp',
+  'Lý do khác',
+];
 
 interface ShiftBriefingScreenProps {
   bookingId?: string;
@@ -30,6 +56,7 @@ interface ShiftBriefingScreenProps {
   unreadChatCount?: number;
   onOpenChat?: () => void;
   onProceedToCheckIn: () => void;
+  onShiftCancelled?: (result: NurseCancelResult) => void;
   onBack: () => void;
 }
 
@@ -48,12 +75,22 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
   unreadChatCount,
   onOpenChat,
   onProceedToCheckIn,
+  onShiftCancelled,
   onBack,
 }) => {
   const [fetchedUnread, setFetchedUnread] = useState(0);
   const [travelStartedAt, setTravelStartedAt] = useState<string | null>(null);
   const [travelBusy, setTravelBusy] = useState(false);
   const [travelError, setTravelError] = useState<string | null>(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelPreview, setCancelPreview] = useState<NurseCancelPreview | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [cancelReason, setCancelReason] = useState(CANCEL_REASONS[0]);
+  const [cancelNote, setCancelNote] = useState('');
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
+
+  const penaltyPercent = Math.round(DEFAULT_CANCELLATION_PENALTY_RATE * 100);
 
   useEffect(() => {
     if (!bookingId) return;
@@ -109,6 +146,56 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
   const handleOpenDirections = () => {
     const query = encodeURIComponent(patientAddress);
     Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${query}`);
+  };
+
+  const handleOpenCancelModal = () => {
+    if (!bookingId) return;
+    setShowCancelModal(true);
+    setCancelError(null);
+    setCancelPreview(null);
+    setLoadingPreview(true);
+    void getNurseCancelPreview(bookingId).then((res) => {
+      setLoadingPreview(false);
+      if (res.success) {
+        setCancelPreview(res.data);
+      } else {
+        setCancelError(res.message);
+      }
+    });
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!bookingId || cancelBusy) return;
+    setCancelBusy(true);
+    setCancelError(null);
+    const reason = `${cancelReason}${cancelNote.trim() ? ` — ${cancelNote.trim()}` : ''}`;
+    const res = await nurseCancelBooking(bookingId, reason);
+    setCancelBusy(false);
+    if (!res.success) {
+      setCancelError(res.message);
+      return;
+    }
+    const r = res.data;
+    setShowCancelModal(false);
+    const summary =
+      `Đã hủy ca ${r.bookingCode || bookingCode}. Điểm uy tín ${r.trustScoreDelta} (còn ${r.trustScore})` +
+      (r.fine > 0 ? `, trừ ${r.fine.toLocaleString('vi-VN')}đ từ ký quỹ.` : ', không phạt tiền.') +
+      (r.suspended
+        ? ' Tài khoản tạm ngưng nhận ca vì điểm uy tín dưới ngưỡng — liên hệ CSKH.'
+        : ' Hệ thống đang tìm điều dưỡng thay thế.');
+
+    Alert.alert('Đã hủy ca trực', summary, [
+      {
+        text: 'Đóng',
+        onPress: () => {
+          if (onShiftCancelled) {
+            onShiftCancelled(r);
+          } else {
+            onBack();
+          }
+        },
+      },
+    ]);
   };
 
   return (
@@ -222,6 +309,156 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
       <TouchableOpacity style={styles.primaryBtn} onPress={onProceedToCheckIn}>
         <Text style={styles.primaryBtnText}>Tôi đã tới nơi, điểm danh vào ca</Text>
       </TouchableOpacity>
+
+      {bookingId ? (
+        <View style={styles.cancelCard}>
+          <Text style={styles.cancelCardHeading}>Hủy ca này</Text>
+          <Text style={styles.cancelCardBody}>
+            Hủy trước giờ hẹn trên {CANCEL_FREE_HOURS} giờ: −{TRUST_CANCEL_EARLY} điểm uy tín, không phạt tiền.
+            {'\n'}
+            Hủy trong vòng {CANCEL_FREE_HOURS} giờ trước ca: −{TRUST_CANCEL_LATE} điểm uy tín, trừ {penaltyPercent}% giá trị ca từ ký quỹ.
+          </Text>
+          <TouchableOpacity
+            style={styles.cancelTriggerBtn}
+            onPress={handleOpenCancelModal}
+            accessibilityRole="button"
+            accessibilityLabel="Hủy ca"
+          >
+            <Text style={styles.cancelTriggerBtnText}>Hủy ca</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
+      <Modal
+        visible={showCancelModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!cancelBusy) setShowCancelModal(false);
+        }}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Xác nhận hủy ca</Text>
+              <TouchableOpacity
+                onPress={() => setShowCancelModal(false)}
+                disabled={cancelBusy}
+                style={styles.modalCloseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Đóng hộp thoại hủy ca"
+              >
+                <X size={20} color={tokens.colors.inkSecondary} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.modalBody} keyboardShouldPersistTaps="handled">
+              <View style={styles.previewBox}>
+                {loadingPreview ? (
+                  <View style={styles.previewLoadingRow}>
+                    <ActivityIndicator size="small" color={tokens.colors.alertCrimson} />
+                    <Text style={styles.previewText}>Đang tính mức phạt và điểm uy tín...</Text>
+                  </View>
+                ) : cancelPreview ? (
+                  <Text style={styles.previewText}>
+                    Còn khoảng{' '}
+                    <Text style={styles.previewStrong}>
+                      {Math.max(0, Math.floor(cancelPreview.hoursBeforeStart))} giờ
+                    </Text>{' '}
+                    tới giờ hẹn. Hủy bây giờ:{' '}
+                    <Text style={styles.previewStrong}>{cancelPreview.trustScoreDelta} điểm uy tín</Text>
+                    {cancelPreview.fine > 0 ? (
+                      <>
+                        {' '}và bị trừ{' '}
+                        <Text style={styles.previewStrong}>
+                          {cancelPreview.finePercent}% ({cancelPreview.fine.toLocaleString('vi-VN')}đ)
+                        </Text>{' '}
+                        từ ký quỹ.
+                      </>
+                    ) : (
+                      <>
+                        , <Text style={styles.previewStrong}>không phạt tiền</Text> (hủy trước{' '}
+                        {cancelPreview.freeHours} giờ).
+                      </>
+                    )}
+                  </Text>
+                ) : (
+                  <Text style={styles.previewText}>
+                    Hủy ca sau khi đã xác nhận sẽ ảnh hưởng tới{' '}
+                    <Text style={styles.previewStrong}>
+                      Điểm uy tín (−{TRUST_CANCEL_EARLY} đến −{TRUST_CANCEL_LATE} điểm)
+                    </Text>{' '}
+                    và có thể bị trừ{' '}
+                    <Text style={styles.previewStrong}>{penaltyPercent}% giá trị ca</Text> nếu hủy trong vòng{' '}
+                    {CANCEL_FREE_HOURS} giờ trước giờ hẹn.
+                  </Text>
+                )}
+              </View>
+
+              {cancelError ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>{cancelError}</Text>
+                </View>
+              ) : null}
+
+              <Text style={styles.fieldLabel}>Lý do hủy ca</Text>
+              <View style={styles.reasonList}>
+                {CANCEL_REASONS.map((reason) => {
+                  const selected = cancelReason === reason;
+                  return (
+                    <TouchableOpacity
+                      key={reason}
+                      style={[styles.reasonOption, selected && styles.reasonOptionSelected]}
+                      onPress={() => setCancelReason(reason)}
+                      disabled={cancelBusy}
+                    >
+                      <Text
+                        style={[
+                          styles.reasonOptionText,
+                          selected && styles.reasonOptionTextSelected,
+                        ]}
+                      >
+                        {reason}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.fieldLabel}>Ghi chú thêm cho điều phối viên (tùy chọn)</Text>
+              <TextInput
+                style={styles.noteInput}
+                multiline
+                numberOfLines={3}
+                placeholder="Mô tả ngắn để bộ phận điều phối sắp xếp điều dưỡng thay thế..."
+                placeholderTextColor={tokens.colors.inkMuted}
+                value={cancelNote}
+                onChangeText={setCancelNote}
+                editable={!cancelBusy}
+              />
+            </ScrollView>
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={styles.keepShiftBtn}
+                onPress={() => setShowCancelModal(false)}
+                disabled={cancelBusy}
+              >
+                <Text style={styles.keepShiftBtnText}>Giữ lại ca này</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.confirmCancelBtn, cancelBusy && styles.btnDisabled]}
+                onPress={() => void handleConfirmCancel()}
+                disabled={cancelBusy}
+              >
+                <Text style={styles.confirmCancelBtnText}>
+                  {cancelBusy ? 'Đang hủy...' : 'Xác nhận hủy ca'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 };
@@ -387,6 +624,189 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: tokens.colors.onAccent,
   },
+  cancelCard: {
+    backgroundColor: tokens.colors.paper,
+    borderWidth: 1,
+    borderColor: tokens.colors.alertCrimsonBorder,
+    borderRadius: 14,
+    padding: 16,
+    marginTop: 16,
+  },
+  cancelCardHeading: {
+    fontSize: tokens.type.bodyLg,
+    fontWeight: '700',
+    color: tokens.colors.alertCrimson,
+    marginBottom: 6,
+  },
+  cancelCardBody: {
+    fontSize: tokens.type.body,
+    color: tokens.colors.inkSecondary,
+    lineHeight: 22,
+    marginBottom: 12,
+  },
+  cancelTriggerBtn: {
+    height: tokens.spacing.touchTargetMin,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: tokens.colors.alertCrimsonBorder,
+    backgroundColor: tokens.colors.alertCrimsonSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelTriggerBtnText: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.alertCrimson,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(16, 42, 36, 0.55)',
+    justifyContent: 'center',
+    padding: 18,
+  },
+  modalCard: {
+    backgroundColor: tokens.colors.paper,
+    borderRadius: 16,
+    maxHeight: '85%',
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: tokens.colors.borderHairline,
+  },
+  modalTitle: {
+    fontSize: tokens.type.title,
+    fontWeight: '700',
+    color: tokens.colors.alertCrimson,
+  },
+  modalCloseBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalBody: {
+    paddingHorizontal: 18,
+    paddingTop: 14,
+  },
+  previewBox: {
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: tokens.colors.alertCrimsonSoft,
+    borderWidth: 1,
+    borderColor: tokens.colors.alertCrimsonBorder,
+    marginBottom: 14,
+  },
+  previewLoadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  previewText: {
+    fontSize: tokens.type.body,
+    color: tokens.colors.alertCrimsonDark,
+    lineHeight: 22,
+  },
+  previewStrong: {
+    fontWeight: '700',
+    color: tokens.colors.alertCrimsonDark,
+  },
+  errorBox: {
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: tokens.colors.alertCrimsonSoft,
+    borderWidth: 1,
+    borderColor: tokens.colors.alertCrimson,
+    marginBottom: 12,
+  },
+  errorText: {
+    fontSize: tokens.type.body,
+    color: tokens.colors.alertCrimson,
+    fontWeight: '600',
+  },
+  fieldLabel: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.inkPrimary,
+    marginBottom: 8,
+  },
+  reasonList: {
+    gap: 8,
+    marginBottom: 14,
+  },
+  reasonOption: {
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    backgroundColor: tokens.colors.canvas,
+  },
+  reasonOptionSelected: {
+    borderColor: tokens.colors.alertCrimson,
+    backgroundColor: tokens.colors.alertCrimsonSoft,
+  },
+  reasonOptionText: {
+    fontSize: tokens.type.body,
+    color: tokens.colors.inkPrimary,
+  },
+  reasonOptionTextSelected: {
+    color: tokens.colors.alertCrimsonDark,
+    fontWeight: '700',
+  },
+  noteInput: {
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    borderRadius: 10,
+    backgroundColor: tokens.colors.canvas,
+    padding: 12,
+    fontSize: tokens.type.body,
+    color: tokens.colors.inkPrimary,
+    minHeight: 76,
+    textAlignVertical: 'top',
+    marginBottom: 16,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: 10,
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.borderHairline,
+  },
+  keepShiftBtn: {
+    flex: 1,
+    height: tokens.spacing.touchTargetMin,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    backgroundColor: tokens.colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  keepShiftBtnText: {
+    fontSize: tokens.type.body,
+    fontWeight: '600',
+    color: tokens.colors.inkPrimary,
+  },
+  confirmCancelBtn: {
+    flex: 1,
+    height: tokens.spacing.touchTargetMin,
+    borderRadius: 10,
+    backgroundColor: tokens.colors.alertCrimson,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmCancelBtnText: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.onAccent,
+  },
   travelHint: {
     fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
@@ -421,6 +841,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
     lineHeight: 19,
+  },
+  btnDisabled: {
+    opacity: 0.65,
   },
 });
 

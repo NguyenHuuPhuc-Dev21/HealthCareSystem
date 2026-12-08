@@ -1,6 +1,7 @@
-import type { MobileShiftSummary } from '@healthcare-system/shared';
+import type { ConditionSurchargeView, MobileShiftSummary } from '@healthcare-system/shared';
 import { apiClient, ApiResponse } from '../../lib/api-client';
 import { env } from '../../lib/env';
+import { putFileToPresignedUrl } from '../../lib/upload';
 import { mockGetShiftById, mockGetShifts } from '../shifts/shifts.mock';
 import {
   enqueueAction,
@@ -9,7 +10,7 @@ import {
   type QueuedAction,
 } from './offline-queue';
 
-export type { MobileShiftSummary };
+export type { ConditionSurchargeView, MobileShiftSummary };
 
 export interface GetMyShiftsParams {
   status?: 'upcoming' | 'in_progress' | 'completed';
@@ -22,9 +23,11 @@ export interface PendingExtensionDto {
 }
 
 export interface MobileShiftExecutionState {
+  executionStatus?: string;
   assessmentCompleted?: boolean;
   mobilityStatus?: string;
   mismatchReported?: boolean;
+  conditionSurcharge?: ConditionSurchargeView | null;
   pendingExtension?: PendingExtensionDto | null;
   careActivities?: Array<{ id: string; title: string; completed: boolean }>;
   vitalSigns?: Array<{
@@ -122,6 +125,23 @@ export async function getShiftExecutionState(
   }
 
   return apiClient<MobileShiftExecutionState>(`/bookings/${bookingId}/shift-state`);
+}
+
+export async function getSurchargeStatus(
+  bookingId: string
+): Promise<ApiResponse<ConditionSurchargeView | null>> {
+  const res = await getShiftExecutionState(bookingId);
+  if (!res.success) {
+    return {
+      success: false,
+      data: null,
+      error: res.error,
+    };
+  }
+  return {
+    success: true,
+    data: res.data?.conditionSurcharge ?? null,
+  };
 }
 
 /**
@@ -380,10 +400,27 @@ export async function respondToExtension(
   }
 }
 
+function inferEvidenceContentType(uri: string): string {
+  const clean = uri.split('?')[0].toLowerCase();
+  if (clean.endsWith('.png')) return 'image/png';
+  if (clean.endsWith('.webp')) return 'image/webp';
+  return 'image/jpeg';
+}
+
 export async function rejectInvalidPrescription(
   bookingId: string,
   payload: MobileRejectPrescriptionPayload
 ): Promise<ShiftMutationResult> {
+  if (!payload.evidencePhotoUri) {
+    return {
+      success: false,
+      error: {
+        code: 'EVIDENCE_PHOTO_REQUIRED',
+        message: 'Bắt buộc phải chụp ảnh bằng chứng y lệnh không hợp lệ.',
+      },
+    };
+  }
+
   const online = await isNetworkConnected();
 
   if (!online) {
@@ -400,12 +437,62 @@ export async function rejectInvalidPrescription(
   }
 
   try {
+    const contentType = inferEvidenceContentType(payload.evidencePhotoUri);
+
+    // 1. Xin presigned URL để tải ảnh bằng chứng y lệnh không hợp lệ
+    const urlRes = await apiClient<{ objectKey: string; uploadUrl: string }>(
+      `/bookings/${bookingId}/reject-invalid-prescription/evidence-upload-url`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contentType }),
+      }
+    );
+
+    if (!urlRes.success || !urlRes.data) {
+      if (!urlRes.error?.code || urlRes.error?.code === 'NETWORK_ERROR') {
+        await enqueueAction({
+          bookingId,
+          type: 'REJECT_PRESCRIPTION',
+          payload,
+        });
+        return { success: true, isOfflineQueued: true };
+      }
+      return {
+        success: false,
+        error: {
+          code: urlRes.error.code,
+          message: urlRes.error.message || 'Không thể tạo liên kết tải ảnh bằng chứng.',
+        },
+      };
+    }
+
+    // 2. Đẩy ảnh bằng chứng lên kho lưu trữ qua presigned URL
+    const uploaded = await putFileToPresignedUrl(
+      urlRes.data.uploadUrl,
+      payload.evidencePhotoUri,
+      contentType
+    );
+    if (!uploaded) {
+      return {
+        success: false,
+        error: {
+          code: 'EVIDENCE_UPLOAD_FAILED',
+          message: 'Tải ảnh bằng chứng lên hệ thống thất bại. Vui lòng thử lại.',
+        },
+      };
+    }
+
+    // 3. Gửi báo cáo từ chối y lệnh với objectKey (không gửi raw URI)
     const res = await apiClient<MobileShiftExecutionState>(
       `/bookings/${bookingId}/reject-invalid-prescription`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bookingId, ...payload }),
+        body: JSON.stringify({
+          reason: payload.reason,
+          evidenceKey: urlRes.data.objectKey,
+        }),
       }
     );
 
@@ -413,7 +500,7 @@ export async function rejectInvalidPrescription(
       await enqueueAction({
         bookingId,
         type: 'REJECT_PRESCRIPTION',
-        payload,
+        payload: { reason: payload.reason, evidenceKey: urlRes.data.objectKey },
       });
       return { success: true, isOfflineQueued: true };
     }
@@ -427,6 +514,34 @@ export async function rejectInvalidPrescription(
     });
     return { success: true, isOfflineQueued: true };
   }
+}
+
+/**
+ * POST /bookings/:id/condition-mismatch/refuse — dừng ca không bị phạt sau khi đã báo tình trạng thực tế khác khai báo
+ * (gia đình từ chối phụ phí / quá hạn). Gia đình được hoàn 100%, điều dưỡng nhận hỗ trợ đi lại.
+ */
+export async function refuseAfterMismatch(
+  bookingId: string,
+  reason?: string
+): Promise<{ success: boolean; message: string; data?: MobileShiftExecutionState }> {
+  if (env.useMockShifts) {
+    return { success: true, message: 'Đã dừng ca (mock).' };
+  }
+  const res = await apiClient<MobileShiftExecutionState>(
+    `/bookings/${bookingId}/condition-mismatch/refuse`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(
+        reason && reason.trim().length >= 5 ? { reason: reason.trim() } : {}
+      ),
+    }
+  );
+  return {
+    success: res.success,
+    message: res.success ? 'Đã dừng ca, không bị phạt.' : res.error?.message || 'Dừng ca thất bại',
+    data: res.data,
+  };
 }
 
 /**
@@ -541,12 +656,42 @@ export async function executeQueuedShiftAction(action: QueuedAction): Promise<bo
         return res.success;
       }
       case 'REJECT_PRESCRIPTION': {
+        let evidenceKey: string | undefined = action.payload?.evidenceKey;
+        if (!evidenceKey && action.payload?.evidencePhotoUri) {
+          const contentType = inferEvidenceContentType(action.payload.evidencePhotoUri);
+          const urlRes = await apiClient<{ objectKey: string; uploadUrl: string }>(
+            `/bookings/${action.bookingId}/reject-invalid-prescription/evidence-upload-url`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contentType }),
+            }
+          );
+          if (!urlRes.success || !urlRes.data) {
+            return false;
+          }
+          const uploaded = await putFileToPresignedUrl(
+            urlRes.data.uploadUrl,
+            action.payload.evidencePhotoUri,
+            contentType
+          );
+          if (!uploaded) {
+            return false;
+          }
+          evidenceKey = urlRes.data.objectKey;
+        }
+        if (!evidenceKey) {
+          return false;
+        }
         const res = await apiClient(
           `/bookings/${action.bookingId}/reject-invalid-prescription`,
           {
             method: 'POST',
             headers,
-            body: JSON.stringify({ bookingId: action.bookingId, ...action.payload }),
+            body: JSON.stringify({
+              reason: action.payload.reason,
+              evidenceKey,
+            }),
           }
         );
         return res.success;
