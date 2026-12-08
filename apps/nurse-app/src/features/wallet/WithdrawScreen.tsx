@@ -35,6 +35,7 @@ import { formatDateTime, formatVND } from '../../lib/formatters';
 import type { ActiveStackParamList } from '../../navigation/types';
 import { tokens } from '../../styles/tokens';
 import { AmountKeypadInput } from './components/AmountKeypadInput';
+import { BankAccountModal } from './components/BankAccountModal';
 import { useWalletSummary } from './useWalletSummary';
 import {
   generateUUID,
@@ -60,6 +61,7 @@ export const WithdrawScreen: React.FC<Props> = ({ navigation }) => {
 
   // Confirmation modal state
   const [confirmModalOpen, setConfirmModalOpen] = useState<boolean>(false);
+  const [bankModalOpen, setBankModalOpen] = useState<boolean>(false);
   const [idempotencyKey, setIdempotencyKey] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
@@ -109,10 +111,8 @@ export const WithdrawScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleOpenConfirmModal = () => {
     if (!bankAccount) {
-      Alert.alert(
-        'Chưa có tài khoản nhận tiền',
-        'Vui lòng liên hệ Admin để đăng ký tài khoản ngân hàng trước khi rút tiền.'
-      );
+      setInputError('Vui lòng thêm tài khoản ngân hàng nhận tiền trước khi rút.');
+      setBankModalOpen(true);
       return;
     }
 
@@ -267,7 +267,21 @@ export const WithdrawScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* 2. Thẻ tài khoản nhận tiền */}
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Tài khoản nhận tiền</Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitleInline}>Tài khoản nhận tiền</Text>
+            {bankAccount ? (
+              <TouchableOpacity
+                style={styles.updateBankBtn}
+                onPress={() => setBankModalOpen(true)}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Cập nhật tài khoản ngân hàng"
+                testID="withdraw-update-bank-btn"
+              >
+                <Text style={styles.updateBankBtnText}>Cập nhật</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
           {bankAccount ? (
             <View style={styles.bankAccountRow} testID="withdraw-bank-account-card">
               <View style={styles.bankIconWrap}>
@@ -289,13 +303,25 @@ export const WithdrawScreen: React.FC<Props> = ({ navigation }) => {
             </View>
           ) : (
             <View style={styles.emptyBankCard} testID="withdraw-no-bank-account">
-              <AlertTriangle size={24} color={tokens.colors.accentOchre} />
-              <View style={styles.emptyBankTextWrap}>
-                <Text style={styles.emptyBankTitle}>Chưa có tài khoản nhận tiền</Text>
-                <Text style={styles.emptyBankDesc}>
-                  Liên hệ Admin để đăng ký tài khoản nhận tiền
-                </Text>
+              <View style={styles.emptyBankTopRow}>
+                <AlertTriangle size={24} color={tokens.colors.accentOchre} />
+                <View style={styles.emptyBankTextWrap}>
+                  <Text style={styles.emptyBankTitle}>Chưa có tài khoản nhận tiền</Text>
+                  <Text style={styles.emptyBankDesc}>
+                    Thêm tài khoản ngân hàng chính chủ để có thể tạo yêu cầu rút tiền về tài khoản.
+                  </Text>
+                </View>
               </View>
+              <TouchableOpacity
+                style={styles.addBankBtn}
+                onPress={() => setBankModalOpen(true)}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Thêm tài khoản ngân hàng"
+                testID="withdraw-add-bank-btn"
+              >
+                <Text style={styles.addBankBtnText}>Thêm tài khoản ngân hàng</Text>
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -495,6 +521,18 @@ export const WithdrawScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         </View>
       </Modal>
+
+      {/* Bank Account Modal */}
+      <BankAccountModal
+        visible={bankModalOpen}
+        initial={bankAccount}
+        onClose={() => setBankModalOpen(false)}
+        onSaved={(saved) => {
+          setBankAccount(saved);
+          setInputError(null);
+          setSuccessBanner('Đã lưu thông tin tài khoản ngân hàng nhận tiền.');
+        }}
+      />
     </SafeAreaView>
   );
 };
@@ -623,6 +661,31 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: tokens.colors.borderHairline,
   },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    gap: 8,
+  },
+  sectionTitleInline: {
+    fontSize: tokens.type.bodyLg,
+    fontWeight: '800',
+    color: tokens.colors.inkPrimary,
+  },
+  updateBankBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: tokens.radii.sm,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderStrong,
+    backgroundColor: tokens.colors.paper,
+  },
+  updateBankBtnText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.brandJade,
+  },
   sectionTitle: {
     fontSize: tokens.type.bodyLg,
     fontWeight: '800',
@@ -676,13 +739,16 @@ const styles = StyleSheet.create({
     color: tokens.colors.brandJadeDark,
   },
   emptyBankCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: tokens.colors.accentOchreSoft,
     borderRadius: tokens.radii.md,
     padding: 14,
     borderWidth: 1,
     borderColor: tokens.colors.accentOchre,
+    gap: 12,
+  },
+  emptyBankTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   emptyBankTextWrap: {
     marginLeft: 12,
@@ -697,6 +763,20 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.caption,
     color: tokens.colors.inkPrimary,
     marginTop: 2,
+    lineHeight: 18,
+  },
+  addBankBtn: {
+    backgroundColor: tokens.colors.brandJade,
+    borderRadius: tokens.radii.sm,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  addBankBtnText: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.onAccent,
   },
   submitBtn: {
     backgroundColor: tokens.colors.brandJade,

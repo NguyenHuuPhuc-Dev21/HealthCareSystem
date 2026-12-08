@@ -17,6 +17,7 @@ import {
   DocType,
   VerificationStatus,
   type MobileShiftSummary,
+  type TimeOffException,
 } from '@healthcare-system/shared';
 import {
   AlertTriangle,
@@ -37,6 +38,10 @@ import { useOptionalNotifications } from '../notifications/NotificationContext';
 import { NOTIFICATION_LABELS } from '../notifications/notification-labels';
 import { getGphnAlertInfo } from '../credentials/credentials.api';
 import { getMyShifts } from '../active-shift/active-shift.api';
+import {
+  findActiveTimeOff,
+  getAvailabilities,
+} from '../availability/availability.api';
 import { DEV_SAMPLE_SHIFT } from '../shifts/shifts.mock';
 import { useRadar } from '../radar/RadarContext';
 import { createSimulatedRadarOffer } from '../radar/radar.mock';
@@ -76,7 +81,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onCaptureLivePhoto,
 }) => {
   const { session } = useAuth();
-  const { isOnline, toggleOnline, triggerRadarOffer } = useRadar();
+  const { isOnline, toggleOnline, setOnlineStatus, triggerRadarOffer } = useRadar();
   const { summary: walletSummary } = useWalletSummary();
   const notificationCtx = useOptionalNotifications();
   const unreadNotificationCount = notificationCtx?.unreadCount ?? 0;
@@ -91,6 +96,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   );
   const [loadingShift, setLoadingShift] = useState<boolean>(!initialShift);
   const [shiftLoadError, setShiftLoadError] = useState<string | null>(null);
+  const [activeTimeOff, setActiveTimeOff] = useState<TimeOffException | null>(null);
 
   const gphnCred = session?.credentials?.find((c) => c.doc_type === DocType.GPHN);
   const hasPendingGphn = Boolean(
@@ -135,6 +141,45 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   useEffect(() => {
     void loadAssignedShift();
   }, [loadAssignedShift]);
+
+  const loadActiveTimeOff = useCallback(async () => {
+    try {
+      const res = await getAvailabilities();
+      if (res.success && res.data) {
+        setActiveTimeOff(findActiveTimeOff(res.data.timeOff ?? []));
+      }
+    } catch {
+      // Ignore availability fetch error so home dashboard remains usable
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadActiveTimeOff();
+    if (typeof navigation?.addListener === 'function') {
+      return navigation.addListener('focus', () => {
+        void loadActiveTimeOff();
+      });
+    }
+    return undefined;
+  }, [loadActiveTimeOff, navigation]);
+
+  useEffect(() => {
+    if (activeTimeOff && isOnline) {
+      void setOnlineStatus(false);
+    }
+  }, [activeTimeOff, isOnline, setOnlineStatus]);
+
+  const isTimeOffActive = activeTimeOff !== null;
+  const effectiveOnline = isOnline && !isTimeOffActive;
+  const timeOffWindowLabel = useMemo(() => {
+    if (!activeTimeOff) return '';
+    const start = activeTimeOff.startTime.slice(0, 5);
+    const end = activeTimeOff.endTime.slice(0, 5);
+    if (start === '00:00' && (end === '23:59' || end === '24:00')) {
+      return 'cả ngày hôm nay';
+    }
+    return `${start} – ${end}`;
+  }, [activeTimeOff]);
 
   const gphnIsBlocking = alertInfo.status !== 'VALID' && alertInfo.status !== 'NONE';
   const gphnCardNode = (
@@ -310,6 +355,34 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Cảnh báo GPHN chặn việc — đặt ngay sau ca hôm nay */}
         {gphnIsBlocking && gphnCardNode}
         <Text style={styles.sectionLabel}>Tài khoản & sẵn sàng</Text>
+        {/* Banner tự động tạm tắt Radar trong ngày nghỉ */}
+        {isTimeOffActive && (
+          <View style={styles.timeOffBanner} testID="home-time-off-banner">
+            <View style={styles.timeOffBannerTop}>
+              <Calendar size={18} color={tokens.colors.accentOchre} />
+              <View style={styles.timeOffBannerBody}>
+                <Text style={styles.timeOffBannerTitle}>
+                  Radar tự động tạm tắt ({timeOffWindowLabel})
+                </Text>
+                <Text style={styles.timeOffBannerDesc}>
+                  Bạn đang trong khung giờ nghỉ đã đăng ký. Hệ thống tự tạm dừng nhận ca khẩn cấp để không làm phiền.
+                </Text>
+              </View>
+            </View>
+            <TouchableOpacity
+              style={styles.timeOffBannerLink}
+              onPress={() => navigation.navigate('Availability')}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Quản lý lịch nghỉ"
+              testID="home-time-off-availability-link"
+            >
+              <Text style={styles.timeOffBannerLinkText}>Quản lý lịch nghỉ</Text>
+              <ChevronRight size={16} color={tokens.colors.accentOchreDark} />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Công tắc Sẵn sàng nhận ca (Online / Offline) */}
         <View style={styles.onlineCard}>
           <View style={styles.onlineLeft}>
@@ -318,31 +391,56 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <View
                 style={[
                   styles.statusPill,
-                  isOnline ? styles.statusPillOnline : styles.statusPillOffline,
+                  effectiveOnline
+                    ? styles.statusPillOnline
+                    : isTimeOffActive
+                    ? styles.statusPillTimeOff
+                    : styles.statusPillOffline,
                 ]}
               >
                 <Text
                   style={[
                     styles.statusPillText,
-                    isOnline ? styles.statusPillTextOnline : styles.statusPillTextOffline,
+                    effectiveOnline
+                      ? styles.statusPillTextOnline
+                      : isTimeOffActive
+                      ? styles.statusPillTextTimeOff
+                      : styles.statusPillTextOffline,
                   ]}
                 >
-                  {isOnline ? '● Sẵn sàng' : '○ Đang nghỉ'}
+                  {isTimeOffActive
+                    ? '○ Ngày nghỉ'
+                    : effectiveOnline
+                    ? '● Sẵn sàng'
+                    : '○ Đang nghỉ'}
                 </Text>
               </View>
             </View>
             <Text style={styles.onlineDesc}>
-              {isOnline
+              {isTimeOffActive
+                ? 'Hôm nay bạn đang đăng ký ngày nghỉ — Radar tự động tạm tắt để không làm phiền.'
+                : effectiveOnline
                 ? 'Bật để Radar và khách hàng thấy bạn đang rảnh.'
                 : 'Đã tắt nhận ca. Bạn sẽ không nhận thông báo ca gấp Radar.'}
             </Text>
           </View>
           <Switch
-            value={isOnline}
-            onValueChange={() => void toggleOnline()}
+            value={effectiveOnline}
+            disabled={isTimeOffActive}
+            onValueChange={() => {
+              if (isTimeOffActive) {
+                Alert.alert(
+                  'Đang trong ngày nghỉ',
+                  'Hôm nay bạn đang đăng ký ngày nghỉ — Radar tự động tạm tắt để không làm phiền.'
+                );
+                return;
+              }
+              void toggleOnline();
+            }}
             trackColor={{ false: tokens.colors.borderStrong, true: tokens.colors.brandJade }}
             thumbColor="#FFFFFF"
             accessibilityLabel="Công tắc sẵn sàng nhận ca"
+            testID="home-radar-switch"
           />
         </View>
 
@@ -352,7 +450,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <TouchableOpacity
               style={styles.devBtnRadar}
               onPress={() => {
-                if (!isOnline) {
+                if (isTimeOffActive) {
+                  Alert.alert(
+                    'Đang trong ngày nghỉ',
+                    'Radar đang tự động tạm tắt vì bạn có lịch nghỉ đang hiệu lực.'
+                  );
+                  return;
+                }
+                if (!effectiveOnline) {
                   Alert.alert(
                     'Chế độ nghỉ',
                     'Bạn đang ở chế độ nghỉ (Offline). Hãy bật "Sẵn sàng nhận ca" để nhận Radar!'
@@ -824,6 +929,9 @@ const styles = StyleSheet.create({
   statusPillOffline: {
     backgroundColor: tokens.colors.subtle,
   },
+  statusPillTimeOff: {
+    backgroundColor: tokens.colors.accentOchreSoft,
+  },
   statusPillText: {
     fontSize: tokens.type.caption,
     fontWeight: '700',
@@ -833,6 +941,54 @@ const styles = StyleSheet.create({
   },
   statusPillTextOffline: {
     color: tokens.colors.inkSecondary,
+  },
+  statusPillTextTimeOff: {
+    color: tokens.colors.accentOchreDark,
+  },
+  timeOffBanner: {
+    backgroundColor: tokens.colors.accentOchreSoft,
+    borderWidth: 1,
+    borderColor: tokens.colors.accentOchreBorder,
+    borderRadius: tokens.radii.md,
+    padding: 14,
+    marginBottom: 12,
+    gap: 10,
+  },
+  timeOffBannerTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  timeOffBannerBody: {
+    flex: 1,
+  },
+  timeOffBannerTitle: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.accentOchreDark,
+    marginBottom: 2,
+  },
+  timeOffBannerDesc: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.inkPrimary,
+    lineHeight: 18,
+  },
+  timeOffBannerLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: tokens.radii.sm,
+    backgroundColor: tokens.colors.paper,
+    borderWidth: 1,
+    borderColor: tokens.colors.accentOchreBorder,
+  },
+  timeOffBannerLinkText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.accentOchreDark,
   },
   devCard: {
     marginBottom: 12,

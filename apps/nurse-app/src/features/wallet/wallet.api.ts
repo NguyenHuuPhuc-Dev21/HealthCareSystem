@@ -25,6 +25,7 @@ let mockTransactionsState: WalletTransactionDto[] = [...INITIAL_TRANSACTIONS];
 let mockUpcomingState: UpcomingSettlementDto[] = [...INITIAL_UPCOMING_SETTLEMENTS];
 let mockEarningsState: EarningsPointDto[] = [...INITIAL_EARNINGS_WEEK];
 let mockPendingCommissionState = { ...PENDING_COMMISSION_SAMPLE };
+let mockBankAccountState: BankAccountDto | null = { ...INITIAL_BANK_ACCOUNT };
 
 export function resetWalletMockState(): void {
   mockSummaryState = { ...INITIAL_WALLET_SUMMARY };
@@ -32,6 +33,7 @@ export function resetWalletMockState(): void {
   mockUpcomingState = [...INITIAL_UPCOMING_SETTLEMENTS];
   mockEarningsState = [...INITIAL_EARNINGS_WEEK];
   mockPendingCommissionState = { ...PENDING_COMMISSION_SAMPLE };
+  mockBankAccountState = { ...INITIAL_BANK_ACCOUNT };
 }
 
 export function setMockWalletSummary(patch: Partial<WalletSummaryDto>): void {
@@ -252,9 +254,73 @@ export async function getPendingCommissionNotice(): Promise<{
 export async function getBankAccount(): Promise<ApiResponse<BankAccountDto | null>> {
   if (env.useMockWallet) {
     await delay(80);
-    return { success: true, data: { ...INITIAL_BANK_ACCOUNT } };
+    return { success: true, data: mockBankAccountState ? { ...mockBankAccountState } : null };
   }
 
   const res = await apiClient<BankAccountDto | null>('/nurse/bank-account');
   return { success: res.success, data: res.data ?? null, error: res.error };
+}
+
+export interface BankOptionDto {
+  code: string;
+  bin: string;
+  shortName: string;
+  name: string;
+}
+
+const MOCK_BANKS: BankOptionDto[] = [
+  { code: 'VCB', bin: '970436', shortName: 'Vietcombank', name: 'Ngân hàng TMCP Ngoại thương Việt Nam' },
+  { code: 'ICB', bin: '970415', shortName: 'VietinBank', name: 'Ngân hàng TMCP Công thương Việt Nam' },
+  { code: 'BIDV', bin: '970418', shortName: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển Việt Nam' },
+  { code: 'VBA', bin: '970405', shortName: 'Agribank', name: 'Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam' },
+  { code: 'TCB', bin: '970407', shortName: 'Techcombank', name: 'Ngân hàng TMCP Kỹ thương Việt Nam' },
+  { code: 'MB', bin: '970422', shortName: 'MBBank', name: 'Ngân hàng TMCP Quân đội' },
+  { code: 'ACB', bin: '970416', shortName: 'ACB', name: 'Ngân hàng TMCP Á Châu' },
+  { code: 'VPB', bin: '970432', shortName: 'VPBank', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng' },
+  { code: 'TPB', bin: '970423', shortName: 'TPBank', name: 'Ngân hàng TMCP Tiên Phong' },
+  { code: 'STB', bin: '970403', shortName: 'Sacombank', name: 'Ngân hàng TMCP Sài Gòn Thương Tín' },
+];
+
+export async function getBanks(): Promise<ApiResponse<BankOptionDto[]>> {
+  if (env.useMockWallet) {
+    await delay(80);
+    return { success: true, data: [...MOCK_BANKS] };
+  }
+
+  return apiClient<BankOptionDto[]>('/banks');
+}
+
+export interface UpsertBankAccountInput {
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+}
+
+export async function upsertBankAccount(
+  input: UpsertBankAccountInput
+): Promise<ApiResponse<BankAccountDto>> {
+  if (env.useMockWallet) {
+    await delay(100);
+    const cleanNum = input.accountNumber.trim();
+    const masked =
+      cleanNum.length > 4
+        ? `${'*'.repeat(cleanNum.length - 4)}${cleanNum.slice(-4)}`
+        : cleanNum;
+    const saved: BankAccountDto = {
+      bankName: input.bankName.trim(),
+      accountMasked: masked,
+      accountHolder: input.accountHolder.trim(),
+    };
+    mockBankAccountState = { ...saved };
+    return { success: true, data: saved };
+  }
+
+  return apiClient<BankAccountDto>('/nurse/bank-account', {
+    method: 'PUT',
+    body: JSON.stringify({
+      bankName: input.bankName.trim(),
+      accountNumber: input.accountNumber.trim(),
+      accountHolder: input.accountHolder.trim(),
+    }),
+  });
 }
