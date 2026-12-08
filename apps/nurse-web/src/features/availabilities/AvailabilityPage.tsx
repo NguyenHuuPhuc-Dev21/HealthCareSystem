@@ -155,11 +155,11 @@ export const AvailabilityPage: React.FC = () => {
                 </div>
             )}
 
-            {/* Layout 2 cột (1.35fr 1fr) */}
-            <div className="cols-2">
-                {/* CỘT TRÁI: Khung giờ rảnh hằng tuần */}
+            {/* Layout 1 cột gọn gàng */}
+            <div className="ui-stack-lg" style={{ maxWidth: 840 }}>
+                {/* Khung giờ rảnh hằng tuần + Nút Lưu */}
                 <div className="card" style={{ padding: '24px 26px' }}>
-                    <h3 style={{ color: 'var(--navy)', fontSize: 'var(--text-title)', marginBottom: '8px' }}>
+                    <h3 style={{ color: 'var(--ink-primary)', fontSize: 'var(--text-title)', marginBottom: '8px' }}>
                         Khung giờ rảnh hằng tuần
                     </h3>
 
@@ -361,12 +361,15 @@ export const AvailabilityPage: React.FC = () => {
                     <p className="avail-notice">
                         Hệ thống tự cộng thêm {DEFAULT_TRAVEL_BUFFER_MINUTES} phút đệm di chuyển giữa hai ca và tự chặn ca trùng giờ — bạn không thể bị xếp hai ca chồng nhau.
                     </p>
-                </div>
 
-                {/* CỘT PHẢI: Nút Lưu & Ca đã chốt sắp tới */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                    {/* Thẻ Lưu Lịch Rảnh (Save Action Card) */}
-                    <div className="card avail-save-card">
+                    {/* Hành động Lưu ngay dưới khung giờ rảnh */}
+                    <div
+                        style={{
+                            marginTop: 20,
+                            paddingTop: 18,
+                            borderTop: '1px solid var(--border-hairline)',
+                        }}
+                    >
                         {saveOk && (
                             <div className="alert-success" style={{ margin: '0 0 14px' }}>
                                 <CheckCircle2 size={18} /> Đã lưu lịch rảnh thành công.
@@ -378,22 +381,26 @@ export const AvailabilityPage: React.FC = () => {
                             </div>
                         )}
 
-                        <button
-                            type="button"
-                            className="btn btn-primary btn-block btn-lg"
-                            disabled={!dirty || saving}
-                            onClick={handleSave}
-                        >
-                            {saving ? 'Đang lưu lịch rảnh…' : dirty ? 'Lưu thay đổi lịch rảnh' : 'Lưu lịch rảnh'}
-                        </button>
-                        <p className="avail-save-card__hint">
-                            Lịch rảnh dùng để Radar &amp; Job Board gợi ý việc phù hợp; hệ thống tự chặn ca trùng giờ.
-                        </p>
+                        <div className="ui-row-between">
+                            <p className="ui-muted-note" style={{ maxWidth: 460 }}>
+                                Lịch rảnh dùng để Radar &amp; Job Board gợi ý việc phù hợp; hệ thống tự chặn ca trùng giờ.
+                            </p>
+                            <button
+                                type="button"
+                                className="btn btn-primary btn-lg"
+                                disabled={!dirty || saving}
+                                onClick={handleSave}
+                                style={{ minWidth: 210 }}
+                            >
+                                {saving ? 'Đang lưu lịch rảnh…' : dirty ? 'Lưu thay đổi lịch rảnh' : 'Lưu lịch rảnh'}
+                            </button>
+                        </div>
                     </div>
+                </div>
 
-                    {/* Thẻ Ca đã chốt sắp tới (Booked Shifts Overlay) */}
-                    {bookings.length > 0 && (
-                        <div className="card avail-shifts-card">
+                {/* Thẻ Ca đã chốt sắp tới (Booked Shifts Overlay) */}
+                {bookings.length > 0 && (
+                    <div className="card avail-shifts-card">
                             <div className="avail-shifts-card__head">
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <h3 style={{ fontSize: 'var(--text-body-lg)', color: 'var(--navy)', margin: 0, fontWeight: 700 }}>
@@ -450,10 +457,9 @@ export const AvailabilityPage: React.FC = () => {
                                             </div>
                                         </div>
                                     ))}
-                            </div>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
 
             {/* Sticky Save Dock when unsaved edits exist */}
