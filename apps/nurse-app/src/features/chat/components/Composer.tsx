@@ -7,23 +7,35 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Lock, Send } from 'lucide-react-native';
+import { Image as ImageIcon, Lock, Send } from 'lucide-react-native';
+import {
+  launchCamera,
+  launchImageLibrary,
+  type ImagePickerResponse,
+} from 'react-native-image-picker';
 import { detectOffPlatformContact } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
+import type { ChatImageInput } from '../chat.api';
 import { CHAT_CONFIG, CHAT_LABELS } from '../chat-labels';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 export interface ComposerProps {
   isOpen: boolean;
   closedReason?: string;
   onSend: (content: string) => Promise<boolean> | boolean | void;
+  onSendImage?: (file: ChatImageInput) => Promise<boolean> | boolean | void;
 }
 
 export const Composer: React.FC<ComposerProps> = ({
   isOpen,
   closedReason,
   onSend,
+  onSendImage,
 }) => {
   const [text, setText] = useState('');
+  const [imageError, setImageError] = useState<string | null>(null);
 
   if (!isOpen) {
     return (
@@ -72,9 +84,75 @@ export const Composer: React.FC<ComposerProps> = ({
     commitSend(trimmed);
   };
 
+  const handlePickerResult = (res: ImagePickerResponse) => {
+    if (res.didCancel || !res.assets?.length) return;
+    const asset = res.assets[0];
+    if (!asset?.uri) return;
+
+    setImageError(null);
+    if (asset.type && !ALLOWED_IMAGE_TYPES.includes(asset.type)) {
+      setImageError(CHAT_LABELS.imagePickErrorType);
+      return;
+    }
+    if (asset.fileSize && asset.fileSize > MAX_IMAGE_BYTES) {
+      setImageError(CHAT_LABELS.imagePickErrorSize);
+      return;
+    }
+
+    void onSendImage?.({
+      uri: asset.uri,
+      type: asset.type,
+      fileSize: asset.fileSize,
+    });
+  };
+
+  const handlePressAttachImage = () => {
+    if (!onSendImage) return;
+    setImageError(null);
+    Alert.alert(CHAT_LABELS.imagePickTitle, undefined, [
+      {
+        text: CHAT_LABELS.imagePickCamera,
+        onPress: () => {
+          void launchCamera({ mediaType: 'photo', quality: 0.8 }).then(
+            handlePickerResult
+          );
+        },
+      },
+      {
+        text: CHAT_LABELS.imagePickLibrary,
+        onPress: () => {
+          void launchImageLibrary({
+            mediaType: 'photo',
+            selectionLimit: 1,
+            quality: 0.8,
+          }).then(handlePickerResult);
+        },
+      },
+      {
+        text: CHAT_LABELS.imagePickCancel,
+        style: 'cancel',
+      },
+    ]);
+  };
+
   return (
     <View style={styles.container}>
+      {imageError ? (
+        <Text style={styles.imageErrorText} accessibilityRole="alert">
+          {imageError}
+        </Text>
+      ) : null}
       <View style={styles.inputRow}>
+        {onSendImage ? (
+          <TouchableOpacity
+            style={styles.attachBtn}
+            onPress={handlePressAttachImage}
+            accessibilityRole="button"
+            accessibilityLabel={CHAT_LABELS.imageAttachAccessibility}
+          >
+            <ImageIcon size={20} color={tokens.colors.inkSecondary} />
+          </TouchableOpacity>
+        ) : null}
         <TextInput
           style={styles.input}
           value={text}
@@ -141,6 +219,23 @@ const styles = StyleSheet.create({
   },
   sendBtnDisabled: {
     backgroundColor: tokens.colors.subtle,
+  },
+  attachBtn: {
+    minWidth: tokens.spacing.touchTargetMin,
+    minHeight: tokens.spacing.touchTargetMin,
+    borderRadius: tokens.radii.md,
+    backgroundColor: tokens.colors.canvas,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+  imageErrorText: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.alertCrimson,
+    marginBottom: 6,
+    fontWeight: '600',
   },
   lockedContainer: {
     backgroundColor: tokens.colors.subtle,

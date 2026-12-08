@@ -6,8 +6,10 @@ import {
   type SessionData,
   type VerifyOutcome,
 } from '@healthcare-system/shared';
-import { apiClient } from '../../lib/api-client';
+import { apiClient, setAuthToken } from '../../lib/api-client';
 import { env } from '../../lib/env';
+import { saveRefreshToken } from '../../lib/storage';
+import { getOnboardingStatus } from '../onboarding/onboarding.api';
 import * as mockAuth from './auth.mock';
 
 /**
@@ -100,8 +102,16 @@ export async function verifyOtp(phone: string, otp: string): Promise<ApiResponse
   }
 
   if (res.data.status === 'AUTHENTICATED') {
-    // Gọi buildSessionFromAuth để chuẩn hóa SessionData
-    const sessionRes = buildSessionFromAuth(res.data, null);
+    setAuthToken(res.data.tokens.accessToken);
+    if (res.data.tokens.refreshToken) {
+      await saveRefreshToken(res.data.tokens.refreshToken);
+    }
+
+    const statusRes = await getOnboardingStatus();
+    const onboardingStatus = statusRes.success ? statusRes.data : null;
+
+    // Gọi buildSessionFromAuth để chuẩn hóa SessionData kèm profile_status thật từ BE
+    const sessionRes = buildSessionFromAuth(res.data, onboardingStatus);
     if (!sessionRes.success) {
       return {
         success: false,

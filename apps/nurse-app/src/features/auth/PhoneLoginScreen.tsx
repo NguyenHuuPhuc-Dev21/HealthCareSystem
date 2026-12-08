@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -6,14 +6,16 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AlertCircle, ArrowRight } from 'lucide-react-native';
-import { AppButton, CareNestLogo, StatusBadge } from '../../components';
+import { AlertCircle, ArrowRight, Check } from 'lucide-react-native';
+import { AppButton, CareNestLogo, PolicyGateModal, StatusBadge } from '../../components';
 import { env } from '../../lib/env';
 import { IS_DEV } from '../../lib/hardware-providers';
+import { loadPolicyAcceptance, savePolicyAcceptance } from '../../lib/storage';
 import type { AuthStackParamList } from '../../navigation/types';
 import { tokens } from '../../styles/tokens';
 import { useAuth } from './AuthContext';
@@ -25,19 +27,51 @@ export const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   const { enterDevZone } = useAuth();
 
   const [phone, setPhone] = useState('');
+  const [policyAccepted, setPolicyAccepted] = useState(false);
+  const [showPolicyModal, setShowPolicyModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    void loadPolicyAcceptance().then((accepted) => {
+      if (mounted && accepted) {
+        setPolicyAccepted(true);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const cleanDigits = phone.replace(/[^0-9+]/g, '');
   const isValid = isValidVietnamesePhone(cleanDigits);
 
+  const handleTogglePolicy = () => {
+    setPolicyAccepted((prev) => {
+      const next = !prev;
+      if (next) {
+        void savePolicyAcceptance();
+        if (errorMessage) setErrorMessage(null);
+      }
+      return next;
+    });
+  };
+
   const handleRequestOtp = async () => {
+    if (!policyAccepted) {
+      setErrorMessage(
+        'Bạn cần đọc và đồng ý với Chính sách & Điều khoản nền tảng trước khi tiếp tục.'
+      );
+      return;
+    }
     if (!isValid || loading) return;
 
     setLoading(true);
     setErrorMessage(null);
 
     const normalized = normalizePhoneNumber(cleanDigits);
+    void savePolicyAcceptance();
 
     try {
       const res = await requestOtp(normalized);
@@ -141,24 +175,61 @@ export const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
               )}
             </View>
 
+            {/* Policy Consent Checkbox & Link */}
+            <View style={styles.policyRow}>
+              <TouchableOpacity
+                onPress={handleTogglePolicy}
+                style={[
+                  styles.checkboxBox,
+                  policyAccepted && styles.checkboxBoxChecked,
+                ]}
+                activeOpacity={0.75}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: policyAccepted }}
+                accessibilityLabel="Đồng ý với Chính sách và Điều khoản nền tảng CareNest"
+                testID="policy-checkbox"
+              >
+                {policyAccepted ? (
+                  <Check size={14} color={tokens.colors.onAccent} strokeWidth={3} />
+                ) : null}
+              </TouchableOpacity>
+              <Text style={styles.policyText} onPress={handleTogglePolicy}>
+                Tôi đã đọc và đồng ý với{' '}
+                <Text
+                  style={styles.policyLink}
+                  onPress={() => setShowPolicyModal(true)}
+                  accessibilityRole="link"
+                  testID="open-policy-modal-link"
+                >
+                  Điều khoản sử dụng, Chính sách bảo mật (Luật BVDLCN 91/2025 &amp; NĐ 356/2025) &amp; Quy tắc SLA.
+                </Text>
+              </Text>
+            </View>
+
             {/* Submit Button */}
             <AppButton
               label={loading ? 'Đang gửi mã...' : 'Nhận mã OTP'}
               icon={!loading ? <ArrowRight size={18} color="#FFFFFF" /> : undefined}
               iconPosition="right"
               onPress={handleRequestOtp}
-              disabled={!isValid || loading}
+              disabled={!isValid || !policyAccepted || loading}
               loading={loading}
               style={styles.submitBtn}
               testID="submit-phone-btn"
             />
-
-            {/* Small Print: Decree 13/2023 */}
-            <Text style={styles.smallPrint}>
-              Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng và chấp thuận việc xử lý dữ liệu cá nhân theo{' '}
-              <Text style={styles.smallPrintBold}>Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 &amp; NĐ 356/2025/NĐ-CP</Text>.
-            </Text>
           </View>
+
+          <PolicyGateModal
+            open={showPolicyModal}
+            mode="preview"
+            onAccept={() => {
+              setPolicyAccepted(true);
+              void savePolicyAcceptance();
+              if (errorMessage) setErrorMessage(null);
+            }}
+            onClose={() => setShowPolicyModal(false)}
+          />
 
           {/* Dev Quick Actions (IS_DEV only) */}
           {IS_DEV ? (
@@ -340,21 +411,42 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     flex: 1,
   },
+  policyRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    marginBottom: 16,
+  },
+  checkboxBox: {
+    width: 22,
+    height: 22,
+    marginTop: 2,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: tokens.colors.borderStrong,
+    backgroundColor: tokens.colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxBoxChecked: {
+    borderColor: tokens.colors.brandJade,
+    backgroundColor: tokens.colors.brandJade,
+  },
+  policyText: {
+    flex: 1,
+    fontSize: tokens.type.body,
+    color: tokens.colors.inkPrimary,
+    lineHeight: 22,
+  },
+  policyLink: {
+    fontWeight: '700',
+    color: tokens.colors.brandJade,
+    textDecorationLine: 'underline',
+  },
   submitBtn: {
     minHeight: 56,
     borderRadius: tokens.radii.md,
     marginTop: 4,
-  },
-  smallPrint: {
-    fontSize: tokens.type.caption,
-    color: tokens.colors.inkMuted,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginTop: 20,
-  },
-  smallPrintBold: {
-    fontWeight: '700',
-    color: tokens.colors.inkSecondary,
   },
   devCard: {
     width: '100%',

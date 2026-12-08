@@ -15,6 +15,7 @@ import { DocType } from '@healthcare-system/shared';
 import { AppButton } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { createCameraProvider, type LiveCameraCaptureOptions } from '../../lib/hardware-providers';
+import { gphnDateErrors, localTodayIso } from '../../lib/gphn-fields';
 import { tokens } from '../../styles/tokens';
 import type { OnboardingStackParamList } from '../../navigation/types';
 import {
@@ -109,7 +110,7 @@ export const OnboardingWizardScreen: React.FC<Props> = ({ route, navigation }) =
     }
   };
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localTodayIso();
 
   // Điều kiện để được chuyển sang bước kế tiếp
   const canProceed = (): boolean => {
@@ -127,15 +128,15 @@ export const OnboardingWizardScreen: React.FC<Props> = ({ route, navigation }) =
       case 3: {
         if (!draft.hasGphn) return true;
         const isoDateRe = /^\d{4}-\d{2}-\d{2}$/;
+        const dateErr = gphnDateErrors(draft.gphnIssuedDate, draft.gphnExpiryDate, todayStr);
         const expiryValid =
           isoDateRe.test(draft.gphnExpiryDate) &&
           !Number.isNaN(Date.parse(draft.gphnExpiryDate)) &&
-          draft.gphnExpiryDate > todayStr;
+          !dateErr.expiry;
         const issuedValid =
-          !draft.gphnIssuedDate ||
-          (isoDateRe.test(draft.gphnIssuedDate) &&
-            !Number.isNaN(Date.parse(draft.gphnIssuedDate)) &&
-            draft.gphnExpiryDate > draft.gphnIssuedDate);
+          isoDateRe.test(draft.gphnIssuedDate) &&
+          !Number.isNaN(Date.parse(draft.gphnIssuedDate)) &&
+          !dateErr.issued;
         return (
           Boolean(draft.gphnUri) &&
           Boolean(draft.gphnNumber.trim()) &&

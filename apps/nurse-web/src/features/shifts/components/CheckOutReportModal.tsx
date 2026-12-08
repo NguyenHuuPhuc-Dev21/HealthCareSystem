@@ -372,8 +372,9 @@ export const CheckOutReportModal: React.FC<CheckOutReportModalProps> = ({
             </h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {completedActivities.map((act) => (
-                <span key={act.id} className="chip teal" style={{ fontSize: 'var(--text-caption)' }}>
-                  ✓ {act.title}
+                <span key={act.id} className="chip teal inline-icon-text" style={{ fontSize: 'var(--text-caption)' }}>
+                  <CheckCircle2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{act.title}</span>
                 </span>
               ))}
             </div>

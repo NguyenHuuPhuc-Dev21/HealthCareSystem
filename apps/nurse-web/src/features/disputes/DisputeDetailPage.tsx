@@ -327,8 +327,8 @@ export const DisputeDetailPage: React.FC = () => {
 
           {/* 2. Ý kiến phản hồi của điều dưỡng (Rebuttal) đã nộp */}
           {dispute.nurseRebuttal && (
-            <div className="card" style={{ padding: '22px 24px', background: '#F8FAF8', border: '1px solid #C6E2D8' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <div className="card ui-card-pad-lg ui-card-jade-soft">
+              <div className="ui-row" style={{ gap: 8, marginBottom: 10 }}>
                 <CheckCircle2 size={18} color="var(--brand-jade)" aria-hidden="true" />
                 <h3 style={{ margin: 0, fontSize: 'var(--text-body-lg)', fontWeight: 700, color: 'var(--ink-primary)' }}>
                   Văn bản phản hồi giải trình của Điều dưỡng
@@ -455,10 +455,13 @@ export const DisputeDetailPage: React.FC = () => {
 
               {/* Tác động tài chính & TrustScore */}
               {dispute.status === DisputeStatus.RESOLVED_NURSE ? (
-                <div style={{ fontSize: 'var(--text-body)', color: 'var(--brand-jade)', fontWeight: 600 }}>
-                  {isPenaltyAppeal
-                    ? `✓ Khoản phạt ${dispute.penaltyAmount?.toLocaleString('vi-VN')} đ đã được hoàn trả lại vào ví ký quỹ (giao dịch PENALTY_REVERSAL).`
-                    : `✓ Lệnh đóng băng thù lao đã được gỡ bỏ. ${NET_PERCENT}% thù lao ca trực đã được giải phóng vào ví của bạn.`}
+                <div className="inline-icon-text" style={{ fontSize: 'var(--text-body)', color: 'var(--brand-jade)', fontWeight: 600 }}>
+                  <CheckCircle2 size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    {isPenaltyAppeal
+                      ? `Khoản phạt ${dispute.penaltyAmount?.toLocaleString('vi-VN')} đ đã được hoàn trả lại vào ví ký quỹ (giao dịch PENALTY_REVERSAL).`
+                      : `Lệnh đóng băng thù lao đã được gỡ bỏ. ${NET_PERCENT}% thù lao ca trực đã được giải phóng vào ví của bạn.`}
+                  </span>
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

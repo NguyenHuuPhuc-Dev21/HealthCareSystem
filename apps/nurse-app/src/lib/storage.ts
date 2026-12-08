@@ -1,9 +1,10 @@
 import EncryptedStorage from 'react-native-encrypted-storage';
-import type { SessionData } from '@healthcare-system/shared';
+import { PLATFORM_POLICY_VERSION, type SessionData } from '@healthcare-system/shared';
 
 const ACCESS_TOKEN_KEY = 'carenest_access_token';
 const REFRESH_TOKEN_KEY = 'carenest_refresh_token';
 const SESSION_KEY = 'carenest_nurse_session';
+const POLICY_ACCEPTANCE_KEY = 'carenest_nurse_policy_pending';
 
 export async function saveAccessToken(token: string | null): Promise<void> {
   try {
@@ -69,6 +70,32 @@ export async function loadSession(): Promise<SessionData | null> {
     return raw ? (JSON.parse(raw) as SessionData) : null;
   } catch {
     return null;
+  }
+}
+
+export async function loadPolicyAcceptance(
+  version: string = PLATFORM_POLICY_VERSION
+): Promise<boolean> {
+  try {
+    const raw = await EncryptedStorage.getItem(POLICY_ACCEPTANCE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { version?: string; acceptedAt?: string };
+    return parsed?.version === version && Boolean(parsed?.acceptedAt);
+  } catch {
+    return false;
+  }
+}
+
+export async function savePolicyAcceptance(
+  version: string = PLATFORM_POLICY_VERSION
+): Promise<void> {
+  try {
+    await EncryptedStorage.setItem(
+      POLICY_ACCEPTANCE_KEY,
+      JSON.stringify({ version, acceptedAt: new Date().toISOString() })
+    );
+  } catch {
+    // Ignore when native encrypted storage is unavailable in unit tests
   }
 }
 

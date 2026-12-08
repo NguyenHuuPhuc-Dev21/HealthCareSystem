@@ -74,8 +74,8 @@ export const LocationBanner: React.FC = () => {
     <div
       role="alert"
       style={{
-        background: '#FEF3C7',
-        color: '#78350F',
+        background: 'var(--accent-ochre-soft)',
+        color: 'var(--accent-ochre-dark)',
         padding: '10px 20px',
         display: 'flex',
         alignItems: 'center',
@@ -84,7 +84,7 @@ export const LocationBanner: React.FC = () => {
         gap: 12,
         fontSize: 'var(--text-body)',
         fontWeight: 600,
-        borderBottom: '1px solid #FCD34D',
+        borderBottom: '1px solid var(--accent-ochre-border)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -102,7 +102,7 @@ export const LocationBanner: React.FC = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
-            background: '#78350F',
+            background: 'var(--accent-ochre-dark)',
             color: '#fff',
             border: 0,
             borderRadius: 8,

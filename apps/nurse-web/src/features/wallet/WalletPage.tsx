@@ -21,6 +21,7 @@ import {
   getWalletTransactions,
 } from './wallet.api';
 import { mockSetDepositScenario } from './wallet.mock';
+import { WalletBalancesSkeleton } from '../../components/Skeleton';
 import { BalanceCards } from './components/BalanceCards';
 import { EarningsChart } from './components/EarningsChart';
 import { UpcomingSettlements } from './components/UpcomingSettlements';
@@ -271,7 +272,11 @@ export const WalletPage: React.FC = () => {
         )}
 
         {/* 3 Thẻ số dư ví */}
-        {summary && <BalanceCards summary={summary} />}
+        {loading && !summary ? (
+          <WalletBalancesSkeleton />
+        ) : (
+          summary && <BalanceCards summary={summary} />
+        )}
 
         {/* Quick action buttons */}
         <div className="quick-acts" role="navigation" aria-label="Lối tắt thao tác ví">

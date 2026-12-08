@@ -12,10 +12,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AlertTriangle, ArrowLeft, CheckCircle2 } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft } from 'lucide-react-native';
 import { AppButton } from '../../components';
+import { GphnOptionField } from '../../components/GphnOptionField';
 import { useAuth } from '../auth/AuthContext';
 import { DocumentCaptureCard } from '../onboarding/components/DocumentCaptureCard';
+import {
+  GPHN_AUTHORITY_OPTIONS,
+  GPHN_SCOPE_OPTIONS,
+  gphnDateErrors,
+  localTodayIso,
+  nextDayIso,
+} from '../../lib/gphn-fields';
 import { createCameraProvider } from '../../lib/hardware-providers';
 import { tokens } from '../../styles/tokens';
 import type { ActiveStackParamList } from '../../navigation/types';
@@ -39,9 +47,11 @@ export const RenewGphnScreen: React.FC<RenewGphnScreenProps> = ({ navigation }) 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const isExpired = Boolean(expiryDate && expiryDate <= todayStr);
-  const isInvalidDateOrder = Boolean(issuedDate && expiryDate && expiryDate <= issuedDate);
+  const todayStr = localTodayIso();
+  const dateErr = gphnDateErrors(issuedDate, expiryDate, todayStr);
+  const minExpiryDate = nextDayIso(
+    issuedDate && issuedDate > todayStr ? issuedDate : todayStr
+  );
 
   const handleCapture = async () => {
     try {
@@ -85,16 +95,16 @@ export const RenewGphnScreen: React.FC<RenewGphnScreenProps> = ({ navigation }) 
       setErrorMessage('Vui lòng nhập ngày cấp GPHN (định dạng YYYY-MM-DD).');
       return;
     }
+    if (dateErr.issued) {
+      setErrorMessage(dateErr.issued);
+      return;
+    }
     if (!expiryDate.trim()) {
       setErrorMessage('Vui lòng nhập ngày hết hạn GPHN (định dạng YYYY-MM-DD).');
       return;
     }
-    if (expiryDate <= todayStr) {
-      setErrorMessage('Ngày hết hạn của GPHN mới phải sau ngày hôm nay.');
-      return;
-    }
-    if (issuedDate && expiryDate <= issuedDate) {
-      setErrorMessage('Ngày hết hạn phải sau ngày cấp GPHN.');
+    if (dateErr.expiry) {
+      setErrorMessage(dateErr.expiry);
       return;
     }
 
@@ -189,47 +199,48 @@ export const RenewGphnScreen: React.FC<RenewGphnScreenProps> = ({ navigation }) 
             />
           </View>
 
-          <View style={styles.fieldBox}>
-            <Text style={styles.fieldLabel}>
-              Cơ quan cấp <Text style={styles.requiredStar}>*</Text>
-            </Text>
-            <TextInput
-              style={styles.input}
-              value={issuingAuthority}
-              onChangeText={setIssuingAuthority}
-              placeholder="Ví dụ: Sở Y tế TP. Đà Nẵng"
-              placeholderTextColor={tokens.colors.inkMuted}
-              accessibilityLabel="Cơ quan cấp"
-            />
-          </View>
+          <GphnOptionField
+            label="Cơ quan cấp"
+            required
+            value={issuingAuthority}
+            onChangeText={setIssuingAuthority}
+            placeholder="Gõ hoặc chọn, vd. Sở Y tế TP. Đà Nẵng"
+            options={GPHN_AUTHORITY_OPTIONS}
+            modalTitle="Chọn cơ quan cấp GPHN"
+            accessibilityLabel="Cơ quan cấp"
+          />
 
-          <View style={styles.fieldBox}>
-            <Text style={styles.fieldLabel}>
-              Phạm vi hoạt động chuyên môn <Text style={styles.requiredStar}>*</Text>
-            </Text>
-            <TextInput
-              style={styles.input}
-              value={scopeOfPractice}
-              onChangeText={setScopeOfPractice}
-              placeholder="Ví dụ: Điều dưỡng đa khoa"
-              placeholderTextColor={tokens.colors.inkMuted}
-              accessibilityLabel="Phạm vi hoạt động chuyên môn"
-            />
-          </View>
+          <GphnOptionField
+            label="Phạm vi hoạt động chuyên môn"
+            required
+            value={scopeOfPractice}
+            onChangeText={setScopeOfPractice}
+            placeholder="Gõ hoặc chọn, vd. Điều dưỡng đa khoa"
+            options={GPHN_SCOPE_OPTIONS}
+            modalTitle="Chọn phạm vi hành nghề"
+            accessibilityLabel="Phạm vi hoạt động chuyên môn"
+          />
 
           <View style={styles.fieldBox}>
             <Text style={styles.fieldLabel}>
               Ngày cấp (YYYY-MM-DD) <Text style={styles.requiredStar}>*</Text>
             </Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, Boolean(dateErr.issued) && styles.inputError]}
               value={issuedDate}
               onChangeText={setIssuedDate}
               placeholder="2026-10-01"
               placeholderTextColor={tokens.colors.inkMuted}
               keyboardType="numbers-and-punctuation"
+              maxLength={10}
               accessibilityLabel="Ngày cấp"
             />
+            {dateErr.issued ? (
+              <View style={styles.errorAlert}>
+                <AlertTriangle color={tokens.colors.alertCrimson} size={18} />
+                <Text style={styles.errorAlertText}>{dateErr.issued}</Text>
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.fieldBox}>
@@ -237,25 +248,19 @@ export const RenewGphnScreen: React.FC<RenewGphnScreenProps> = ({ navigation }) 
               Ngày hết hạn mới (YYYY-MM-DD) <Text style={styles.requiredStar}>*</Text>
             </Text>
             <TextInput
-              style={[styles.input, isExpired && styles.inputError]}
+              style={[styles.input, Boolean(dateErr.expiry) && styles.inputError]}
               value={expiryDate}
               onChangeText={setExpiryDate}
-              placeholder="2031-10-01"
+              placeholder={minExpiryDate}
               placeholderTextColor={tokens.colors.inkMuted}
               keyboardType="numbers-and-punctuation"
+              maxLength={10}
               accessibilityLabel="Ngày hết hạn mới"
             />
-            {isExpired ? (
+            {dateErr.expiry ? (
               <View style={styles.errorAlert}>
                 <AlertTriangle color={tokens.colors.alertCrimson} size={18} />
-                <Text style={styles.errorAlertText}>
-                  Ngày hết hạn của GPHN mới bắt buộc phải sau ngày hôm nay ({todayStr}).
-                </Text>
-              </View>
-            ) : isInvalidDateOrder ? (
-              <View style={styles.errorAlert}>
-                <AlertTriangle color={tokens.colors.alertCrimson} size={18} />
-                <Text style={styles.errorAlertText}>Ngày hết hạn phải sau ngày cấp GPHN.</Text>
+                <Text style={styles.errorAlertText}>{dateErr.expiry}</Text>
               </View>
             ) : null}
           </View>

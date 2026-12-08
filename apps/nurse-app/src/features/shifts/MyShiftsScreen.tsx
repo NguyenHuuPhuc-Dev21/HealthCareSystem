@@ -73,7 +73,11 @@ export const MyShiftsScreen: React.FC<MyShiftsScreenProps> = ({ navigation }) =>
 
   useEffect(() => {
     void fetchShifts();
-  }, [fetchShifts]);
+    const unsubscribe = navigation.addListener?.('focus', () => {
+      void fetchShifts();
+    });
+    return unsubscribe;
+  }, [fetchShifts, navigation]);
 
   const handleRefresh = useCallback(() => {
     setRefreshing(true);

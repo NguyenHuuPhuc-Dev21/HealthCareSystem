@@ -1,7 +1,8 @@
 import React from 'react';
-import { Alert, TextInput, TouchableOpacity } from 'react-native';
+import { Alert, Image, TextInput, TouchableOpacity } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import notifee from '@notifee/react-native';
+import { launchImageLibrary } from 'react-native-image-picker';
 import {
   detectOffPlatformContact,
   MessageType,
@@ -347,6 +348,177 @@ describe('A16 — Chat với khách (nurse-app)', () => {
         chatBtn.props.onPress();
       });
       expect(onOpenChat).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('7. Chat image upload & WS echo deduplication', () => {
+    it('renders image bubble when message type is IMAGE with imageUrl', () => {
+      const imgMsg: OptimisticChatMessage = {
+        id: 'msg-img-1',
+        conversationId: 'conv-job-1',
+        senderRole: 'NURSE',
+        type: MessageType.IMAGE,
+        content: '[Ảnh đính kèm]',
+        imageUrl: 'https://cdn.example.com/chat/photo.jpg',
+        createdAt: '2026-11-26T08:20:00.000Z',
+        status: 'sent',
+      };
+
+      let tree!: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(
+          React.createElement(MessageBubble, { message: imgMsg })
+        );
+      });
+
+      const images = tree.root.findAllByType(Image);
+      expect(images.length).toBeGreaterThanOrEqual(1);
+      expect(images[0].props.source).toEqual({ uri: 'https://cdn.example.com/chat/photo.jpg' });
+    });
+
+    it('attaches image from library in Composer and validates mime type / size', async () => {
+      const onSendImage = jest.fn();
+      const alertSpy = jest.spyOn(Alert, 'alert');
+      const libMock = launchImageLibrary as jest.Mock;
+      libMock.mockResolvedValueOnce({
+        assets: [
+          {
+            uri: 'file:///tmp/wound.jpg',
+            type: 'image/jpeg',
+            fileSize: 1024 * 500,
+          },
+        ],
+      });
+
+      let tree!: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(
+          React.createElement(Composer, {
+            isOpen: true,
+            onSend: jest.fn(),
+            onSendImage,
+          })
+        );
+      });
+
+      const attachBtn = tree.root.findByProps({
+        accessibilityLabel: CHAT_LABELS.imageAttachAccessibility,
+      });
+      act(() => {
+        attachBtn.props.onPress();
+      });
+
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+      const buttons = alertSpy.mock.calls[0][2] as Array<{ text?: string; onPress?: () => void }>;
+      const libBtn = buttons.find((b) => b.text === CHAT_LABELS.imagePickLibrary);
+      expect(libBtn).toBeDefined();
+
+      await act(async () => {
+        libBtn?.onPress?.();
+        await Promise.resolve();
+      });
+
+      expect(onSendImage).toHaveBeenCalledWith({
+        uri: 'file:///tmp/wound.jpg',
+        type: 'image/jpeg',
+        fileSize: 1024 * 500,
+      });
+    });
+
+    it('deduplicates image message when WS echo arrives before HTTP response resolves', async () => {
+      let wsCallback: ((msg: any) => void) | null = null;
+      const subSpy = jest
+        .spyOn(chatApi, 'subscribeConversation')
+        .mockImplementation((_convId, onMessage) => {
+          wsCallback = onMessage;
+          return () => {
+            wsCallback = null;
+          };
+        });
+
+      let resolveSendImage!: (val: any) => void;
+      const sendImgSpy = jest
+        .spyOn(chatApi, 'sendImageMessage')
+        .mockImplementation(
+          () =>
+            new Promise((resolve) => {
+              resolveSendImage = resolve;
+            })
+        );
+
+      const alertSpy = jest.spyOn(Alert, 'alert');
+      (launchImageLibrary as jest.Mock).mockResolvedValueOnce({
+        assets: [
+          {
+            uri: 'file:///tmp/local-preview.jpg',
+            type: 'image/jpeg',
+            fileSize: 50000,
+          },
+        ],
+      });
+
+      let tree!: renderer.ReactTestRenderer;
+      try {
+        await act(async () => {
+          tree = renderer.create(
+            React.createElement(ChatScreen, { bookingId: 'job-1' })
+          );
+        });
+        await act(async () => {
+          await new Promise((r) => setTimeout(r, 250));
+        });
+
+        // Trigger image attach via Composer
+        const attachBtn = tree.root.findByProps({
+          accessibilityLabel: CHAT_LABELS.imageAttachAccessibility,
+        });
+        act(() => {
+          attachBtn.props.onPress();
+        });
+        const buttons = alertSpy.mock.calls[0][2] as Array<{ text?: string; onPress?: () => void }>;
+        const libBtn = buttons.find((b) => b.text === CHAT_LABELS.imagePickLibrary);
+        await act(async () => {
+          libBtn?.onPress?.();
+          await Promise.resolve();
+        });
+
+        const serverMsg = {
+          id: 'server-img-42',
+          conversationId: 'conv-job-1',
+          senderRole: 'NURSE' as const,
+          type: MessageType.IMAGE,
+          content: 'https://s3.example.com/signed.jpg',
+          imageUrl: 'https://s3.example.com/signed.jpg',
+          createdAt: new Date().toISOString(),
+          readAt: null,
+        };
+
+        // 1. WS echo arrives BEFORE HTTP response finishes
+        act(() => {
+          wsCallback?.(serverMsg);
+        });
+
+        // 2. HTTP response finishes afterwards
+        await act(async () => {
+          resolveSendImage({ success: true, data: serverMsg });
+          await Promise.resolve();
+        });
+
+        // Image bubble for server-img-42 must appear exactly ONCE (not duplicated)
+        const imageBubbles = tree.root.findAllByType(MessageBubble).filter(
+          (node) => node.props.message?.type === MessageType.IMAGE
+        );
+        expect(imageBubbles).toHaveLength(1);
+        expect(imageBubbles[0].props.message.id).toBe('server-img-42');
+      } finally {
+        if (tree) {
+          act(() => {
+            tree.unmount();
+          });
+        }
+        subSpy.mockRestore();
+        sendImgSpy.mockRestore();
+      }
     });
   });
 });

@@ -1,8 +1,34 @@
-import type { ChatMessageDto, ConversationDto } from '@healthcare-system/shared';
+import {
+  MessageType,
+  type ChatMessageDto,
+  type ConversationDto,
+} from '@healthcare-system/shared';
 import { apiClient, getAuthToken, type ApiResponse } from '../../lib/api-client';
 import { env } from '../../lib/env';
+import { putFileToPresignedUrl } from '../../lib/upload';
 import { CHAT_CONFIG, CHAT_LABELS } from './chat-labels';
 import * as mockChat from './chat.mock';
+
+export type ChatImageContentType = 'image/jpeg' | 'image/png' | 'image/webp';
+
+export interface ChatImageUploadUrlDto {
+  objectKey: string;
+  uploadUrl: string;
+  expiresInSeconds: number;
+  contentType: string;
+}
+
+export interface ChatImageInput {
+  uri: string;
+  type?: string;
+  fileSize?: number;
+}
+
+const ALLOWED_IMAGE_TYPES: readonly ChatImageContentType[] = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+];
 
 export async function getConversation(
   bookingId: string
@@ -49,6 +75,66 @@ export async function sendMessage(
   return apiClient<ChatMessageDto>(`/bookings/${bookingId}/messages`, {
     method: 'POST',
     body: JSON.stringify({ content }),
+  });
+}
+
+/**
+ * Xin presigned URL upload ảnh chat và gửi tin nhắn IMAGE (khớp nurse-web).
+ */
+export async function sendImageMessage(
+  bookingId: string,
+  file: ChatImageInput
+): Promise<ApiResponse<ChatMessageDto>> {
+  const contentType: ChatImageContentType = ALLOWED_IMAGE_TYPES.includes(
+    file.type as ChatImageContentType
+  )
+    ? (file.type as ChatImageContentType)
+    : 'image/jpeg';
+
+  if (env.useMockChat) {
+    const mockMsg: ChatMessageDto = {
+      id: `mock-img-${Date.now()}`,
+      conversationId: `conv-${bookingId}`,
+      senderRole: 'NURSE',
+      type: MessageType.IMAGE,
+      content: CHAT_LABELS.imagePlaceholderContent,
+      imageUrl: file.uri,
+      createdAt: new Date().toISOString(),
+    };
+    return { success: true, data: mockMsg };
+  }
+
+  const urlRes = await apiClient<ChatImageUploadUrlDto>(
+    `/bookings/${bookingId}/messages/image-upload-url`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ contentType }),
+    }
+  );
+  if (!urlRes.success || !urlRes.data) {
+    return urlRes as unknown as ApiResponse<ChatMessageDto>;
+  }
+
+  const uploaded = await putFileToPresignedUrl(
+    urlRes.data.uploadUrl,
+    file.uri,
+    contentType,
+    false
+  );
+  if (!uploaded) {
+    return {
+      success: false,
+      data: null as unknown as ChatMessageDto,
+      error: {
+        code: 'UPLOAD_FAILED',
+        message: CHAT_LABELS.imageUploadFailed,
+      },
+    };
+  }
+
+  return apiClient<ChatMessageDto>(`/bookings/${bookingId}/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ type: 'IMAGE', imageKey: urlRes.data.objectKey }),
   });
 }
 

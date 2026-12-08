@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -29,6 +29,8 @@ import {
   submitCheckOut,
   executeQueuedShiftAction,
   PendingExtensionDto,
+  ConditionSurchargeView,
+  MobileShiftExecutionState,
 } from './active-shift.api';
 import {
   subscribeQueue,
@@ -50,6 +52,7 @@ import { AssessmentTab } from './components/AssessmentTab';
 import { VitalsTab, VitalEntry } from './components/VitalsTab';
 import { CareAndPrescriptionTab, CareActivityItem } from './components/CareAndPrescriptionTab';
 import { HandoverCheckoutTab } from './components/HandoverCheckoutTab';
+import { SurchargeStatusPanel } from './components/SurchargeStatusPanel';
 import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../lib/policy-text';
 
 type WorkspaceTab = 'ASSESSMENT' | 'VITALS' | 'CARE' | 'CHECKOUT';
@@ -113,6 +116,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
   const [assessmentCompleted, setAssessmentCompleted] = useState(false);
   const [mobilityStatus, setMobilityStatus] = useState('PARTIAL');
   const [mismatchReported, setMismatchReported] = useState(false);
+  const [conditionSurcharge, setConditionSurcharge] = useState<ConditionSurchargeView | null>(null);
   const [savingAssessment, setSavingAssessment] = useState(false);
 
   // Vitals state
@@ -159,50 +163,79 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
 
   const effectiveChatUnread = unreadChatCount ?? fetchedChatUnread;
 
-  // 1. Initial State Loading from Server
+  const applyShiftExecutionState = useCallback((data: MobileShiftExecutionState) => {
+      if (typeof data.assessmentCompleted === 'boolean') {
+        setAssessmentCompleted(data.assessmentCompleted);
+      }
+      if (data.mobilityStatus) {
+        setMobilityStatus(data.mobilityStatus);
+      }
+      if (typeof data.mismatchReported === 'boolean') {
+        setMismatchReported(data.mismatchReported);
+      }
+      if (data.conditionSurcharge !== undefined) {
+        setConditionSurcharge(data.conditionSurcharge);
+      }
+      if (data.pendingExtension !== undefined) {
+        setPendingExtension(data.pendingExtension);
+      }
+      if (Array.isArray(data.careActivities) && data.careActivities.length > 0) {
+        setActivities(data.careActivities);
+      }
+      if (Array.isArray(data.vitalSigns)) {
+        setVitalsList(
+          data.vitalSigns.map((v, idx) => ({
+            id: v.id || `srv-${idx}`,
+            time: v.timestamp || '--:--',
+            hr: v.heartRate,
+            sys: v.bloodPressureSystolic,
+            dia: v.bloodPressureDiastolic,
+            temp: v.temperature,
+            spo2: v.spo2,
+          }))
+        );
+      }
+    }, []);
+
+  const refreshShiftState = useCallback(async () => {
+    try {
+      const res = await getShiftExecutionState(bookingId);
+      if (res.success && res.data) {
+        applyShiftExecutionState(res.data);
+      }
+    } catch {
+      // Fallback to local state if server is not reachable
+    }
+  }, [applyShiftExecutionState, bookingId]);
+
+  // 1. Initial State Loading from Server + 30s polling for extension & surcharge status
   useEffect(() => {
     let alive = true;
-    getShiftExecutionState(bookingId)
+    void getShiftExecutionState(bookingId)
       .then((res) => {
         if (!alive || !res.success || !res.data) return;
-        const data = res.data;
-        if (typeof data.assessmentCompleted === 'boolean') {
-          setAssessmentCompleted(data.assessmentCompleted);
-        }
-        if (data.mobilityStatus) {
-          setMobilityStatus(data.mobilityStatus);
-        }
-        if (typeof data.mismatchReported === 'boolean') {
-          setMismatchReported(data.mismatchReported);
-        }
-        if (data.pendingExtension !== undefined) {
-          setPendingExtension(data.pendingExtension);
-        }
-        if (Array.isArray(data.careActivities) && data.careActivities.length > 0) {
-          setActivities(data.careActivities);
-        }
-        if (Array.isArray(data.vitalSigns)) {
-          setVitalsList(
-            data.vitalSigns.map((v, idx) => ({
-              id: v.id || `srv-${idx}`,
-              time: v.timestamp || '--:--',
-              hr: v.heartRate,
-              sys: v.bloodPressureSystolic,
-              dia: v.bloodPressureDiastolic,
-              temp: v.temperature,
-              spo2: v.spo2,
-            }))
-          );
-        }
+        applyShiftExecutionState(res.data);
       })
       .catch(() => {
         // Fallback to local state if server is not reachable
       });
 
+    const timer = setInterval(() => {
+      void getShiftExecutionState(bookingId)
+        .then((res) => {
+          if (!alive || !res.success || !res.data) return;
+          applyShiftExecutionState(res.data);
+        })
+        .catch(() => {
+          // Ignore transient polling failures
+        });
+    }, 30_000);
+
     return () => {
       alive = false;
+      clearInterval(timer);
     };
-  }, [bookingId]);
+  }, [applyShiftExecutionState, bookingId]);
 
   // 2. Realtime WebSocket for Shift Updates (e.g. extension requests from customer)
   useEffect(() => {
@@ -326,6 +359,9 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
       setMobilityStatus(mobility);
       setMismatchReported(hasMismatch);
       setAssessmentCompleted(true);
+      if (res.data?.conditionSurcharge !== undefined) {
+        setConditionSurcharge(res.data.conditionSurcharge);
+      }
 
       if (hasMismatch && mismatchAction === 'STOP_NO_PENALTY') {
         Alert.alert(
@@ -699,6 +735,24 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
               </TouchableOpacity>
             </View>
           </View>
+        )}
+
+        {/* Condition Mismatch Surcharge Status Panel */}
+        {conditionSurcharge && (
+          <SurchargeStatusPanel
+            bookingId={bookingId}
+            surcharge={conditionSurcharge}
+            onRefresh={() => {
+              void refreshShiftState();
+            }}
+            onStopped={() => {
+              showToast('Đã dừng ca — bạn không bị phạt.');
+              onShiftCompleted({
+                type: 'CANCELLED_SAFE',
+                note: 'Gia đình không đồng ý phụ phí theo tình trạng thực tế',
+              });
+            }}
+          />
         )}
 
         {IS_DEV && !pendingExtension && (

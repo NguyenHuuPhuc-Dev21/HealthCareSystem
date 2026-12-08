@@ -16,7 +16,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   AlertCircle,
   Briefcase,
+  Calendar,
   CheckCircle2,
+  ChevronRight,
   Info,
   ShieldCheck,
 } from 'lucide-react-native';
@@ -25,9 +27,15 @@ import {
   type DirectInvitation,
   type JobBoardFilter,
   type JobItem,
+  type TimeOffException,
 } from '@healthcare-system/shared';
-import { CareNestLogoMark, StateView } from '../../components';
+import { CareNestLogoMark, LocationBanner, StateView } from '../../components';
 import { useAuth } from '../auth/AuthContext';
+import {
+  findActiveTimeOff,
+  getAvailabilities,
+} from '../availability/availability.api';
+import { useRadar } from '../radar/RadarContext';
 import { tokens } from '../../styles/tokens';
 import type { ActiveStackParamList, MainTabParamList } from '../../navigation/types';
 import {
@@ -55,6 +63,7 @@ interface JobBoardScreenProps {
 
 export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) => {
   const { session } = useAuth();
+  const { isOnline, setOnlineStatus } = useRadar();
   const profile = session?.profile;
   const nurseTier = profile?.tier ?? NurseTier.TIER_1_BASIC;
   const isTier2 = nurseTier === NurseTier.TIER_2_SPECIALIST;
@@ -74,15 +83,17 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
   // null = chưa tải được (không mặc định 300.000đ — server vẫn tự kiểm tra ký quỹ khi nhận ca).
   const [depositBalance, setDepositBalance] = useState<number | null>(null);
   const [expiredInviteNotice, setExpiredInviteNotice] = useState<string | null>(null);
+  const [activeTimeOff, setActiveTimeOff] = useState<TimeOffException | null>(null);
 
   const fetchData = useCallback(
     async (filter: JobBoardFilter = activeFilter) => {
       setErrorMsg(null);
       try {
-        const [jobsRes, inviteRes, depositRes] = await Promise.all([
+        const [jobsRes, inviteRes, depositRes, availRes] = await Promise.all([
           getJobBoard(filter),
           getDirectInvitations(),
           getDepositStatus(),
+          getAvailabilities().catch(() => null),
         ]);
 
         if (jobsRes.success) {
@@ -101,6 +112,10 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
           setIsAccountClosing(depositRes.data.isAccountClosing);
           setDepositBalance(depositRes.data.depositBalance);
         }
+
+        if (availRes?.success && availRes.data) {
+          setActiveTimeOff(findActiveTimeOff(availRes.data.timeOff ?? []));
+        }
       } catch {
         setErrorMsg('Lỗi kết nối khi tải dữ liệu việc làm.');
       }
@@ -112,6 +127,12 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
     setLoading(true);
     void fetchData(activeFilter).finally(() => setLoading(false));
   }, [activeFilter, fetchData]);
+
+  useEffect(() => {
+    if (activeTimeOff && isOnline) {
+      void setOnlineStatus(false);
+    }
+  }, [activeTimeOff, isOnline, setOnlineStatus]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -309,9 +330,47 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
       <View style={styles.titleArea}>
         <Text style={styles.screenTitle}>Việc làm gần bạn</Text>
         <Text style={styles.screenSubtitle}>
-          Trong bán kính 5 km · {isTier2 ? 'Đầy đủ quyền nhận ca xâm lấn Cấp 2' : 'Chỉ nhận ca chăm sóc cơ bản Cấp 1'}
+          Trong bán kính 10 km · {isTier2 ? 'Đầy đủ quyền nhận ca xâm lấn Cấp 2' : 'Chỉ nhận ca chăm sóc cơ bản Cấp 1'}
         </Text>
       </View>
+
+      <View style={styles.locationBannerWrap}>
+        <LocationBanner />
+      </View>
+
+      {/* Banner tự động tạm tắt Radar trong ngày nghỉ */}
+      {activeTimeOff && (
+        <View style={styles.timeOffBanner} testID="job-board-time-off-banner">
+          <View style={styles.timeOffBannerTop}>
+            <Calendar size={18} color={tokens.colors.accentOchre} />
+            <View style={styles.timeOffBannerBody}>
+              <Text style={styles.timeOffBannerTitle}>
+                Radar tự động tạm tắt trong ngày nghỉ
+              </Text>
+              <Text style={styles.timeOffBannerDesc}>
+                Bạn đang trong khung giờ nghỉ (
+                {activeTimeOff.startTime.slice(0, 5) === '00:00' &&
+                (activeTimeOff.endTime.slice(0, 5) === '23:59' ||
+                  activeTimeOff.endTime.slice(0, 5) === '24:00')
+                  ? 'cả ngày hôm nay'
+                  : `${activeTimeOff.startTime.slice(0, 5)} – ${activeTimeOff.endTime.slice(0, 5)}`}
+                ). Bạn vẫn có thể chủ động xem ca đặt trước trên Bảng việc làm.
+              </Text>
+            </View>
+          </View>
+          <TouchableOpacity
+            style={styles.timeOffBannerBtn}
+            onPress={() => navigation.navigate('Availability')}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Xem lịch nghỉ"
+            testID="job-board-time-off-availability-link"
+          >
+            <Text style={styles.timeOffBannerBtnText}>Quản lý lịch nghỉ</Text>
+            <ChevronRight size={15} color={tokens.colors.accentOchreDark} />
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* ADR-0004: Grace period explanation banner */}
       {depositGraceActive && (
@@ -464,6 +523,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 12,
   },
+  locationBannerWrap: {
+    paddingHorizontal: 16,
+  },
   screenTitle: {
     fontSize: tokens.type.headline,
     fontWeight: '800',
@@ -474,6 +536,53 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
+  },
+  timeOffBanner: {
+    backgroundColor: tokens.colors.accentOchreSoft,
+    borderWidth: 1,
+    borderColor: tokens.colors.accentOchreBorder,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderRadius: tokens.radii.md,
+    gap: 10,
+  },
+  timeOffBannerTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  timeOffBannerBody: {
+    flex: 1,
+  },
+  timeOffBannerTitle: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.accentOchreDark,
+    marginBottom: 2,
+  },
+  timeOffBannerDesc: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.inkPrimary,
+    lineHeight: 18,
+  },
+  timeOffBannerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: tokens.radii.sm,
+    backgroundColor: tokens.colors.paper,
+    borderWidth: 1,
+    borderColor: tokens.colors.accentOchreBorder,
+  },
+  timeOffBannerBtnText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.accentOchreDark,
   },
   graceHeaderBanner: {
     flexDirection: 'row',

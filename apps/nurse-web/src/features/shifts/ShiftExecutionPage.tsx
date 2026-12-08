@@ -470,8 +470,9 @@ export const ShiftExecutionPage: React.FC = () => {
                   Địa chỉ: <span>{shift.patientAddress}</span>
                 </div>
                 {shift.checkInDistanceMeters !== undefined && (
-                  <div style={{ color: 'var(--teal)', fontSize: 'var(--text-caption)' }}>
-                    ✓ Đã xác thực GPS: cách {shift.checkInDistanceMeters}m khi điểm danh
+                  <div className="inline-icon-text" style={{ color: 'var(--success)', fontSize: 'var(--text-caption)' }}>
+                    <CheckCircle2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Đã xác thực GPS: cách {shift.checkInDistanceMeters}m khi điểm danh</span>
                   </div>
                 )}
               </div>

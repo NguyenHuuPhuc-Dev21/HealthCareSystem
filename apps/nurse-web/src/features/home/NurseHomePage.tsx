@@ -22,6 +22,7 @@ import type { JobItem } from '../job-board/job-board.types';
 import { getTrustScore } from '../trust-score/trust-score.api';
 import { getWalletBalances, type WalletBalancesDto } from '../wallet/wallet.api';
 import { getAvailabilities, isTimeOffNow } from '../availabilities/availabilities.api';
+import { AnchorShiftSkeleton } from '../../components/Skeleton';
 import { DailyPulseBar } from './components/DailyPulseBar';
 import { DailyTimeline } from './components/DailyTimeline';
 import { ClinicalSafetyCard } from './components/ClinicalSafetyCard';
@@ -306,20 +307,7 @@ export const NurseHomePage: React.FC = () => {
 
           {/* Ca trực trọng tâm */}
           {loading ? (
-            <section
-              className="clinical-anchor"
-              aria-busy="true"
-              aria-label="Đang tải ca trực hôm nay"
-            >
-              <div className="clinical-anchor__eyebrow">
-                <Clock size={16} aria-hidden="true" />
-                <span>Đang đồng bộ lịch trực hôm nay...</span>
-              </div>
-              <h2 className="clinical-anchor__title">Đang tải thông tin ca chăm sóc</h2>
-              <p style={{ color: 'var(--ink-secondary)', margin: '8px 0 0' }}>
-                Vui lòng đợi trong giây lát.
-              </p>
-            </section>
+            <AnchorShiftSkeleton />
           ) : primaryShift ? (
             <section className="clinical-anchor" aria-label="Ca trực trọng tâm">
               <div className="clinical-anchor__eyebrow">

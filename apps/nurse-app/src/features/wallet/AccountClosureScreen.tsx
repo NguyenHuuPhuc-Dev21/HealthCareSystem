@@ -43,6 +43,7 @@ import {
   requestAccountClosure,
 } from './deposit.api';
 import { getBankAccount } from './wallet.api';
+import { BankAccountModal } from './components/BankAccountModal';
 
 type Props = NativeStackScreenProps<ActiveStackParamList, 'AccountClosure'>;
 
@@ -61,6 +62,7 @@ export const AccountClosureScreen: React.FC<Props> = ({ navigation }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [cancelling, setCancelling] = useState<boolean>(false);
+  const [bankModalOpen, setBankModalOpen] = useState<boolean>(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -311,8 +313,28 @@ export const AccountClosureScreen: React.FC<Props> = ({ navigation }) => {
             {/* Tài khoản nhận tiền hoàn */}
             <View style={styles.card}>
               <View style={styles.bankHeaderRow}>
-                <Building size={18} color={tokens.colors.brandJade} />
-                <Text style={styles.cardTitle}>Tài khoản thụ hưởng</Text>
+                <View style={styles.bankHeaderLeft}>
+                  <Building size={18} color={tokens.colors.brandJade} />
+                  <Text style={styles.cardTitle}>Tài khoản thụ hưởng</Text>
+                </View>
+                {!(hasActiveRequest && refundRequest.status === DepositRefundStatus.READY) ? (
+                  <TouchableOpacity
+                    style={styles.bankActionBtn}
+                    onPress={() => setBankModalOpen(true)}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      bankAccount || refundRequest?.bankAccount
+                        ? 'Cập nhật tài khoản ngân hàng'
+                        : 'Thêm tài khoản ngân hàng'
+                    }
+                    testID="closure-bank-action-btn"
+                  >
+                    <Text style={styles.bankActionBtnText}>
+                      {bankAccount || refundRequest?.bankAccount ? 'Cập nhật' : 'Liên kết'}
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
               <View style={styles.bankInfoBox}>
                 {bankAccount || refundRequest?.bankAccount ? (
@@ -329,7 +351,19 @@ export const AccountClosureScreen: React.FC<Props> = ({ navigation }) => {
                     </Text>
                   </>
                 ) : (
-                  <Text style={styles.bankHolder}>Chưa liên kết tài khoản ngân hàng</Text>
+                  <View style={styles.emptyBankClosureWrap}>
+                    <Text style={styles.bankHolder}>Chưa liên kết tài khoản ngân hàng</Text>
+                    <TouchableOpacity
+                      style={styles.linkBankPrimaryBtn}
+                      onPress={() => setBankModalOpen(true)}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Thêm tài khoản ngân hàng nhận tiền hoàn"
+                      testID="closure-add-bank-btn"
+                    >
+                      <Text style={styles.linkBankPrimaryBtnText}>Thêm tài khoản ngân hàng</Text>
+                    </TouchableOpacity>
+                  </View>
                 )}
               </View>
               <Text style={styles.bankNotice}>
@@ -384,6 +418,19 @@ export const AccountClosureScreen: React.FC<Props> = ({ navigation }) => {
           </>
         )}
       </ScrollView>
+
+      <BankAccountModal
+        visible={bankModalOpen}
+        initial={bankAccount ?? refundRequest?.bankAccount ?? null}
+        onClose={() => setBankModalOpen(false)}
+        onSaved={(saved) => {
+          setBankAccount(saved);
+          Alert.alert(
+            'Đã lưu tài khoản',
+            'Thông tin tài khoản ngân hàng thụ hưởng đã được cập nhật.'
+          );
+        }}
+      />
     </SafeAreaView>
   );
 };
@@ -555,8 +602,44 @@ const styles = StyleSheet.create({
   bankHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
     marginBottom: 10,
+  },
+  bankHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  bankActionBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: tokens.radii.sm,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderStrong,
+    backgroundColor: tokens.colors.paper,
+  },
+  bankActionBtnText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.brandJade,
+  },
+  emptyBankClosureWrap: {
+    gap: 10,
+  },
+  linkBankPrimaryBtn: {
+    backgroundColor: tokens.colors.brandJade,
+    borderRadius: tokens.radii.sm,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  linkBankPrimaryBtnText: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.onAccent,
   },
   bankInfoBox: {
     backgroundColor: tokens.colors.canvas,

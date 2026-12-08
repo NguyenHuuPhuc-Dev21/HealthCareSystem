@@ -7,14 +7,17 @@ import {
 import {
   getConversation,
   markRead,
+  sendImageMessage,
   sendMessage,
   subscribeConversation,
+  type ChatImageInput,
 } from './chat.api';
 import { CHAT_CONFIG, CHAT_LABELS } from './chat-labels';
 
 export interface OptimisticChatMessage extends ChatMessageDto {
   status?: 'sending' | 'sent' | 'error';
   errorMessage?: string;
+  localImage?: ChatImageInput;
 }
 
 /**
@@ -99,19 +102,22 @@ export function useConversation(
 
     const unsubscribe = subscribeConversation(convId, (newMsg) => {
       setMessages((prev) => {
+        if (prev.some((m) => m.id === newMsg.id)) {
+          return prev;
+        }
+        // Tin tạm của chính mình: chữ khớp theo nội dung; ảnh khớp theo loại (nội dung ảnh trên server khác bản tạm)
         const optIndex = prev.findIndex(
           (m) =>
             m.id.startsWith('temp-') &&
             m.senderRole === newMsg.senderRole &&
-            m.content === newMsg.content
+            (newMsg.type === MessageType.IMAGE
+              ? m.type === MessageType.IMAGE && m.status === 'sending'
+              : m.content === newMsg.content)
         );
         if (optIndex !== -1) {
           const copy = [...prev];
           copy[optIndex] = { ...newMsg, status: 'sent' };
           return copy;
-        }
-        if (prev.some((m) => m.id === newMsg.id)) {
-          return prev;
         }
         return [...prev, { ...newMsg, status: 'sent' }];
       });
@@ -238,7 +244,10 @@ export function useConversation(
       );
 
       try {
-        const res = await sendMessage(bookingId, target.content);
+        const res =
+          target.type === MessageType.IMAGE && target.localImage
+            ? await sendImageMessage(bookingId, target.localImage)
+            : await sendMessage(bookingId, target.content);
         if (res.success && res.data) {
           setMessages((prev) => {
             if (prev.some((m) => m.id === res.data.id)) {
@@ -281,6 +290,69 @@ export function useConversation(
     [bookingId]
   );
 
+  const sendImage = useCallback(
+    async (file: ChatImageInput): Promise<boolean> => {
+      if (!bookingId || !file.uri) return false;
+
+      const tempId = `temp-img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const optimisticMsg: OptimisticChatMessage = {
+        id: tempId,
+        conversationId: conversation?.id || `conv-${bookingId}`,
+        senderRole: 'NURSE',
+        type: MessageType.IMAGE,
+        content: CHAT_LABELS.imagePlaceholderContent,
+        imageUrl: file.uri,
+        createdAt: new Date().toISOString(),
+        status: 'sending',
+        localImage: file,
+      };
+
+      setMessages((prev) => [...prev, optimisticMsg]);
+
+      try {
+        const res = await sendImageMessage(bookingId, file);
+        if (res.success && res.data) {
+          // WebSocket có thể đã thay / thêm tin thật trước khi request tải ảnh trả về → không thêm bản thứ hai
+          setMessages((prev) =>
+            prev.some((m) => m.id === res.data.id)
+              ? prev.filter((m) => m.id !== tempId)
+              : prev.map((m) =>
+                  m.id === tempId ? { ...res.data, status: 'sent' } : m
+                )
+          );
+          return true;
+        }
+
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === tempId
+              ? {
+                  ...m,
+                  status: 'error',
+                  errorMessage: res.error?.message || CHAT_LABELS.imageSendFailed,
+                }
+              : m
+          )
+        );
+        return false;
+      } catch {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === tempId
+              ? {
+                  ...m,
+                  status: 'error',
+                  errorMessage: CHAT_LABELS.imageNetworkFailed,
+                }
+              : m
+          )
+        );
+        return false;
+      }
+    },
+    [bookingId, conversation?.id]
+  );
+
   const invertedMessages = useMemo(
     () => sortMessagesForInvertedList(messages),
     [messages]
@@ -294,6 +366,7 @@ export function useConversation(
     error,
     unreadCount,
     send,
+    sendImage,
     retry,
     reload: loadConversation,
   };
