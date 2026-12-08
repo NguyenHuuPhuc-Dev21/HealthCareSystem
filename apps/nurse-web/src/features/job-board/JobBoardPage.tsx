@@ -244,7 +244,7 @@ export const JobBoardPage: React.FC = () => {
   };
 
   const handleDismissRadar = async () => {
-    await dismissRadarJob();
+    await dismissRadarJob(radarJob?.id);
     setRadarJob(null);
     showToast('success', 'Đã bỏ qua ca khẩn cấp. Ca sẽ chuyển tới điều dưỡng khác.');
   };

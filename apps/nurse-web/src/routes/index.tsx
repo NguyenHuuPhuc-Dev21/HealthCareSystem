@@ -1,31 +1,81 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/AuthContext';
 import { LoginPage } from '../features/auth/LoginPage';
 import { OtpPage } from '../features/auth/OtpPage';
 import { LockedPage } from '../features/auth/LockedPage';
-import { OnboardingWizard } from '../features/onboarding/OnboardingWizard';
-import { PendingPage } from '../features/onboarding/PendingPage';
-import { CredentialsPage } from '../features/credentials/CredentialsPage';
-import { AvailabilityPage } from '../features/availabilities/AvailabilityPage';
-import { JobBoardPage } from '../features/job-board/JobBoardPage';
-import { ShiftDetailPage } from '../features/shifts/ShiftDetailPage';
-import { ShiftExecutionPage } from '../features/shifts/ShiftExecutionPage';
-import { MyShiftsPage } from '../features/shifts/MyShiftsPage';
-import { NurseHomePage } from '../features/home/NurseHomePage';
-import { DepositPage } from '../features/wallet/DepositPage';
-import { WalletPage } from '../features/wallet/WalletPage';
-import { WithdrawPage } from '../features/wallet/WithdrawPage';
-import { CommissionPaymentPage } from '../features/commission-payment/CommissionPaymentPage';
-import { TrustScorePage } from '../features/trust-score/TrustScorePage';
-import { DisputeListPage } from '../features/disputes/DisputeListPage';
-import { DisputeDetailPage } from '../features/disputes/DisputeDetailPage';
-import { NotificationsPage } from '../features/notifications/NotificationsPage';
-import { MessagesPage } from '../features/chat/MessagesPage';
 import { NotificationProvider } from '../features/notifications/NotificationContext';
-import { ProfilePage } from '../features/profile/ProfilePage';
 import { NurseLayout } from '../components/layout/NurseLayout';
+import { CardListSkeleton } from '../components/Skeleton';
 import { ProtectedRoute } from './ProtectedRoute';
+
+const OnboardingWizard = lazy(() =>
+  import('../features/onboarding/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
+);
+const PendingPage = lazy(() =>
+  import('../features/onboarding/PendingPage').then((m) => ({ default: m.PendingPage })),
+);
+const CredentialsPage = lazy(() =>
+  import('../features/credentials/CredentialsPage').then((m) => ({ default: m.CredentialsPage })),
+);
+const AvailabilityPage = lazy(() =>
+  import('../features/availabilities/AvailabilityPage').then((m) => ({ default: m.AvailabilityPage })),
+);
+const JobBoardPage = lazy(() =>
+  import('../features/job-board/JobBoardPage').then((m) => ({ default: m.JobBoardPage })),
+);
+const ShiftDetailPage = lazy(() =>
+  import('../features/shifts/ShiftDetailPage').then((m) => ({ default: m.ShiftDetailPage })),
+);
+const ShiftExecutionPage = lazy(() =>
+  import('../features/shifts/ShiftExecutionPage').then((m) => ({ default: m.ShiftExecutionPage })),
+);
+const MyShiftsPage = lazy(() =>
+  import('../features/shifts/MyShiftsPage').then((m) => ({ default: m.MyShiftsPage })),
+);
+const NurseHomePage = lazy(() =>
+  import('../features/home/NurseHomePage').then((m) => ({ default: m.NurseHomePage })),
+);
+const DepositPage = lazy(() =>
+  import('../features/wallet/DepositPage').then((m) => ({ default: m.DepositPage })),
+);
+const WalletPage = lazy(() =>
+  import('../features/wallet/WalletPage').then((m) => ({ default: m.WalletPage })),
+);
+const WithdrawPage = lazy(() =>
+  import('../features/wallet/WithdrawPage').then((m) => ({ default: m.WithdrawPage })),
+);
+const CommissionPaymentPage = lazy(() =>
+  import('../features/commission-payment/CommissionPaymentPage').then((m) => ({
+    default: m.CommissionPaymentPage,
+  })),
+);
+const TrustScorePage = lazy(() =>
+  import('../features/trust-score/TrustScorePage').then((m) => ({ default: m.TrustScorePage })),
+);
+const DisputeListPage = lazy(() =>
+  import('../features/disputes/DisputeListPage').then((m) => ({ default: m.DisputeListPage })),
+);
+const DisputeDetailPage = lazy(() =>
+  import('../features/disputes/DisputeDetailPage').then((m) => ({ default: m.DisputeDetailPage })),
+);
+const NotificationsPage = lazy(() =>
+  import('../features/notifications/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  })),
+);
+const MessagesPage = lazy(() =>
+  import('../features/chat/MessagesPage').then((m) => ({ default: m.MessagesPage })),
+);
+const ProfilePage = lazy(() =>
+  import('../features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
+
+const RouteFallback: React.FC = () => (
+  <div className="page" style={{ paddingTop: 24 }}>
+    <CardListSkeleton count={2} label="Đang tải trang" />
+  </div>
+);
 
 /** Thanh SETUP của NAV-0: chỉ logo + chip trạng thái, dùng cho SH3/SH4. */
 const SetupShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -43,6 +93,7 @@ export const AppRoutes: React.FC = () => {
     <AuthProvider>
       <BrowserRouter>
         <NotificationProvider>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/login/otp" element={<OtpPage />} />
@@ -268,6 +319,7 @@ export const AppRoutes: React.FC = () => {
 
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
+          </Suspense>
         </NotificationProvider>
       </BrowserRouter>
     </AuthProvider>

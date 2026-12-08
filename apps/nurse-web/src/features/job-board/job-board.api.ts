@@ -114,9 +114,16 @@ export async function acceptRadarJob(
     return { success: res.success, bookingId: jobId, message: res.error?.message };
 }
 
-export async function dismissRadarJob(): Promise<{ success: boolean }> {
+export async function dismissRadarJob(bookingId?: string): Promise<{ success: boolean }> {
     if (USE_MOCK_JOB_BOARD) {
         return mockDismissRadar();
     }
-    return { success: true };
+    if (!bookingId) {
+        return { success: true };
+    }
+    const res = await apiClient<unknown>(
+        `/bookings/${encodeURIComponent(bookingId)}/dismiss-radar`,
+        { method: 'POST' },
+    );
+    return { success: res.success };
 }

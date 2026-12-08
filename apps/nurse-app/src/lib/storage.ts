@@ -99,3 +99,23 @@ export async function savePolicyAcceptance(
   }
 }
 
+
+
+const LARGE_FONT_KEY = 'carenest_nurse_large_font';
+
+export async function loadLargeFontPreference(): Promise<boolean> {
+  try {
+    const raw = await EncryptedStorage.getItem(LARGE_FONT_KEY);
+    return raw === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export async function saveLargeFontPreference(enabled: boolean): Promise<void> {
+  try {
+    await EncryptedStorage.setItem(LARGE_FONT_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // ignore storage errors
+  }
+}
