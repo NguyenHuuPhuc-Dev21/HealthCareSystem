@@ -455,44 +455,20 @@ export const ShiftDetailPage: React.FC = () => {
 
       {/* Toast Feedback */}
       {toastMessage && (
-        <div
-          style={{
-            padding: '12px 18px',
-            borderRadius: 12,
-            background: '#DEF7EC',
-            color: '#03543F',
-            border: '1px solid #84E1BC',
-            marginBottom: 16,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            fontSize: 'var(--text-body-lg)',
-            fontWeight: 600,
-          }}
-        >
-          <Check size={20} />
-          <span>{toastMessage}</span>
+        <div className="ui-alert-banner ui-alert-banner--success" role="status">
+          <div className="ui-row">
+            <Check size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span>{toastMessage}</span>
+          </div>
         </div>
       )}
 
       {error && (
-        <div
-          style={{
-            padding: '12px 18px',
-            borderRadius: 12,
-            background: '#FDE8E8',
-            color: '#9B1C1C',
-            border: '1px solid #F8B4B4',
-            marginBottom: 16,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            fontSize: 'var(--text-body-lg)',
-            fontWeight: 600,
-          }}
-        >
-          <AlertTriangle size={20} />
-          <span>{error}</span>
+        <div className="ui-alert-banner ui-alert-banner--danger" role="alert">
+          <div className="ui-row">
+            <AlertTriangle size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
         </div>
       )}
 
@@ -584,11 +560,11 @@ export const ShiftDetailPage: React.FC = () => {
         {/* 2-Column Layout */}
         <div className="cols-2" style={{ gap: 22, alignItems: 'flex-start' }}>
           {/* Left Column: Patient Profile & Prescription */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div className="ui-stack-lg">
             {/* Patient Card */}
-            <div className="card" style={{ padding: '22px 24px' }}>
-              <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 14 }}>
-                <span className="avatar lg" style={{ background: '#E4F2EC', color: 'var(--teal)', fontWeight: 800 }}>
+            <div className="card ui-card-pad-lg">
+              <div className="ui-row" style={{ gap: 14, marginBottom: 14 }}>
+                <span className="avatar lg" style={{ background: 'var(--brand-jade-soft)', color: 'var(--success)', fontWeight: 800 }}>
                   {getInitials(job.patientName)}
                 </span>
                 <div>
@@ -642,9 +618,9 @@ export const ShiftDetailPage: React.FC = () => {
                 Ảnh y lệnh do khách tải lên khi đặt ca. Đối chiếu bản gốc tại chỗ trước khi can thiệp.
               </p>
 
-              <div className="upload filled" style={{ textAlign: 'left', display: 'flex', gap: 14, alignItems: 'center' }}>
-                <div style={{ width: 44, height: 44, borderRadius: 10, background: '#E0EEFF', display: 'grid', placeItems: 'center', color: 'var(--blue)' }}>
-                  <FileText size={24} />
+              <div className="upload filled ui-row" style={{ textAlign: 'left', gap: 14 }}>
+                <div className="ui-icon-tile ui-icon-tile--info">
+                  <FileText size={24} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div style={{ flex: 1 }}>
                   <h4 style={{ margin: 0, fontSize: 'var(--text-body)', color: 'var(--navy)' }}>
@@ -681,17 +657,20 @@ export const ShiftDetailPage: React.FC = () => {
               </div>
 
               {reportedMismatch ? (
-                <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 10, background: 'var(--alert-crimson-soft)', color: 'var(--red)', fontSize: 'var(--text-body)' }}>
-                  ✓ Đã gửi báo cáo y lệnh không khớp tới đội ngũ điều phối và ghi nhận quyền miễn phạt.
+                <div className="ui-alert-banner ui-alert-banner--danger" style={{ marginTop: 12, marginBottom: 0, fontWeight: 600 }}>
+                  <div className="inline-icon-text">
+                    <Check size={16} strokeWidth={2} aria-hidden="true" />
+                    <span>Đã gửi báo cáo y lệnh không khớp tới đội ngũ điều phối và ghi nhận quyền miễn phạt.</span>
+                  </div>
                 </div>
               ) : (
                 <button
-                  className="btn btn-secondary btn-block"
+                  className="btn btn-secondary btn-block ui-btn-danger-outline"
                   type="button"
-                  style={{ height: 50, color: 'var(--red)', borderColor: '#F3C2C2', marginTop: 12 }}
+                  style={{ marginTop: 12 }}
                   onClick={() => setShowInvalidRxModal(true)}
                 >
-                  <AlertTriangle size={16} style={{ marginRight: 6 }} />
+                  <AlertTriangle size={16} strokeWidth={1.75} style={{ marginRight: 6 }} aria-hidden="true" />
                   Báo cáo y lệnh không khớp
                 </button>
               )}

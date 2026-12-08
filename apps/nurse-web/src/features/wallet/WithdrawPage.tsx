@@ -541,16 +541,17 @@ export const WithdrawPage: React.FC = () => {
                       Chủ tài khoản: <b>{bankAccount.accountHolder}</b> · Mặc định
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                  <div className="ui-row" style={{ gap: 8, flexShrink: 0 }}>
                     <span
-                      className="chip teal"
+                      className="chip teal inline-icon-text"
                       style={{
                         fontSize: 'var(--text-caption)',
                         padding: '3px 10px',
                         borderRadius: 999,
                       }}
                     >
-                      ✓ Đang chọn
+                      <CheckCircle2 size={13} strokeWidth={2} aria-hidden="true" />
+                      <span>Đang chọn</span>
                     </span>
                     <button
                       type="button"
