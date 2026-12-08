@@ -4,7 +4,7 @@ import { isPolicyAcceptedInStorage, savePolicyAcceptanceInStorage } from '@healt
 import { Button } from '../../components';
 import { PolicyGateModal } from '../../components/PolicyGateModal';
 import { requestOtp, USE_MOCK } from './auth.api';
-import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Info } from 'lucide-react';
 
 export const NURSE_PENDING_POLICY_KEY = 'carenest_nurse_policy_pending';
 
@@ -33,6 +33,7 @@ export const LoginPage: React.FC = () => {
     );
     const [showPolicyModal, setShowPolicyModal] = useState(false);
     const [error, setError] = useState('');
+    const [errorKind, setErrorKind] = useState<'policy' | 'network' | 'otp' | null>(null);
     const [loading, setLoading] = useState(false);
     // localhost chỉ dùng khi chạy dev; bản build thiếu VITE_LANDING_URL thì ẩn nút thay vì trỏ về localhost.
     const landingUrl: string = import.meta.env.VITE_LANDING_URL ?? (import.meta.env.DEV ? 'http://localhost:5177' : '');
@@ -43,9 +44,11 @@ export const LoginPage: React.FC = () => {
         e.preventDefault();
         if (!policyAccepted) {
             setError('Bạn cần đọc và đồng ý với Chính sách & Điều khoản nền tảng trước khi tiếp tục.');
+            setErrorKind('policy');
             return;
         }
         setError('');
+        setErrorKind(null);
         setLoading(true);
         const clean = phone.replace(/\s/g, '');
         savePolicyAcceptanceInStorage(NURSE_PENDING_POLICY_KEY);
@@ -53,13 +56,15 @@ export const LoginPage: React.FC = () => {
             const res = await requestOtp(clean);
             if (!res.success) {
                 setError(res.error?.message ?? 'Không gửi được mã OTP. Vui lòng thử lại');
+                setErrorKind('otp');
                 return;
             }
             sessionStorage.setItem('pending_phone', clean);
             sessionStorage.setItem('otp_resend_after', String(res.data.resendAfterSeconds));
             navigate('/login/otp');
         } catch {
-            setError('Không thể kết nối tới máy chủ. Vui lòng kiểm tra backend API đã chạy chưa.');
+            setError('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.');
+            setErrorKind('network');
         } finally {
             setLoading(false);
         }
@@ -97,58 +102,50 @@ export const LoginPage: React.FC = () => {
                                 onChange={(e) => setPhone(e.target.value.replace(/[^\d\s]/g, ''))}
                             />
                         </div>
-                        <div className="hint">ⓘ Mã OTP gồm 6 chữ số sẽ được gửi qua SMS hoặc Zalo ZNS.</div>
+                        <div className="hint auth-hint-row">
+                            <Info size={16} strokeWidth={1.75} aria-hidden="true" />
+                            <span>Mã OTP gồm 6 chữ số sẽ được gửi qua SMS hoặc Zalo ZNS.</span>
+                        </div>
                     </div>
                     {error && (
                         <div className="alert-error" role="alert">
-                            <AlertTriangle size={16} aria-hidden="true" /> <strong>{error}</strong>
-                            <br />
-                            Vui lòng kiểm tra lại số điện thoại và thử lại sau ít phút.
+                            <div className="inline-icon-text">
+                                <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
+                                <strong>{error}</strong>
+                            </div>
+                            {errorKind === 'otp' && (
+                                <p className="auth-error-sub">
+                                    Vui lòng kiểm tra lại số điện thoại và thử lại sau ít phút.
+                                </p>
+                            )}
                         </div>
                     )}
-                    <div style={{ margin: '14px 0 16px' }}>
-                        <label
-                            style={{
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                gap: 10,
-                                cursor: 'pointer',
-                                fontSize: 'var(--text-body)',
-                                color: 'var(--ink-primary)',
-                                lineHeight: 1.45,
-                            }}
-                        >
+                    <div className="auth-policy-box">
+                        <label className="auth-policy-label">
                             <input
                                 type="checkbox"
+                                className="auth-policy-checkbox"
                                 checked={policyAccepted}
                                 onChange={(e) => {
                                     const next = e.target.checked;
                                     setPolicyAccepted(next);
-                                    if (next) savePolicyAcceptanceInStorage(NURSE_PENDING_POLICY_KEY);
+                                    if (next) {
+                                        savePolicyAcceptanceInStorage(NURSE_PENDING_POLICY_KEY);
+                                        if (errorKind === 'policy') {
+                                            setError('');
+                                            setErrorKind(null);
+                                        }
+                                    }
                                 }}
-                                style={{ width: 18, height: 18, marginTop: 3, accentColor: 'var(--brand-jade)' }}
                             />
-                            <span style={{ textAlign: 'left' }}>
+                            <span className="auth-policy-text">
                                 Tôi đã đọc và đồng ý với{' '}
                                 <button
                                     type="button"
+                                    className="auth-policy-link"
                                     onClick={(e) => {
                                         e.preventDefault();
                                         setShowPolicyModal(true);
-                                    }}
-                                    style={{
-                                        display: 'inline',
-                                        border: 0,
-                                        background: 'transparent',
-                                        padding: 0,
-                                        margin: 0,
-                                        color: 'var(--brand-jade)',
-                                        fontWeight: 700,
-                                        textDecoration: 'underline',
-                                        textAlign: 'left',
-                                        cursor: 'pointer',
-                                        font: 'inherit',
-                                        lineHeight: 'inherit',
                                     }}
                                 >
                                     Điều khoản sử dụng, Chính sách bảo mật (Luật BVDLCN 91/2025 &amp; NĐ 356/2025) &amp; Quy tắc SLA.
@@ -160,7 +157,7 @@ export const LoginPage: React.FC = () => {
                         {loading ? 'Đang gửi mã…' : 'Nhận mã OTP →'}
                     </Button>
                 </form>
-                <p style={{ textAlign: 'center', fontSize: 'var(--text-body)', color: 'var(--color-text-muted, #5f7d75)', margin: '20px 0 0', lineHeight: 1.5 }}>
+                <p className="auth-footnote">
                     Chưa có tài khoản? Chỉ cần nhập số điện thoại và nhận OTP — hệ thống sẽ hướng dẫn bạn
                     đăng ký hồ sơ điều dưỡng ngay sau đó.
                 </p>

@@ -255,8 +255,9 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
               </div>
 
               {reportedMismatch ? (
-                <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 10, background: 'var(--alert-crimson-soft)', color: 'var(--red)', fontSize: 'var(--text-body)' }}>
-                  ✓ Đã ghi nhận báo cáo không khớp y lệnh. Hệ thống sẽ hỗ trợ bạn hủy ca miễn phí và hoàn phí đi lại nếu cần.
+                <div className="inline-icon-text" style={{ marginTop: 12, padding: '10px 14px', borderRadius: 10, background: 'var(--alert-crimson-soft)', color: 'var(--alert-crimson)', fontSize: 'var(--text-body)' }}>
+                  <Check size={16} strokeWidth={2} aria-hidden="true" />
+                  <span>Đã ghi nhận báo cáo không khớp y lệnh. Hệ thống sẽ hỗ trợ bạn hủy ca miễn phí và hoàn phí đi lại nếu cần.</span>
                 </div>
               ) : (
                 <button

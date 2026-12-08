@@ -313,8 +313,9 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
       >
         <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary, var(--ink-secondary))' }}>
           {isPaid ? (
-            <span style={{ color: 'var(--success)', fontWeight: 600 }}>
-              ✓ Đã gạch nợ hoàn tất · Ca đã chuyển sang trạng thái quyết toán
+            <span className="inline-icon-text" style={{ color: 'var(--success)', fontWeight: 600 }}>
+              <CheckCircle2 size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>Đã gạch nợ hoàn tất · Ca đã chuyển sang trạng thái quyết toán</span>
             </span>
           ) : isOverdue ? (
             <span style={{ color: 'var(--alert-crimson)', fontWeight: 700 }}>

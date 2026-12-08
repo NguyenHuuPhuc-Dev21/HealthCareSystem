@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
-import { Camera, MapPin, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Camera, CheckCircle2, MapPin, AlertTriangle, RefreshCw, XCircle } from 'lucide-react';
 import { ShiftExecutionState } from '../shift.types';
 import { submitCheckIn } from '../shift.api';
 import { haversineDistanceMeters, CHECKIN_MAX_RADIUS_METERS } from '@healthcare-system/shared';
@@ -169,14 +169,25 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ shift, onSuccess, on
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <MapPin size={24} color={isWithinRadius && !isMockLocation ? 'var(--teal)' : 'var(--red)'} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700, fontSize: 'var(--text-body-lg)', color: 'var(--navy)' }}>
-                {isMockLocation
-                  ? '✕ Phát hiện định vị giả lập — Bị chặn điểm danh'
-                  : distance === null
-                  ? gpsStatus
-                  : isWithinRadius
-                  ? `✓ Đang ở trong bán kính (${distance}m / ${CHECKIN_MAX_RADIUS_METERS}m)`
-                  : `✕ Ngoài bán kính quy định (${distance}m > ${CHECKIN_MAX_RADIUS_METERS}m)`}
+              <div className="inline-icon-text" style={{ fontWeight: 700, fontSize: 'var(--text-body-lg)', color: 'var(--ink-primary)' }}>
+                {isMockLocation ? (
+                  <>
+                    <XCircle size={18} strokeWidth={1.75} color="var(--alert-crimson)" aria-hidden="true" />
+                    <span>Phát hiện định vị giả lập — Bị chặn điểm danh</span>
+                  </>
+                ) : distance === null ? (
+                  <span>{gpsStatus}</span>
+                ) : isWithinRadius ? (
+                  <>
+                    <CheckCircle2 size={18} strokeWidth={1.75} color="var(--success)" aria-hidden="true" />
+                    <span>Đang ở trong bán kính ({distance}m / {CHECKIN_MAX_RADIUS_METERS}m)</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle size={18} strokeWidth={1.75} color="var(--alert-crimson)" aria-hidden="true" />
+                    <span>Ngoài bán kính quy định ({distance}m &gt; {CHECKIN_MAX_RADIUS_METERS}m)</span>
+                  </>
+                )}
               </div>
               <p style={{ margin: '2px 0 0 0', fontSize: 'var(--text-caption)', color: 'var(--slate)' }}>
                 Điểm đến: {shift.patientAddress}

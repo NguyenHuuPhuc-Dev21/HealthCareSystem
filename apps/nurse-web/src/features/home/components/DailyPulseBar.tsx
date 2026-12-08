@@ -133,12 +133,13 @@ export const DailyPulseBar: React.FC<DailyPulseBarProps> = ({
           {loading ? (
             '...'
           ) : ratingAvg !== null ? (
-            <>
-              ★ {ratingAvg.toFixed(1)}{' '}
+            <span className="inline-icon-text">
+              <Star size={20} strokeWidth={1.75} fill="currentColor" color="var(--accent-ochre)" aria-hidden="true" />
+              <span>{ratingAvg.toFixed(1)}</span>
               <span style={{ fontSize: 'var(--text-caption)', fontWeight: 500, color: 'var(--ink-secondary)' }}>
                 ({ratingCount})
               </span>
-            </>
+            </span>
           ) : (
             'Chưa có'
           )}
