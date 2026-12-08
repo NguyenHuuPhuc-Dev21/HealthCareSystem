@@ -7,7 +7,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AlertTriangle, Award, CheckCircle2 } from 'lucide-react-native';
+import { AlertTriangle, Award } from 'lucide-react-native';
+import { GphnOptionField } from '../../../components/GphnOptionField';
+import {
+  GPHN_AUTHORITY_OPTIONS,
+  GPHN_SCOPE_OPTIONS,
+  gphnDateErrors,
+  localTodayIso,
+  nextDayIso,
+} from '../../../lib/gphn-fields';
 import { tokens } from '../../../styles/tokens';
 import { DocumentCaptureCard } from '../components/DocumentCaptureCard';
 
@@ -46,10 +54,10 @@ export const GphnStep: React.FC<GphnStepProps> = ({
   scopeOfPractice,
   onScopeOfPracticeChange,
 }) => {
-  const today = new Date().toISOString().slice(0, 10);
-  const isExpired = Boolean(gphnExpiryDate && gphnExpiryDate <= today);
-  const isInvalidOrder = Boolean(
-    gphnIssuedDate && gphnExpiryDate && gphnExpiryDate <= gphnIssuedDate
+  const today = localTodayIso();
+  const dateErr = gphnDateErrors(gphnIssuedDate, gphnExpiryDate, today);
+  const minExpiryDate = nextDayIso(
+    gphnIssuedDate && gphnIssuedDate > today ? gphnIssuedDate : today
   );
 
   return (
@@ -136,40 +144,34 @@ export const GphnStep: React.FC<GphnStepProps> = ({
             />
           </View>
 
-          <View style={styles.fieldBox}>
-            <Text style={styles.fieldLabel}>
-              Cơ quan cấp GPHN <Text style={styles.requiredStar}>*</Text>
-            </Text>
-            <TextInput
-              style={styles.input}
-              value={gphnAuthority}
-              onChangeText={onGphnAuthorityChange}
-              placeholder="Ví dụ: Sở Y tế TP. Đà Nẵng"
-              placeholderTextColor={tokens.colors.inkMuted}
-              accessibilityLabel="Cơ quan cấp GPHN"
-            />
-          </View>
+          <GphnOptionField
+            label="Cơ quan cấp GPHN"
+            required
+            value={gphnAuthority}
+            onChangeText={onGphnAuthorityChange}
+            placeholder="Gõ hoặc chọn, vd. Sở Y tế TP. Đà Nẵng"
+            options={GPHN_AUTHORITY_OPTIONS}
+            modalTitle="Chọn cơ quan cấp GPHN"
+            accessibilityLabel="Cơ quan cấp GPHN"
+          />
 
-          <View style={styles.fieldBox}>
-            <Text style={styles.fieldLabel}>
-              Phạm vi hoạt động chuyên môn <Text style={styles.requiredStar}>*</Text>
-            </Text>
-            <TextInput
-              style={styles.input}
-              value={scopeOfPractice}
-              onChangeText={onScopeOfPracticeChange}
-              placeholder="Ví dụ: Điều dưỡng đa khoa"
-              placeholderTextColor={tokens.colors.inkMuted}
-              accessibilityLabel="Phạm vi hoạt động chuyên môn"
-            />
-          </View>
+          <GphnOptionField
+            label="Phạm vi hoạt động chuyên môn"
+            required
+            value={scopeOfPractice}
+            onChangeText={onScopeOfPracticeChange}
+            placeholder="Gõ hoặc chọn, vd. Điều dưỡng đa khoa"
+            options={GPHN_SCOPE_OPTIONS}
+            modalTitle="Chọn phạm vi hành nghề"
+            accessibilityLabel="Phạm vi hoạt động chuyên môn"
+          />
 
           <View style={styles.fieldBox}>
             <Text style={styles.fieldLabel}>
               Ngày cấp (YYYY-MM-DD) <Text style={styles.requiredStar}>*</Text>
             </Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, Boolean(dateErr.issued) && styles.inputError]}
               value={gphnIssuedDate}
               onChangeText={onGphnIssuedDateChange}
               placeholder="2020-05-15"
@@ -178,6 +180,12 @@ export const GphnStep: React.FC<GphnStepProps> = ({
               maxLength={10}
               accessibilityLabel="Ngày cấp GPHN"
             />
+            {dateErr.issued ? (
+              <View style={styles.errorAlert}>
+                <AlertTriangle color={tokens.colors.alertCrimson} size={18} />
+                <Text style={styles.errorAlertText}>{dateErr.issued}</Text>
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.fieldBox}>
@@ -185,29 +193,29 @@ export const GphnStep: React.FC<GphnStepProps> = ({
               Ngày hết hạn của GPHN (YYYY-MM-DD) <Text style={styles.requiredStar}>*</Text>
             </Text>
             <TextInput
-              style={[styles.input, isExpired && styles.inputError]}
+              style={[styles.input, Boolean(dateErr.expiry) && styles.inputError]}
               value={gphnExpiryDate}
               onChangeText={onGphnExpiryDateChange}
-              placeholder="2027-05-15"
+              placeholder={minExpiryDate}
               placeholderTextColor={tokens.colors.inkMuted}
               keyboardType="numbers-and-punctuation"
               maxLength={10}
               accessibilityLabel="Ngày hết hạn GPHN"
             />
-            {isExpired ? (
+            {dateErr.expiry ? (
               <View style={styles.errorAlert}>
                 <AlertTriangle color={tokens.colors.alertCrimson} size={18} />
                 <Text style={styles.errorAlertText}>
-                  GPHN đã hết hạn — ngày hết hạn phải sau hôm nay ({today}). Vui lòng kiểm tra lại hoặc chuyển sang tùy chọn "Tôi chưa có GPHN" để vào Tầng 1.
+                  {dateErr.expiry}
+                  {gphnExpiryDate <= today
+                    ? ' Vui lòng kiểm tra lại hoặc chuyển sang tùy chọn "Tôi chưa có GPHN" để vào Tầng 1.'
+                    : ''}
                 </Text>
               </View>
-            ) : isInvalidOrder ? (
-              <View style={styles.errorAlert}>
-                <AlertTriangle color={tokens.colors.alertCrimson} size={18} />
-                <Text style={styles.errorAlertText}>Ngày hết hạn phải sau ngày cấp GPHN.</Text>
-              </View>
             ) : (
-              <Text style={styles.fieldHint}>Ngày hết hạn bắt buộc phải còn hiệu lực sau ngày hôm nay.</Text>
+              <Text style={styles.fieldHint}>
+                Ngày hết hạn bắt buộc từ {minExpiryDate} trở đi.
+              </Text>
             )}
           </View>
         </View>

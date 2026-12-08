@@ -44,6 +44,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     loading,
     error,
     send,
+    sendImage,
     retry,
     reload,
   } = useConversation(bookingId, true);
@@ -169,7 +170,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         </View>
 
         {/* Composer */}
-        <Composer isOpen={isOpen} onSend={send} />
+        <Composer isOpen={isOpen} onSend={send} onSendImage={sendImage} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

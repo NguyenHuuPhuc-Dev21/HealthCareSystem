@@ -1,6 +1,13 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { AlertTriangle, Lock, RefreshCw } from 'lucide-react-native';
+import React, { useState } from 'react';
+import {
+  Image,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { AlertTriangle, Lock, Phone, RefreshCw, X } from 'lucide-react-native';
 import { MessageType } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
 import { CHAT_LABELS } from '../chat-labels';
@@ -24,6 +31,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   message,
   onRetry,
 }) => {
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   const isSystem =
     message.senderRole === 'SYSTEM' ||
     message.type === MessageType.SYSTEM_ALERT;
@@ -67,9 +76,63 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           message.status === 'error' ? styles.bubbleError : null,
         ]}
       >
-        <Text style={[styles.content, isMe ? styles.contentMe : styles.contentThem]}>
-          {message.content}
-        </Text>
+        {message.type === MessageType.IMAGE && message.imageUrl ? (
+          <>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => setPreviewOpen(true)}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={CHAT_LABELS.imageBubbleAccessibility}
+            >
+              <Image
+                source={{ uri: message.imageUrl }}
+                style={styles.imageAttachment}
+                resizeMode="cover"
+              />
+            </TouchableOpacity>
+            <Modal
+              visible={previewOpen}
+              transparent
+              animationType="fade"
+              onRequestClose={() => setPreviewOpen(false)}
+            >
+              <View style={styles.previewBackdrop}>
+                <TouchableOpacity
+                  style={styles.previewCloseBtn}
+                  onPress={() => setPreviewOpen(false)}
+                  accessibilityRole="button"
+                  accessibilityLabel={CHAT_LABELS.imageClosePreview}
+                >
+                  <X size={24} color={tokens.colors.onAccent} />
+                </TouchableOpacity>
+                <Image
+                  source={{ uri: message.imageUrl }}
+                  style={styles.previewImage}
+                  resizeMode="contain"
+                />
+              </View>
+            </Modal>
+          </>
+        ) : message.type === MessageType.VOICE_CALL_LOG ? (
+          <View style={styles.voiceCallRow}>
+            <Phone
+              size={14}
+              color={isMe ? tokens.colors.paper : tokens.colors.inkPrimary}
+            />
+            <Text style={[styles.content, isMe ? styles.contentMe : styles.contentThem]}>
+              {CHAT_LABELS.voiceCallLabel}:{' '}
+              {message.content === 'COMPLETED'
+                ? CHAT_LABELS.voiceCallCompleted
+                : message.content === 'DECLINED'
+                ? CHAT_LABELS.voiceCallDeclined
+                : CHAT_LABELS.voiceCallMissed}
+            </Text>
+          </View>
+        ) : (
+          <Text style={[styles.content, isMe ? styles.contentMe : styles.contentThem]}>
+            {message.content}
+          </Text>
+        )}
 
         {message.flagged ? (
           <View style={styles.flaggedBanner}>
@@ -180,6 +243,40 @@ const styles = StyleSheet.create({
   },
   contentThem: {
     color: tokens.colors.inkPrimary,
+  },
+  imageAttachment: {
+    width: 220,
+    height: 220,
+    borderRadius: tokens.radii.sm,
+    backgroundColor: tokens.colors.subtle,
+  },
+  previewBackdrop: {
+    flex: 1,
+    backgroundColor: tokens.colors.inkPrimary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  previewCloseBtn: {
+    position: 'absolute',
+    top: 48,
+    right: 20,
+    width: tokens.spacing.touchTargetMin,
+    height: tokens.spacing.touchTargetMin,
+    borderRadius: tokens.radii.pill,
+    backgroundColor: tokens.colors.brandJadeDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  previewImage: {
+    width: '100%',
+    height: '80%',
+  },
+  voiceCallRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   flaggedBanner: {
     flexDirection: 'row',
