@@ -330,3 +330,83 @@ export async function submitCheckOut(
   };
 }
 
+
+
+export interface ShiftNoteRecord {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+/**
+ * POST /api/v1/bookings/:id/notes — ghi chú diễn tiến lâm sàng trong ca trực.
+ */
+export async function addShiftNote(
+  bookingId: string,
+  text: string,
+): Promise<{ success: boolean; data?: ShiftNoteRecord; message?: string }> {
+  const clean = text.trim();
+  if (!clean) {
+    return { success: false, message: 'Vui lòng nhập nội dung ghi chú.' };
+  }
+  if (USE_MOCK_SHIFTS) {
+    return {
+      success: true,
+      data: {
+        id: `note-${Date.now()}`,
+        text: clean,
+        createdAt: new Date().toISOString(),
+      },
+    };
+  }
+  const res = await apiClient<ShiftNoteRecord>(
+    `/bookings/${encodeURIComponent(bookingId)}/notes`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ text: clean }),
+    },
+  );
+  if (!res.success) {
+    return {
+      success: false,
+      message: res.error?.message || 'Không thể lưu ghi chú diễn tiến.',
+    };
+  }
+  return { success: true, data: res.data };
+}
+
+export interface SosIncidentReportPayload {
+  note: string;
+  called115?: boolean;
+  hospital?: string | null;
+}
+
+/**
+ * POST /api/v1/sos-alerts/:id/report — nộp báo cáo diễn biến sự cố sau khi bấm SOS.
+ */
+export async function submitSosIncidentReport(
+  sosAlertId: string,
+  payload: SosIncidentReportPayload,
+): Promise<{ success: boolean; message?: string }> {
+  if (USE_MOCK_SHIFTS) {
+    return { success: true };
+  }
+  const res = await apiClient<unknown>(
+    `/sos-alerts/${encodeURIComponent(sosAlertId)}/report`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        note: payload.note.trim(),
+        called115: payload.called115 ?? true,
+        hospital: payload.hospital?.trim() ? payload.hospital.trim() : null,
+      }),
+    },
+  );
+  if (!res.success) {
+    return {
+      success: false,
+      message: res.error?.message || 'Không thể gửi báo cáo sự cố SOS.',
+    };
+  }
+  return { success: true };
+}

@@ -711,3 +711,38 @@ export async function executeQueuedShiftAction(action: QueuedAction): Promise<bo
     return false;
   }
 }
+
+
+export interface ShiftNoteRecord {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+/**
+ * POST /api/v1/bookings/:id/notes — ghi chú diễn tiến lâm sàng trong ca trực.
+ */
+export async function addShiftNote(
+  bookingId: string,
+  text: string,
+): Promise<ApiResponse<ShiftNoteRecord>> {
+  const clean = text.trim();
+  if (!clean) {
+    return {
+      success: false,
+      data: null as unknown as ShiftNoteRecord,
+      error: { code: 'VALIDATION_ERROR', message: 'Vui lòng nhập nội dung ghi chú.' },
+    };
+  }
+  if (env.useMockShifts) {
+    return {
+      success: true,
+      data: { id: `note-${Date.now()}`, text: clean, createdAt: new Date().toISOString() },
+    };
+  }
+  return apiClient<ShiftNoteRecord>(`/bookings/${encodeURIComponent(bookingId)}/notes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: clean }),
+  });
+}

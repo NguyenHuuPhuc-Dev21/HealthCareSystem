@@ -18,6 +18,7 @@ import { SurchargeStatusPanel } from './components/SurchargeStatusPanel';
 import { getShiftExecutionState } from './shift.api';
 import { VitalSignsForm } from './components/VitalSignsForm';
 import { CareActivitiesChecklist } from './components/CareActivitiesChecklist';
+import { ShiftNotesPanel } from './components/ShiftNotesPanel';
 import { ShiftExtensionBanner } from './components/ShiftExtensionBanner';
 import { InitialAssessmentModal } from './components/InitialAssessmentModal';
 import { InvalidPrescriptionModal } from './components/InvalidPrescriptionModal';
@@ -456,6 +457,9 @@ export const ShiftExecutionPage: React.FC = () => {
                 setShift({ ...shift, careActivities: next });
               }}
             />
+
+            {/* In-shift clinical progress notes (POST /bookings/:id/notes) */}
+            <ShiftNotesPanel bookingId={shift.bookingId} />
 
             {/* Patient & Location Summary Card */}
             <div className="card" style={{ padding: '18px 20px' }}>

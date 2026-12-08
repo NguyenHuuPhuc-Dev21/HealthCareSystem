@@ -70,3 +70,28 @@ export async function triggerSos(payload: SosTriggerPayload): Promise<SosResult>
     };
   }
 }
+
+
+export interface SosIncidentReportPayload {
+  note: string;
+  called115?: boolean;
+  hospital?: string | null;
+}
+
+/**
+ * POST /api/v1/sos-alerts/:id/report — nộp báo cáo diễn biến sự cố sau khi bấm SOS.
+ */
+export async function submitSosIncidentReport(
+  sosAlertId: string,
+  payload: SosIncidentReportPayload,
+): Promise<ApiResponse<unknown>> {
+  return apiClient<unknown>(`/sos-alerts/${encodeURIComponent(sosAlertId)}/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      note: payload.note.trim(),
+      called115: payload.called115 ?? true,
+      hospital: payload.hospital?.trim() ? payload.hospital.trim() : null,
+    }),
+  });
+}

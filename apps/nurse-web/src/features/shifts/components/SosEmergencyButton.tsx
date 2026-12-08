@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { PhoneCall, AlertOctagon, RefreshCw } from 'lucide-react';
-import { triggerSosAlert } from '../shift.api';
+import { PhoneCall, AlertOctagon, RefreshCw, FileText, CheckCircle2 } from 'lucide-react';
+import { submitSosIncidentReport, triggerSosAlert } from '../shift.api';
 import { VitalSignRecord } from '../shift.types';
 
 interface SosEmergencyButtonProps {
@@ -21,6 +21,36 @@ export const SosEmergencyButton: React.FC<SosEmergencyButtonProps> = ({
   const [sosStatus, setSosStatus] = useState<SosDispatchStatus>('idle');
   const [emergencyId, setEmergencyId] = useState<string | null>(null);
   const [sosError, setSosError] = useState<string | null>(null);
+  const [showReportForm, setShowReportForm] = useState(false);
+  const [reportNote, setReportNote] = useState('');
+  const [called115, setCalled115] = useState(true);
+  const [hospital, setHospital] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportSent, setReportSent] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+
+  const handleSubmitReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emergencyId || reportBusy) return;
+    if (reportNote.trim().length < 5) {
+      setReportError('Vui lòng mô tả ngắn gọn diễn biến sự cố (tối thiểu 5 ký tự).');
+      return;
+    }
+    setReportBusy(true);
+    setReportError(null);
+    const res = await submitSosIncidentReport(emergencyId, {
+      note: reportNote,
+      called115,
+      hospital: hospital || null,
+    });
+    setReportBusy(false);
+    if (res.success) {
+      setReportSent(true);
+      setShowReportForm(false);
+    } else {
+      setReportError(res.message ?? 'Không gửi được báo cáo sự cố SOS.');
+    }
+  };
 
   const dispatchSystemAlert = async () => {
     setSosStatus('sending');
@@ -131,6 +161,17 @@ export const SosEmergencyButton: React.FC<SosEmergencyButtonProps> = ({
             <RefreshCw size={15} aria-hidden="true" /> Thử gửi lại cảnh báo GPS
           </button>
         )}
+        {sosStatus === 'sent' && emergencyId && !reportSent && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            style={{ minHeight: 44 }}
+            onClick={() => setShowReportForm((v) => !v)}
+          >
+            <FileText size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>{showReportForm ? 'Ẩn biểu mẫu báo cáo' : 'Gửi báo cáo sự cố'}</span>
+          </button>
+        )}
         <button
           type="button"
           className="btn btn-sm"
@@ -140,6 +181,88 @@ export const SosEmergencyButton: React.FC<SosEmergencyButtonProps> = ({
           <PhoneCall size={16} style={{ marginRight: 4 }} /> Gọi lại 115
         </button>
       </div>
+
+      {reportSent && (
+        <div
+          className="inline-icon-text"
+          style={{ width: '100%', color: 'var(--success)', fontWeight: 700, fontSize: 'var(--text-body)' }}
+        >
+          <CheckCircle2 size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>Đã gửi báo cáo diễn biến sự cố SOS tới điều phối viên CareNest.</span>
+        </div>
+      )}
+
+      {showReportForm && emergencyId && !reportSent && (
+        <form
+          onSubmit={handleSubmitReport}
+          className="ui-stack-sm"
+          style={{
+            width: '100%',
+            marginTop: 8,
+            padding: 14,
+            borderRadius: 10,
+            background: 'var(--surface-paper)',
+            border: '1px solid var(--alert-crimson-border)',
+          }}
+        >
+          <div style={{ fontWeight: 700, color: 'var(--ink-primary)' }}>
+            Báo cáo diễn biến sau SOS (POST /sos-alerts/:id/report)
+          </div>
+          <textarea
+            rows={3}
+            value={reportNote}
+            onChange={(e) => setReportNote(e.target.value)}
+            placeholder="Mô tả tình trạng bệnh nhân, xử trí ban đầu và hướng chuyển viện..."
+            style={{
+              width: '100%',
+              padding: '8px 10px',
+              borderRadius: 8,
+              border: '1px solid var(--border-hairline)',
+              fontSize: 'var(--text-body)',
+              fontFamily: 'inherit',
+            }}
+          />
+          <input
+            type="text"
+            value={hospital}
+            onChange={(e) => setHospital(e.target.value)}
+            placeholder="Tên bệnh viện tiếp nhận (nếu có chuyển viện)"
+            style={{
+              width: '100%',
+              padding: '8px 10px',
+              borderRadius: 8,
+              border: '1px solid var(--border-hairline)',
+              fontSize: 'var(--text-body)',
+            }}
+          />
+          <label className="ui-row" style={{ fontSize: 'var(--text-body)', color: 'var(--ink-primary)', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={called115}
+              onChange={(e) => setCalled115(e.target.checked)}
+              style={{ width: 18, height: 18, accentColor: 'var(--brand-jade)' }}
+            />
+            <span>Đã liên hệ cấp cứu 115</span>
+          </label>
+          {reportError && <div className="alert-error">{reportError}</div>}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setShowReportForm(false)}
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary btn-sm"
+              disabled={reportBusy}
+            >
+              {reportBusy ? 'Đang gửi…' : 'Gửi báo cáo'}
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 };
