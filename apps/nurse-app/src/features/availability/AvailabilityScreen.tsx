@@ -19,12 +19,10 @@ import {
   updateAvailabilities,
 } from './availability.api';
 import { WeekdayWindowsEditor } from './components/WeekdayWindowsEditor';
-import { MonthCalendar } from './components/MonthCalendar';
 import {
   lockedWindows,
   newId,
   type ConfirmedBooking,
-  type DateAvailability,
   type RecurringWindow,
 } from '@healthcare-system/shared';
 
@@ -37,26 +35,20 @@ export const AvailabilityScreen: React.FC = () => {
 
   // Availability state
   const [recurring, setRecurring] = useState<RecurringWindow[]>([]);
-  const [dateAvailability, setDateAvailability] = useState<DateAvailability[]>([]);
   const [bookings, setBookings] = useState<ConfirmedBooking[]>([]);
 
   // Snapshot for dirty-checking
   const [initialSnapshot, setInitialSnapshot] = useState<string>('');
-
-  // Active section tab: 'WEEKLY' or 'CALENDAR'
-  const [activeTab, setActiveTab] = useState<'WEEKLY' | 'CALENDAR'>('WEEKLY');
 
   const fetchAvailabilities = useCallback(async () => {
     try {
       const res = await getAvailabilities();
       if (res.success && res.data) {
         setRecurring(res.data.recurring || []);
-        setDateAvailability(res.data.dateAvailability || []);
         setBookings(res.data.bookings || []);
 
         const snapshot = JSON.stringify({
           recurring: res.data.recurring || [],
-          dateAvailability: res.data.dateAvailability || [],
         });
         setInitialSnapshot(snapshot);
       } else {
@@ -84,8 +76,8 @@ export const AvailabilityScreen: React.FC = () => {
 
   // Dirty check: hasChanges
   const currentSnapshot = useMemo(
-    () => JSON.stringify({ recurring, dateAvailability }),
-    [recurring, dateAvailability]
+    () => JSON.stringify({ recurring }),
+    [recurring]
   );
   const hasChanges = initialSnapshot !== '' && currentSnapshot !== initialSnapshot;
 
@@ -159,17 +151,15 @@ export const AvailabilityScreen: React.FC = () => {
       const res = await updateAvailabilities({
         recurring,
         timeOff: [],
-        dateAvailability,
+        dateAvailability: [],
       });
 
       if (res.success && res.data) {
         setRecurring(res.data.recurring || []);
-        setDateAvailability(res.data.dateAvailability || []);
         setBookings(res.data.bookings || []);
 
         const snapshot = JSON.stringify({
           recurring: res.data.recurring || [],
-          dateAvailability: res.data.dateAvailability || [],
         });
         setInitialSnapshot(snapshot);
 
@@ -220,32 +210,8 @@ export const AvailabilityScreen: React.FC = () => {
           <Text style={styles.screenTitle}>Lịch rảnh</Text>
         </View>
         <Text style={styles.screenSubtitle}>
-          Thiết lập khung giờ rảnh theo tuần và theo dõi các ca trực đã chốt.
+          Chọn khung giờ bạn sẵn sàng nhận ca cho từng ngày trong tuần.
         </Text>
-
-        {/* 2-Section Tabs */}
-        <View style={styles.segmentedTabs} accessibilityRole="tablist">
-          <TouchableOpacity
-            style={[styles.segTab, activeTab === 'WEEKLY' && styles.segTabActive]}
-            onPress={() => setActiveTab('WEEKLY')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'WEEKLY' }}
-          >
-            <Text style={[styles.segTabText, activeTab === 'WEEKLY' && styles.segTabTextActive]}>
-              Khung giờ rảnh theo tuần
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segTab, activeTab === 'CALENDAR' && styles.segTabActive]}
-            onPress={() => setActiveTab('CALENDAR')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'CALENDAR' }}
-          >
-            <Text style={[styles.segTabText, activeTab === 'CALENDAR' && styles.segTabTextActive]}>
-              Lịch tháng & Ca đã nhận
-            </Text>
-          </TouchableOpacity>
-        </View>
       </View>
 
       {/* Main Scroll Content */}
@@ -254,23 +220,13 @@ export const AvailabilityScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {activeTab === 'WEEKLY' ? (
-          <WeekdayWindowsEditor
-            recurring={recurring}
-            locked={locked}
-            onAddWindow={handleAddWindow}
-            onDeleteWindow={handleDeleteWindow}
-            onCopyDayToOthers={handleCopyDayToOthers}
-          />
-        ) : (
-          <View>
-            <Text style={styles.monthSectionTitle}>Tổng quan lịch tháng & Ca đã nhận</Text>
-            <Text style={styles.monthSectionDesc}>
-              Xem các ca trực đã chốt trên lịch tháng (dấu chấm xanh).
-            </Text>
-            <MonthCalendar timeOff={[]} bookings={bookings} />
-          </View>
-        )}
+        <WeekdayWindowsEditor
+          recurring={recurring}
+          locked={locked}
+          onAddWindow={handleAddWindow}
+          onDeleteWindow={handleDeleteWindow}
+          onCopyDayToOthers={handleCopyDayToOthers}
+        />
       </ScrollView>
 
       {/* Sticky Bottom Save Action Bar */}
