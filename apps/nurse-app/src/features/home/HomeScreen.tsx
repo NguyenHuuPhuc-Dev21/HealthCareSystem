@@ -31,7 +31,7 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react-native';
-import { AppButton, CareNestLogoMark, StateView, StatusBadge } from '../../components';
+import { AppButton, CareNestLogoMark, LocationBanner, StateView, StatusBadge } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { useOptionalNotifications } from '../notifications/NotificationContext';
 import { NOTIFICATION_LABELS } from '../notifications/notification-labels';
@@ -240,6 +240,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <Text style={styles.title}>Lịch trực hôm nay</Text>
           <Text style={styles.subtitle}>{todayLabel}</Text>
         </View>
+
+        <LocationBanner />
 
         {!IS_DEV && !hardwareStatus.isReadyForRelease && (
           <View style={styles.hardwareWarnBox}>

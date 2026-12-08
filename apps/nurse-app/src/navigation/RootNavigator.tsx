@@ -65,6 +65,7 @@ import {
   createLocationProvider,
   type DeviceGeoCoords,
 } from '../lib/hardware-providers';
+import { startLiveLocation } from '../lib/location';
 import { tokens } from '../styles/tokens';
 import type {
   ActiveStackParamList,
@@ -244,6 +245,11 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
   onCaptureLivePhoto,
 }) => {
   const { hydrated, zone } = useAuth();
+
+  React.useEffect(() => {
+    if (!hydrated || zone !== 'active') return;
+    return startLiveLocation();
+  }, [hydrated, zone]);
 
   if (!hydrated) {
     return (

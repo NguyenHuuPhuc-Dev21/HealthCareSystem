@@ -14,4 +14,5 @@ export {
   type DepositBannerMeta,
   type BannerKind,
 } from './AppBanner';
+export { LocationBanner } from './LocationBanner';
 

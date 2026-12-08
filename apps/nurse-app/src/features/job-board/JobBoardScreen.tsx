@@ -26,7 +26,7 @@ import {
   type JobBoardFilter,
   type JobItem,
 } from '@healthcare-system/shared';
-import { CareNestLogoMark, StateView } from '../../components';
+import { CareNestLogoMark, LocationBanner, StateView } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { tokens } from '../../styles/tokens';
 import type { ActiveStackParamList, MainTabParamList } from '../../navigation/types';
@@ -309,8 +309,12 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
       <View style={styles.titleArea}>
         <Text style={styles.screenTitle}>Việc làm gần bạn</Text>
         <Text style={styles.screenSubtitle}>
-          Trong bán kính 5 km · {isTier2 ? 'Đầy đủ quyền nhận ca xâm lấn Cấp 2' : 'Chỉ nhận ca chăm sóc cơ bản Cấp 1'}
+          Trong bán kính 10 km · {isTier2 ? 'Đầy đủ quyền nhận ca xâm lấn Cấp 2' : 'Chỉ nhận ca chăm sóc cơ bản Cấp 1'}
         </Text>
+      </View>
+
+      <View style={styles.locationBannerWrap}>
+        <LocationBanner />
       </View>
 
       {/* ADR-0004: Grace period explanation banner */}
@@ -463,6 +467,9 @@ const styles = StyleSheet.create({
   titleArea: {
     paddingHorizontal: 16,
     marginBottom: 12,
+  },
+  locationBannerWrap: {
+    paddingHorizontal: 16,
   },
   screenTitle: {
     fontSize: tokens.type.headline,

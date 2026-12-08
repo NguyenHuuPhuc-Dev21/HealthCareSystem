@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking } from 'react-native';
-import { MessageSquare } from 'lucide-react-native';
+import { MessageSquare, Navigation } from 'lucide-react-native';
+import { showToast } from '../../components/Toast';
+import { requestLocationNow } from '../../lib/location';
 import { tokens } from '../../styles/tokens';
 import { getConversation, subscribeConversation } from '../chat/chat.api';
 import { CHAT_LABELS } from '../chat/chat-labels';
 import { countUnreadMessages } from '../chat/useConversation';
+import { getTravelState, startTravel } from '../shifts/travel.api';
+
+function formatVnClock(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
 
 interface ShiftBriefingScreenProps {
   bookingId?: string;
@@ -42,6 +51,37 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
   onBack,
 }) => {
   const [fetchedUnread, setFetchedUnread] = useState(0);
+  const [travelStartedAt, setTravelStartedAt] = useState<string | null>(null);
+  const [travelBusy, setTravelBusy] = useState(false);
+  const [travelError, setTravelError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!bookingId) return;
+    let alive = true;
+    void getTravelState(bookingId).then((res) => {
+      if (alive && res.success) {
+        setTravelStartedAt(res.data.travelStartedAt);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [bookingId]);
+
+  const handleStartTravel = async () => {
+    if (!bookingId || travelBusy) return;
+    setTravelBusy(true);
+    setTravelError(null);
+    void requestLocationNow();
+    const res = await startTravel(bookingId);
+    setTravelBusy(false);
+    if (res.success) {
+      setTravelStartedAt(res.data.travelStartedAt);
+      showToast('Đã bắt đầu di chuyển — người nhà đang theo dõi lộ trình của bạn.');
+    } else {
+      setTravelError(res.message);
+    }
+  };
 
   useEffect(() => {
     if (unreadChatCount !== undefined || !bookingId) return;
@@ -110,6 +150,41 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
         <TouchableOpacity style={styles.secondaryBtn} onPress={handleOpenDirections}>
           <Text style={styles.secondaryBtnText}>Mở bản đồ chỉ đường</Text>
         </TouchableOpacity>
+
+        {bookingId && !travelStartedAt ? (
+          <View style={styles.travelWrap}>
+            <TouchableOpacity
+              style={[styles.travelBtn, travelBusy && styles.travelBtnDisabled]}
+              onPress={() => void handleStartTravel()}
+              disabled={travelBusy}
+              accessibilityRole="button"
+              accessibilityLabel="Bắt đầu di chuyển tới nhà người bệnh"
+            >
+              <Navigation size={18} color={tokens.colors.onAccent} />
+              <Text style={styles.travelBtnText}>
+                {travelBusy ? 'Đang bắt đầu…' : 'Bắt đầu di chuyển'}
+              </Text>
+            </TouchableOpacity>
+            <Text style={styles.travelHint}>
+              Bấm khi bạn chuẩn bị đi: hệ thống gửi vị trí GPS ngay, người nhà nhận thông báo và theo
+              dõi được lộ trình của bạn tới khi điểm danh.
+            </Text>
+            {travelError ? (
+              <Text style={styles.travelError} accessibilityRole="alert">
+                {travelError}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
+        {travelStartedAt ? (
+          <View style={styles.travelStatusChip} accessibilityLiveRegion="polite">
+            <View style={styles.travelStatusDot} />
+            <Text style={styles.travelStatusText}>
+              Đang di chuyển từ {formatVnClock(travelStartedAt)} — người nhà đang xem lộ trình của bạn
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       {/* Y lệnh kèm theo nếu là ca Cấp 2 */}
@@ -290,6 +365,62 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.paper,
+  },
+  travelWrap: {
+    marginTop: 12,
+    gap: 6,
+  },
+  travelBtn: {
+    height: tokens.spacing.touchTargetMin,
+    borderRadius: tokens.radii.sm,
+    backgroundColor: tokens.colors.brandJade,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  travelBtnDisabled: {
+    opacity: 0.65,
+  },
+  travelBtnText: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.onAccent,
+  },
+  travelHint: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.inkSecondary,
+    lineHeight: 19,
+  },
+  travelError: {
+    fontSize: tokens.type.caption,
+    fontWeight: '600',
+    color: tokens.colors.alertCrimson,
+  },
+  travelStatusChip: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: tokens.radii.sm,
+    backgroundColor: tokens.colors.brandJadeSoft,
+    borderWidth: 1,
+    borderColor: tokens.colors.brandJade,
+  },
+  travelStatusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: tokens.radii.pill,
+    backgroundColor: tokens.colors.brandJade,
+  },
+  travelStatusText: {
+    flex: 1,
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.brandJadeDark,
+    lineHeight: 19,
   },
 });
 
