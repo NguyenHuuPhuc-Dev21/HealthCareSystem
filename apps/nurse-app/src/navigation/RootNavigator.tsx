@@ -385,6 +385,7 @@ export const RootNavigator: React.FC<RootNavigatorProps> = ({
                   }
                   onRequestCurrentPosition={locationProvider}
                   onCaptureLivePhoto={backCameraProvider}
+                  onBack={() => navigation.navigate('MainTabs')}
                   onShiftCompleted={(outcome) =>
                     navigation.replace('ShiftResult', {
                       outcomeType: outcome?.type === 'CANCELLED_SAFE' ? 'CANCELLED_SAFE' : 'COMPLETED',

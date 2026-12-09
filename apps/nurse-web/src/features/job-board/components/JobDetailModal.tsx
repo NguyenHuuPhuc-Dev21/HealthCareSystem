@@ -414,7 +414,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
               {isAccepting ? 'Đang nhận ca...' : (
                 <>
                   <Check size={20} style={{ marginRight: 6 }} />
-                  Nhận ca này · {job.totalAmount.toLocaleString('vi-VN')}đ
+                  Nhận ca này · {netEarnings.toLocaleString('vi-VN')}đ
                 </>
               )}
             </button>

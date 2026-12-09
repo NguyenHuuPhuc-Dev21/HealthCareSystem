@@ -13,8 +13,9 @@ import {
 import { showToast } from '../../components/Toast';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import NetInfo from '@react-native-community/netinfo';
-import { MessageSquare, MoreVertical } from 'lucide-react-native';
+import { ArrowLeft, Check, MessageSquare, MoreVertical } from 'lucide-react-native';
 import { tokens } from '../../styles/tokens';
+import { usePreferences } from '../../lib/PreferencesContext';
 import { SosButton } from '../sos/SosButton';
 import { getConversation, subscribeConversation } from '../chat/chat.api';
 import { CHAT_LABELS } from '../chat/chat-labels';
@@ -85,6 +86,7 @@ interface ActiveShiftScreenProps {
   unreadChatCount?: number;
   onRequestCurrentPosition?: () => Promise<DeviceGeoCoords>;
   onCaptureLivePhoto?: () => Promise<string | null>;
+  onBack?: () => void;
   onShiftCompleted: (outcome?: { type: 'COMPLETED' | 'CANCELLED_SAFE'; note?: string }) => void;
 }
 
@@ -106,8 +108,10 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
   unreadChatCount,
   onRequestCurrentPosition,
   onCaptureLivePhoto,
+  onBack,
   onShiftCompleted,
 }) => {
+  const { largeFont } = usePreferences();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('ASSESSMENT');
 
   // Network and offline queue states
@@ -603,22 +607,62 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
   };
 
   const completedActivitiesCount = activities.filter((a) => a.completed).length;
+  const shortCode = bookingCode.includes('-')
+    ? bookingCode.split('-').filter(Boolean).slice(-1)[0] || bookingCode
+    : bookingCode;
+  const canOpenMoreMenu = Boolean(onOpenDispute) || (IS_DEV && !pendingExtension);
+  const triggerDevExtension = () =>
+    shiftRealtime.simulateEvent('EXTENSION_REQUESTED', {
+      extensionId: `ext-${Date.now()}`,
+      hours: 1,
+      extraAmount: 162500,
+    });
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       {/* Sticky Top Header + SOS Bar */}
       <View style={styles.topHeader}>
-        <View style={styles.headerMeta}>
+        {/* Tier 1: Back to Home + Patient Identity + Emergency SOS */}
+        <View style={styles.headerTopRow}>
+          {onBack ? (
+            <TouchableOpacity
+              style={styles.backBtn}
+              onPress={onBack}
+              accessibilityRole="button"
+              accessibilityLabel="Về trang chủ"
+              accessibilityHint="Quay lại màn hình chính, ca trực vẫn đang tiếp tục"
+            >
+              <ArrowLeft size={20} color={tokens.colors.inkPrimary} />
+            </TouchableOpacity>
+          ) : null}
+
           <View style={styles.headerTextWrap}>
-            <Text style={styles.headerPatient} numberOfLines={1}>
-              {patientName} ({patientAge} tuổi)
+            <Text style={[styles.headerPatient, largeFont && styles.headerPatientLg]} numberOfLines={1}>
+              {patientName} · {patientAge}t
             </Text>
-            <Text style={styles.headerService} numberOfLines={1}>
-              {bookingCode} · {serviceName}
-            </Text>
+            <View style={styles.liveMetaRow}>
+              <View style={styles.liveDot} />
+              <Text style={[styles.liveMetaText, largeFont && styles.liveMetaTextLg]} numberOfLines={1}>
+                Đang trực · {shortCode}
+              </Text>
+            </View>
           </View>
 
-          {/* Unified Zero-Latency SOS Button */}
+          <SosButton
+            bookingId={bookingId}
+            patientLatitude={patientLatitude}
+            patientLongitude={patientLongitude}
+            onRequestCurrentPosition={onRequestCurrentPosition}
+            getLatestVitals={getLatestVitalsRecord}
+          />
+        </View>
+
+        {/* Tier 2: Service Context + Quick Chat / More Actions */}
+        <View style={styles.headerContextRow}>
+          <Text style={[styles.headerService, largeFont && styles.headerServiceLg]} numberOfLines={1}>
+            {serviceName}
+          </Text>
+
           <View style={styles.headerActions}>
             {onOpenChat ? (
               <TouchableOpacity
@@ -638,25 +682,23 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
                 ) : null}
               </TouchableOpacity>
             ) : null}
-            {/* Khiếu nại không phải tình huống khẩn cấp: để trong menu phụ, tránh nằm sát và cùng màu đỏ với SOS. */}
-            {onOpenDispute ? (
+            {/* Khiếu nại và công cụ DEV được gom vào menu phụ, tách khỏi vùng nút SOS. */}
+            {canOpenMoreMenu ? (
               <TouchableOpacity
                 style={styles.moreBtn}
-                onPress={() => openMoreMenu(() => onOpenDispute(bookingId))}
+                onPress={() =>
+                  openMoreMenu({
+                    onDispute: onOpenDispute ? () => onOpenDispute(bookingId) : undefined,
+                    onSimulateExtension: IS_DEV && !pendingExtension ? triggerDevExtension : undefined,
+                  })
+                }
                 accessibilityRole="button"
                 accessibilityLabel="Tùy chọn khác của ca trực"
-                accessibilityHint="Mở menu có mục Khiếu nại ca trực"
+                accessibilityHint="Mở menu tùy chọn ca trực"
               >
-                <MoreVertical size={20} color={tokens.colors.inkPrimary} />
+                <MoreVertical size={18} color={tokens.colors.inkPrimary} />
               </TouchableOpacity>
             ) : null}
-            <SosButton
-              bookingId={bookingId}
-              patientLatitude={patientLatitude}
-              patientLongitude={patientLongitude}
-              onRequestCurrentPosition={onRequestCurrentPosition}
-              getLatestVitals={getLatestVitalsRecord}
-            />
           </View>
         </View>
 
@@ -690,10 +732,15 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
         {/* 4-Tab Clinical Navigation */}
         <View style={styles.tabBar} accessibilityRole="tablist">
           {[
-            { key: 'ASSESSMENT' as const, label: 'Sàng lọc 30p', dot: !assessmentCompleted },
-            { key: 'VITALS' as const, label: 'Sinh tồn', dot: false },
-            { key: 'CARE' as const, label: 'Chăm sóc', dot: false },
-            { key: 'CHECKOUT' as const, label: 'Bàn giao', dot: false },
+            { key: 'ASSESSMENT' as const, label: 'Sàng lọc', pending: !assessmentCompleted, done: assessmentCompleted },
+            { key: 'VITALS' as const, label: 'Sinh tồn', pending: false, done: vitalsList.length > 0 },
+            {
+              key: 'CARE' as const,
+              label: 'Chăm sóc',
+              pending: false,
+              done: activities.length > 0 && completedActivitiesCount === activities.length,
+            },
+            { key: 'CHECKOUT' as const, label: 'Bàn giao', pending: false, done: false },
           ].map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -704,10 +751,18 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
               >
-                <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                <Text style={[styles.tabLabel, active && styles.tabLabelActive]} numberOfLines={1}>
                   {tab.label}
                 </Text>
-                {tab.dot && <View style={styles.pendingDot} />}
+                {tab.pending ? (
+                  <View style={styles.pendingDot} />
+                ) : tab.done ? (
+                  <Check
+                    size={13}
+                    color={active ? tokens.colors.brandJade : tokens.colors.brandJadeDark}
+                    strokeWidth={2.5}
+                  />
+                ) : null}
               </TouchableOpacity>
             );
           })}
@@ -793,23 +848,6 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
           />
         )}
 
-        {IS_DEV && !pendingExtension && (
-          <TouchableOpacity
-            style={styles.devExtTrigger}
-            onPress={() =>
-              shiftRealtime.simulateEvent('EXTENSION_REQUESTED', {
-                extensionId: `ext-${Date.now()}`,
-                hours: 1,
-                extraAmount: 162500,
-              })
-            }
-          >
-            <Text style={styles.devExtTriggerText}>
-              [DEV] Mô phỏng WebSocket khách gửi yêu cầu gia hạn 1 giờ
-            </Text>
-          </TouchableOpacity>
-        )}
-
         {activeTab === 'ASSESSMENT' && (
           <AssessmentTab
             completed={assessmentCompleted}
@@ -871,19 +909,39 @@ function extensionStatusLabel(status: ExtensionHistoryStatus): string {
   }
 }
 
-function openMoreMenu(onDispute: () => void) {
-  const DISPUTE = 'Khiếu nại ca trực';
+function openMoreMenu({
+  onDispute,
+  onSimulateExtension,
+}: {
+  onDispute?: () => void;
+  onSimulateExtension?: () => void;
+}) {
+  const actions: Array<{ label: string; onPress: () => void }> = [];
+  if (onDispute) {
+    actions.push({ label: 'Khiếu nại ca trực', onPress: onDispute });
+  }
+  if (onSimulateExtension) {
+    actions.push({ label: '[DEV] Mô phỏng gia hạn 1 giờ', onPress: onSimulateExtension });
+  }
+  if (actions.length === 0) return;
+
   if (Platform.OS === 'ios') {
     ActionSheetIOS.showActionSheetWithOptions(
-      { options: [DISPUTE, 'Hủy'], cancelButtonIndex: 1, title: 'Tùy chọn ca trực' },
+      {
+        options: [...actions.map((a) => a.label), 'Hủy'],
+        cancelButtonIndex: actions.length,
+        title: 'Tùy chọn ca trực',
+      },
       (index) => {
-        if (index === 0) onDispute();
+        if (index < actions.length) {
+          actions[index].onPress();
+        }
       }
     );
     return;
   }
   Alert.alert('Tùy chọn ca trực', undefined, [
-    { text: DISPUTE, onPress: onDispute },
+    ...actions.map((a) => ({ text: a.label, onPress: a.onPress })),
     { text: 'Hủy', style: 'cancel' },
   ]);
 }
@@ -897,17 +955,45 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.paper,
     borderBottomWidth: 1,
     borderBottomColor: tokens.colors.borderHairline,
-    paddingTop: 12,
+    paddingTop: 10,
     paddingHorizontal: 16,
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8,
+  },
+  backBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: tokens.radii.sm,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    backgroundColor: tokens.colors.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  headerContextRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingBottom: 10,
+    marginBottom: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: tokens.colors.borderHairline,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexShrink: 0,
   },
   moreBtn: {
-    width: tokens.spacing.touchTargetMin,
-    height: tokens.spacing.touchTargetMin,
+    width: 40,
+    height: 40,
     borderRadius: tokens.radii.sm,
     borderWidth: 1,
     borderColor: tokens.colors.borderHairline,
@@ -918,16 +1004,16 @@ const styles = StyleSheet.create({
   chatBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    minHeight: tokens.spacing.touchTargetMin,
-    paddingHorizontal: 12,
+    gap: 5,
+    minHeight: 40,
+    paddingHorizontal: 10,
     borderRadius: tokens.radii.sm,
     borderWidth: 1,
     borderColor: tokens.colors.brandJade,
     backgroundColor: tokens.colors.brandJadeSoft,
   },
   chatBtnText: {
-    fontSize: tokens.type.body,
+    fontSize: tokens.type.caption,
     fontWeight: '700',
     color: tokens.colors.brandJadeDark,
   },
@@ -945,25 +1031,45 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: tokens.colors.paper,
   },
-  headerMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    marginBottom: 12,
-  },
   headerTextWrap: {
     flex: 1,
+    minWidth: 0,
   },
   headerPatient: {
-    fontSize: tokens.type.title,
+    fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
+  headerPatientLg: {
+    fontSize: tokens.type.title,
+  },
+  liveMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 2,
+  },
+  liveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: tokens.colors.brandJade,
+  },
+  liveMetaText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '600',
+    color: tokens.colors.brandJadeDark,
+  },
+  liveMetaTextLg: {
+    fontSize: tokens.type.body,
+  },
   headerService: {
+    flex: 1,
     fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
-    marginTop: 2,
+  },
+  headerServiceLg: {
+    fontSize: tokens.type.body,
   },
   offlineBanner: {
     flexDirection: 'row',
@@ -1009,26 +1115,28 @@ const styles = StyleSheet.create({
   tabItem: {
     flex: 1,
     minHeight: tokens.spacing.touchTargetMin,
-    paddingVertical: 11,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: 3,
     borderBottomColor: 'transparent',
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
     flexDirection: 'row',
-    gap: 5,
+    gap: 4,
   },
   tabItemActive: {
     borderBottomColor: tokens.colors.brandJade,
     backgroundColor: tokens.colors.brandJadeSoft,
-    borderRadius: 8,
   },
   tabLabel: {
-    fontSize: tokens.type.body,
+    fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
   },
   tabLabelActive: {
-    color: tokens.colors.brandJade,
+    color: tokens.colors.brandJadeDark,
     fontWeight: '700',
   },
   pendingDot: {
@@ -1094,16 +1202,6 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.body,
     fontWeight: '700',
     color: '#FFFFFF',
-  },
-  devExtTrigger: {
-    marginBottom: 12,
-    paddingVertical: 8,
-    alignSelf: 'center',
-  },
-  devExtTriggerText: {
-    fontSize: tokens.type.caption,
-    color: tokens.colors.inkMuted,
-    textDecorationLine: 'underline',
   },
   extHistoryCard: {
     backgroundColor: tokens.colors.paper,

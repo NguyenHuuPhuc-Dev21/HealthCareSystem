@@ -437,23 +437,31 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 <span className="mi"><FileText size={18} /></span>
                 Giấy tờ &amp; GPHN
               </Link>
-              <Link to="/wallet" role="menuitem" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Link to="/wallet" role="menuitem" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }}>
                   <span className="mi"><Wallet size={18} /></span>
                   <span>Ví &amp; thu nhập</span>
                 </div>
                 {unpaidCommissionCount > 0 && (
                   <span
+                    title={`${unpaidCommissionCount} ca chưa nộp hoa hồng`}
+                    aria-label={`${unpaidCommissionCount} ca chưa nộp hoa hồng`}
                     style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minWidth: 22,
+                      height: 22,
+                      padding: '0 7px',
+                      borderRadius: 999,
+                      flexShrink: 0,
                       fontSize: 'var(--text-caption)',
                       fontWeight: 800,
-                      background: hasUrgentCommission ? 'var(--alert-crimson-soft)' : 'var(--accent-ochre-soft)',
-                      color: hasUrgentCommission ? 'var(--alert-crimson)' : 'var(--accent-ochre)',
-                      padding: '2px 8px',
-                      borderRadius: 999,
+                      background: hasUrgentCommission ? 'var(--alert-crimson)' : 'var(--accent-ochre)',
+                      color: 'var(--surface-paper)',
                     }}
                   >
-                    {unpaidCommissionCount} nợ hoa hồng
+                    {unpaidCommissionCount}
                   </span>
                 )}
               </Link>
@@ -518,21 +526,24 @@ export const NurseLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                   )}
                   {tab.path === '/wallet' && unpaidCommissionCount > 0 && (
                     <span
+                      title={`${unpaidCommissionCount} ca chưa nộp hoa hồng`}
+                      aria-label={`${unpaidCommissionCount} ca chưa nộp hoa hồng`}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        minWidth: 18,
-                        height: 18,
+                        minWidth: 20,
+                        height: 20,
                         borderRadius: 999,
-                        fontSize: 'var(--text-caption)',
+                        fontSize: 'var(--text-micro)',
                         fontWeight: 800,
                         padding: '0 6px',
+                        flexShrink: 0,
                         background: hasUrgentCommission ? 'var(--alert-crimson)' : 'var(--accent-ochre)',
-                        color: '#ffffff',
+                        color: 'var(--surface-paper)',
                       }}
                     >
-                      {unpaidCommissionCount} nợ hoa hồng
+                      {unpaidCommissionCount}
                     </span>
                   )}
                 </Link>

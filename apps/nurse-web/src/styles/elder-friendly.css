@@ -4945,92 +4945,9 @@ h2,
 
 
 /* ==========================================================================
- * Messages Inbox (/messages) — Hộp thư Tin nhắn điều dưỡng
+ * Messages Inbox (/messages) — Split-pane CSS lives in features/chat/MessagesPage.css.
+ * Keep shared unread badge rules here for NurseLayout navigation.
  * ========================================================================== */
-.msg-layout {
-  display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.msg-list {
-  list-style: none;
-  margin: 0;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: calc(100dvh - 200px);
-  overflow-y: auto;
-}
-
-.msg-item {
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 12px 14px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  transition: background 0.14s ease, border-color 0.14s ease;
-}
-
-.msg-item:hover {
-  background: var(--surface-canvas);
-}
-
-.msg-item.is-active {
-  background: var(--brand-jade-soft);
-  border-color: var(--success-border);
-}
-
-.msg-item.is-unread .msg-item__top b {
-  color: var(--brand-jade);
-}
-
-.msg-item__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: var(--text-body);
-  color: var(--ink-primary);
-}
-
-.msg-item__top time {
-  font-size: var(--text-caption);
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-.msg-item__sub {
-  font-size: var(--text-caption);
-  color: var(--ink-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.msg-item__last {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: var(--text-caption);
-  color: var(--ink-muted);
-}
-
-.msg-item__preview {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .msg-badge {
   display: inline-flex;
   align-items: center;
@@ -5049,45 +4966,4 @@ h2,
 
 .msg-badge--nav {
   margin-left: 6px;
-}
-
-.msg-thread {
-  min-width: 0;
-}
-
-.msg-back {
-  display: none;
-  margin-bottom: 10px;
-}
-
-.msg-empty {
-  text-align: center;
-  color: var(--ink-secondary);
-  padding: 48px 24px;
-}
-
-.chat-drawer--inline {
-  position: static;
-  width: 100%;
-  max-width: none;
-  height: calc(100dvh - 210px);
-  min-height: 480px;
-  border-radius: 16px;
-  border: 1px solid var(--border-hairline);
-  box-shadow: none;
-}
-
-@media (max-width: 899px) {
-  .msg-layout {
-    grid-template-columns: 1fr;
-  }
-  .msg-layout.has-selection .msg-list {
-    display: none;
-  }
-  .msg-layout:not(.has-selection) .msg-thread {
-    display: none;
-  }
-  .msg-back {
-    display: inline-flex;
-  }
 }

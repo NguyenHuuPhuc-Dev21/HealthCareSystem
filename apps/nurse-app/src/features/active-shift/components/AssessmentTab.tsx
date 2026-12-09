@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { tokens } from '../../../styles/tokens';
+import { usePreferences } from '../../../lib/PreferencesContext';
 import { DEFAULT_SURCHARGE_HEAVY_PATIENT_RATE } from '@healthcare-system/shared';
 
 interface AssessmentTabProps {
@@ -30,12 +31,27 @@ export const AssessmentTab: React.FC<AssessmentTabProps> = ({
   saving = false,
   onSaveAssessment,
 }) => {
+  const { largeFont } = usePreferences();
   const [selectedMobility, setSelectedMobility] = useState(mobility || 'PARTIAL');
   const [hasMismatch, setHasMismatch] = useState(mismatchReported);
   const [mismatchAction, setMismatchAction] = useState<'SURCHARGE' | 'STOP_NO_PENALTY'>('SURCHARGE');
   const [reason, setReason] = useState('');
 
+  useEffect(() => {
+    setSelectedMobility(mobility || 'PARTIAL');
+  }, [mobility]);
+
+  useEffect(() => {
+    setHasMismatch(mismatchReported);
+  }, [mismatchReported]);
+
   const surchargePercent = Math.round(DEFAULT_SURCHARGE_HEAVY_PATIENT_RATE * 100);
+  const isDirty =
+    selectedMobility !== (mobility || 'PARTIAL') ||
+    hasMismatch !== mismatchReported ||
+    reason.trim().length > 0;
+  const isStoppingShift = hasMismatch && mismatchAction === 'STOP_NO_PENALTY';
+  const showOutlineCompletedCta = completed && !isDirty && !isStoppingShift;
 
   const handleSave = () => {
     if (hasMismatch && reason.trim().length < 5) {
@@ -74,31 +90,38 @@ export const AssessmentTab: React.FC<AssessmentTabProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.ledgerCard}>
-        <View style={styles.headRow}>
-          <Text style={styles.cardTitle}>Đánh giá thể trạng 30 phút đầu ca</Text>
+        <View style={styles.statusRow}>
           <View
             style={[
               styles.pill,
               { backgroundColor: completed ? tokens.colors.brandJadeSoft : tokens.colors.accentOchreSoft },
             ]}
           >
+            {completed ? (
+              <Check size={13} color={tokens.colors.brandJadeDark} strokeWidth={2.5} />
+            ) : (
+              <View style={styles.pendingPillDot} />
+            )}
             <Text
               style={[
                 styles.pillText,
-                { color: completed ? tokens.colors.brandJade : tokens.colors.accentOchre },
+                { color: completed ? tokens.colors.brandJadeDark : tokens.colors.accentOchre },
               ]}
             >
               {completed ? 'Đã hoàn tất' : 'Cần thực hiện'}
             </Text>
           </View>
         </View>
+        <Text style={[styles.cardTitle, largeFont && styles.cardTitleLg]}>
+          Đánh giá thể trạng 30 phút đầu ca
+        </Text>
 
-        <Text style={styles.description}>
+        <Text style={[styles.description, largeFont && styles.descriptionLg]}>
           Quan sát tri giác, mức độ vận động và so sánh với mô tả khi đặt ca để bảo đảm an toàn chăm sóc.
         </Text>
 
-        <Text style={styles.label}>Mức độ vận động thực tế tại nhà</Text>
-        <View style={styles.optionsList}>
+        <Text style={[styles.label, largeFont && styles.labelLg]}>Mức độ vận động thực tế tại nhà</Text>
+        <View style={styles.optionsList} accessibilityRole="radiogroup">
           {MOBILITY_OPTIONS.map((opt) => {
             const active = selectedMobility === opt.key;
             return (
@@ -106,8 +129,13 @@ export const AssessmentTab: React.FC<AssessmentTabProps> = ({
                 key={opt.key}
                 style={[styles.optionBtn, active && styles.optionBtnActive]}
                 onPress={() => setSelectedMobility(opt.key)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
               >
-                <Text style={[styles.optionText, active && styles.optionTextActive]}>
+                <View style={[styles.radioOuter, active && styles.radioOuterActive]}>
+                  {active && <View style={styles.radioInner} />}
+                </View>
+                <Text style={[styles.optionText, largeFont && styles.optionTextLg, active && styles.optionTextActive]}>
                   {opt.label}
                 </Text>
               </TouchableOpacity>
@@ -121,11 +149,13 @@ export const AssessmentTab: React.FC<AssessmentTabProps> = ({
           onPress={() => setHasMismatch((v) => !v)}
         >
           <View style={[styles.checkbox, hasMismatch && styles.checkboxChecked]}>
-            {hasMismatch && <Check size={14} color="#FFFFFF" strokeWidth={3} />}
+            {hasMismatch && <Check size={14} color={tokens.colors.paper} strokeWidth={3} />}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.mismatchTitle}>Phát hiện thể trạng thực tế nặng hơn mô tả</Text>
-            <Text style={styles.mismatchSub}>
+            <Text style={[styles.mismatchTitle, largeFont && styles.mismatchTitleLg]}>
+              Phát hiện thể trạng thực tế nặng hơn mô tả
+            </Text>
+            <Text style={[styles.mismatchSub, largeFont && styles.mismatchSubLg]}>
               Ví dụ: người bệnh liệt giường hoặc cần chăm sóc đặc biệt chưa khai báo trước
             </Text>
           </View>
@@ -180,19 +210,27 @@ export const AssessmentTab: React.FC<AssessmentTabProps> = ({
         <TouchableOpacity
           style={[
             styles.saveBtn,
-            hasMismatch && mismatchAction === 'STOP_NO_PENALTY' && { backgroundColor: tokens.colors.alertCrimson },
+            showOutlineCompletedCta && styles.saveBtnOutline,
+            isStoppingShift && { backgroundColor: tokens.colors.alertCrimson },
             saving && { opacity: 0.65 },
           ]}
           disabled={saving}
           onPress={handleSave}
         >
-          <Text style={styles.saveBtnText}>
+          <Text
+            style={[
+              styles.saveBtnText,
+              showOutlineCompletedCta && styles.saveBtnTextOutline,
+            ]}
+          >
             {saving
               ? 'Đang gửi lên hệ thống...'
-              : hasMismatch && mismatchAction === 'STOP_NO_PENALTY'
+              : isStoppingShift
               ? 'Xác nhận dừng ca do sai lệch'
-              : completed
+              : showOutlineCompletedCta
               ? 'Cập nhật đánh giá 30 phút'
+              : completed && isDirty
+              ? 'Lưu thay đổi đánh giá'
               : 'Lưu đánh giá ban đầu'}
           </Text>
         </TouchableOpacity>
@@ -212,27 +250,37 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 16,
   },
-  headRow: {
+  statusRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 10,
     marginBottom: 8,
   },
   cardTitle: {
     fontSize: tokens.type.bodyLg,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
-    flex: 1,
+    marginBottom: 6,
+  },
+  cardTitleLg: {
+    fontSize: tokens.type.title,
   },
   pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: tokens.radii.pill,
+  },
+  pendingPillDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: tokens.colors.accentOchre,
   },
   pillText: {
     fontSize: tokens.type.caption,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   description: {
     fontSize: tokens.type.body,
@@ -240,18 +288,28 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     marginBottom: 14,
   },
+  descriptionLg: {
+    fontSize: tokens.type.bodyLg,
+    lineHeight: 24,
+  },
   label: {
     fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
     marginBottom: 8,
   },
+  labelLg: {
+    fontSize: tokens.type.bodyLg,
+  },
   optionsList: {
     gap: 8,
     marginBottom: 16,
   },
   optionBtn: {
-    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 13,
     paddingHorizontal: 14,
     borderRadius: 10,
     borderWidth: 1,
@@ -262,14 +320,38 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.brandJade,
     backgroundColor: tokens.colors.brandJadeSoft,
   },
+  radioOuter: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: tokens.colors.borderStrong,
+    backgroundColor: tokens.colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  radioOuterActive: {
+    borderColor: tokens.colors.brandJade,
+  },
+  radioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: tokens.colors.brandJade,
+  },
   optionText: {
+    flex: 1,
     fontSize: tokens.type.body,
     fontWeight: '500',
     color: tokens.colors.inkPrimary,
   },
+  optionTextLg: {
+    fontSize: tokens.type.bodyLg,
+  },
   optionTextActive: {
     fontWeight: '700',
-    color: tokens.colors.brandJade,
+    color: tokens.colors.brandJadeDark,
   },
   mismatchToggle: {
     flexDirection: 'row',
@@ -294,7 +376,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.accentOchre,
   },
   checkmark: {
-    color: '#FFFFFF',
+    color: tokens.colors.paper,
     fontSize: tokens.type.caption,
     fontWeight: '700',
   },
@@ -303,11 +385,18 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
+  mismatchTitleLg: {
+    fontSize: tokens.type.bodyLg,
+  },
   mismatchSub: {
     fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
     lineHeight: 19,
+  },
+  mismatchSubLg: {
+    fontSize: tokens.type.body,
+    lineHeight: 22,
   },
   mismatchBox: {
     marginTop: 8,
@@ -363,10 +452,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  saveBtnOutline: {
+    backgroundColor: tokens.colors.paper,
+    borderWidth: 1.5,
+    borderColor: tokens.colors.brandJade,
+  },
   saveBtnText: {
-    color: '#FFFFFF',
+    color: tokens.colors.paper,
     fontSize: tokens.type.bodyLg,
     fontWeight: '700',
+  },
+  saveBtnTextOutline: {
+    color: tokens.colors.brandJadeDark,
   },
 });
 

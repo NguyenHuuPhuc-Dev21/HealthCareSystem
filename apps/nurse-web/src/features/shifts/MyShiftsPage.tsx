@@ -190,9 +190,9 @@ export const MyShiftsPage: React.FC = () => {
                   <div className="tabular-nums" style={{ fontSize: 'var(--text-title)', fontWeight: 800, color: 'var(--ink-primary)' }}>
                     {netEstimate.toLocaleString('vi-VN')} đ
                   </div>
-                  <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4, width: '100%' }}>
                     {isInProgress ? (
-                      <Link to={`/shifts/${shift.bookingId}/execute`} className="btn btn-primary btn-sm">
+                      <Link to={`/shifts/${shift.bookingId}/execute`} className="btn btn-primary btn-sm btn-block">
                         <Activity size={16} />
                         Mở bảng điều hành ca
                       </Link>
@@ -201,7 +201,7 @@ export const MyShiftsPage: React.FC = () => {
                         {!reviewedBookingCodes.includes(shift.bookingCode) ? (
                           <button
                             type="button"
-                            className="btn btn-primary btn-sm"
+                            className="btn btn-primary btn-sm btn-block"
                             onClick={() => setSelectedReviewShift(shift)}
                           >
                             <Star size={15} />
@@ -214,7 +214,10 @@ export const MyShiftsPage: React.FC = () => {
                               fontSize: 'var(--text-caption)',
                               display: 'inline-flex',
                               alignItems: 'center',
+                              justifyContent: 'center',
                               gap: 4,
+                              width: '100%',
+                              boxSizing: 'border-box',
                             }}
                           >
                             <CheckCircle2 size={13} />
@@ -223,14 +226,14 @@ export const MyShiftsPage: React.FC = () => {
                         )}
                         <Link
                           to={`/shifts/${shift.bookingId}`}
-                          className="btn btn-secondary btn-sm"
+                          className="btn btn-secondary btn-sm btn-block"
                         >
                           <FileText size={15} />
                           Hồ sơ ca
                         </Link>
                       </>
                     ) : (
-                      <Link to={`/shifts/${shift.bookingId}`} className="btn btn-primary btn-sm">
+                      <Link to={`/shifts/${shift.bookingId}`} className="btn btn-primary btn-sm btn-block">
                         <Clock size={16} />
                         Chi tiết và điểm danh
                       </Link>
