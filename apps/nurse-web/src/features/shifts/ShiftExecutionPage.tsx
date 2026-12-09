@@ -19,6 +19,7 @@ import { getShiftExecutionState } from './shift.api';
 import { VitalSignsForm } from './components/VitalSignsForm';
 import { CareActivitiesChecklist } from './components/CareActivitiesChecklist';
 import { ShiftNotesPanel } from './components/ShiftNotesPanel';
+import { ExtensionHistoryCard } from './components/ExtensionHistoryCard';
 import { ShiftExtensionBanner } from './components/ShiftExtensionBanner';
 import { InitialAssessmentModal } from './components/InitialAssessmentModal';
 import { InvalidPrescriptionModal } from './components/InvalidPrescriptionModal';
@@ -460,6 +461,9 @@ export const ShiftExecutionPage: React.FC = () => {
 
             {/* In-shift clinical progress notes (POST /bookings/:id/notes) */}
             <ShiftNotesPanel bookingId={shift.bookingId} />
+
+            {/* Shift extension history (GET /bookings/:id/extensions) */}
+            <ExtensionHistoryCard bookingId={shift.bookingId} />
 
             {/* Patient & Location Summary Card */}
             <div className="card" style={{ padding: '18px 20px' }}>

@@ -20,6 +20,7 @@ import { getConversation, subscribeConversation } from '../chat/chat.api';
 import { CHAT_LABELS } from '../chat/chat-labels';
 import { countUnreadMessages } from '../chat/useConversation';
 import {
+  getBookingExtensions,
   getShiftExecutionState,
   submitInitialAssessment,
   addVitalSigns as submitVitalSigns,
@@ -28,6 +29,8 @@ import {
   rejectInvalidPrescription,
   submitCheckOut,
   executeQueuedShiftAction,
+  ExtensionHistoryItem,
+  ExtensionHistoryStatus,
   PendingExtensionDto,
   ConditionSurchargeView,
   MobileShiftExecutionState,
@@ -132,6 +135,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
 
   // Extension request loaded from server or realtime WebSocket
   const [pendingExtension, setPendingExtension] = useState<PendingExtensionDto | null>(null);
+  const [extensions, setExtensions] = useState<ExtensionHistoryItem[]>([]);
   const [extensionSubmitting, setExtensionSubmitting] = useState(false);
 
   // Check-out state
@@ -220,6 +224,14 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
         // Fallback to local state if server is not reachable
       });
 
+    void getBookingExtensions(bookingId)
+      .then((res) => {
+        if (alive && res.success) {
+          setExtensions(res.data);
+        }
+      })
+      .catch(() => undefined);
+
     const timer = setInterval(() => {
       void getShiftExecutionState(bookingId)
         .then((res) => {
@@ -304,6 +316,11 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
       if (res.success) {
         const acceptedHours = pendingExtension.hours;
         setPendingExtension(null);
+        void getBookingExtensions(bookingId)
+          .then((extRes) => {
+            if (extRes.success) setExtensions(extRes.data);
+          })
+          .catch(() => undefined);
         showToast(
           approved
             ? `Đã đồng ý gia hạn — ca trực được cộng thêm ${acceptedHours} giờ`
@@ -737,6 +754,27 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
           </View>
         )}
 
+        {/* Lịch sử gia hạn ca (GET /bookings/:id/extensions) */}
+        {extensions.length > 0 && (
+          <View style={styles.extHistoryCard}>
+            <Text style={styles.extHistoryHeading}>
+              Lịch sử gia hạn ca ({extensions.length})
+            </Text>
+            {extensions.map((ext) => (
+              <View key={ext.id} style={styles.extHistoryRow}>
+                <Text style={styles.extHistoryHours}>
+                  +{ext.hours} giờ · {ext.amount.toLocaleString('vi-VN')} đ
+                </Text>
+                <View style={styles.extHistoryBadge}>
+                  <Text style={styles.extHistoryBadgeText}>
+                    {extensionStatusLabel(ext.status)}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
         {/* Condition Mismatch Surcharge Status Panel */}
         {conditionSurcharge && (
           <SurchargeStatusPanel
@@ -788,6 +826,7 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
 
         {activeTab === 'CARE' && (
           <CareAndPrescriptionTab
+            bookingId={bookingId}
             activities={activities}
             isInvasive={isInvasive}
             rejecting={rejectingRx}
@@ -816,6 +855,21 @@ export const ActiveShiftScreen: React.FC<ActiveShiftScreenProps> = ({
     </SafeAreaView>
   );
 };
+
+function extensionStatusLabel(status: ExtensionHistoryStatus): string {
+  switch (status) {
+    case 'CONFIRMED':
+      return 'Đã xác nhận';
+    case 'AWAITING_PAYMENT':
+      return 'Chờ thanh toán';
+    case 'AWAITING_NURSE':
+      return 'Chờ phản hồi';
+    case 'DECLINED':
+      return 'Đã từ chối';
+    case 'EXPIRED':
+      return 'Hết hạn';
+  }
+}
 
 function openMoreMenu(onDispute: () => void) {
   const DISPUTE = 'Khiếu nại ca trực';
@@ -1050,5 +1104,44 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.caption,
     color: tokens.colors.inkMuted,
     textDecorationLine: 'underline',
+  },
+  extHistoryCard: {
+    backgroundColor: tokens.colors.paper,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 14,
+    gap: 8,
+  },
+  extHistoryHeading: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.inkPrimary,
+  },
+  extHistoryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.borderHairline,
+  },
+  extHistoryHours: {
+    fontSize: tokens.type.caption,
+    fontWeight: '600',
+    color: tokens.colors.inkPrimary,
+  },
+  extHistoryBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: tokens.colors.brandJadeSoft,
+  },
+  extHistoryBadgeText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.brandJadeDark,
   },
 });

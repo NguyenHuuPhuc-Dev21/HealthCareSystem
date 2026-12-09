@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Alert } from 'react-native';
 import { showToast } from '../../../components/Toast';
-import { Check } from 'lucide-react-native';
+import { Check, FileText, Send } from 'lucide-react-native';
 import { tokens } from '../../../styles/tokens';
 import { IS_DEV } from '../../../lib/hardware-providers';
 import { DEFAULT_TRAVEL_SUPPORT_VND } from '@healthcare-system/shared';
+import { addShiftNote, type ShiftNoteRecord } from '../active-shift.api';
 
 export interface CareActivityItem {
   id: string;
@@ -13,6 +14,7 @@ export interface CareActivityItem {
 }
 
 interface CareAndPrescriptionTabProps {
+  bookingId?: string;
   activities: CareActivityItem[];
   isInvasive: boolean;
   rejecting?: boolean;
@@ -29,6 +31,7 @@ const REJECTION_REASONS = [
 ];
 
 export const CareAndPrescriptionTab: React.FC<CareAndPrescriptionTabProps> = ({
+  bookingId,
   activities,
   isInvasive,
   rejecting = false,
@@ -40,6 +43,26 @@ export const CareAndPrescriptionTab: React.FC<CareAndPrescriptionTabProps> = ({
   const [selectedReason, setSelectedReason] = useState(REJECTION_REASONS[0]);
   const [evidencePhotoUri, setEvidencePhotoUri] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
+  const [progressNoteText, setProgressNoteText] = useState('');
+  const [progressNotes, setProgressNotes] = useState<ShiftNoteRecord[]>([]);
+  const [savingNote, setSavingNote] = useState(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
+
+  const handleSaveProgressNote = async () => {
+    const trimmed = progressNoteText.trim();
+    if (!trimmed || !bookingId || savingNote) return;
+    setSavingNote(true);
+    setNoteError(null);
+    const res = await addShiftNote(bookingId, trimmed);
+    setSavingNote(false);
+    if (res.success && res.data) {
+      setProgressNotes((prev) => [res.data, ...prev]);
+      setProgressNoteText('');
+      showToast('Đã lưu ghi chú diễn tiến');
+    } else {
+      setNoteError(res.error?.message || 'Không thể lưu ghi chú diễn tiến.');
+    }
+  };
 
   const completedCount = activities.filter((a) => a.completed).length;
 
@@ -120,6 +143,67 @@ export const CareAndPrescriptionTab: React.FC<CareAndPrescriptionTabProps> = ({
           </TouchableOpacity>
         ))}
       </View>
+
+      {/* Ghi chú diễn tiến trong ca (POST /bookings/:id/notes) */}
+      {bookingId ? (
+        <View style={styles.ledgerCard}>
+          <View style={styles.headRow}>
+            <View style={styles.noteTitleRow}>
+              <FileText size={17} color={tokens.colors.brandJade} />
+              <Text style={styles.cardTitle}>Ghi chú diễn tiến trong ca</Text>
+            </View>
+          </View>
+          <Text style={styles.cardSub}>
+            Ghi lại phản ứng thuốc, diễn biến triệu chứng hoặc lưu ý bất thường trong lúc trực.
+          </Text>
+          <TextInput
+            style={styles.noteInput}
+            multiline
+            maxLength={1000}
+            placeholder="Ví dụ: Bệnh nhân tỉnh táo, ăn hết suất cháo, không khó thở..."
+            placeholderTextColor={tokens.colors.inkMuted}
+            value={progressNoteText}
+            onChangeText={setProgressNoteText}
+          />
+          {noteError ? <Text style={styles.noteErrorText}>{noteError}</Text> : null}
+          <TouchableOpacity
+            style={[
+              styles.saveNoteBtn,
+              (!progressNoteText.trim() || savingNote) && styles.saveNoteBtnDisabled,
+            ]}
+            disabled={!progressNoteText.trim() || savingNote}
+            onPress={() => void handleSaveProgressNote()}
+            accessibilityRole="button"
+            accessibilityLabel="Lưu ghi chú diễn tiến"
+          >
+            <Send size={15} color={tokens.colors.onAccent} />
+            <Text style={styles.saveNoteBtnText}>
+              {savingNote ? 'Đang lưu...' : 'Lưu ghi chú'}
+            </Text>
+          </TouchableOpacity>
+
+          {progressNotes.length > 0 ? (
+            <View style={styles.savedNotesList}>
+              {progressNotes.map((n) => {
+                const d = new Date(n.createdAt);
+                const clock = Number.isNaN(d.getTime())
+                  ? ''
+                  : d.toLocaleTimeString('vi-VN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: false,
+                    });
+                return (
+                  <View key={n.id} style={styles.savedNoteItem}>
+                    {clock ? <Text style={styles.savedNoteTime}>{clock}</Text> : null}
+                    <Text style={styles.savedNoteBody}>{n.text}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Cổng an toàn y lệnh cho ca Cấp 2 */}
       {isInvasive && (
@@ -398,6 +482,59 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: tokens.type.body,
+  },
+  noteTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  noteErrorText: {
+    marginTop: 6,
+    fontSize: tokens.type.caption,
+    color: tokens.colors.alertCrimson,
+    fontWeight: '600',
+  },
+  saveNoteBtn: {
+    marginTop: 10,
+    minHeight: 44,
+    borderRadius: 10,
+    backgroundColor: tokens.colors.brandJade,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  saveNoteBtnDisabled: {
+    opacity: 0.55,
+  },
+  saveNoteBtnText: {
+    color: tokens.colors.onAccent,
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+  },
+  savedNotesList: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.borderHairline,
+    gap: 8,
+  },
+  savedNoteItem: {
+    backgroundColor: tokens.colors.canvas,
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    gap: 2,
+  },
+  savedNoteTime: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.inkMuted,
+  },
+  savedNoteBody: {
+    fontSize: tokens.type.body,
+    color: tokens.colors.inkPrimary,
+    lineHeight: 21,
   },
 });
 

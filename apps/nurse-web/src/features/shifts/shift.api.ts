@@ -338,8 +338,49 @@ export interface ShiftNoteRecord {
   createdAt: string;
 }
 
+export type ExtensionHistoryStatus =
+  | 'AWAITING_NURSE'
+  | 'AWAITING_PAYMENT'
+  | 'CONFIRMED'
+  | 'DECLINED'
+  | 'EXPIRED';
+
+export interface ExtensionHistoryItem {
+  id: string;
+  hours: number;
+  amount: number;
+  paymentMethod: string;
+  status: ExtensionHistoryStatus;
+  createdAt: string;
+  respondedAt: string | null;
+  declineReason: string | null;
+}
+
+/**
+ * GET /api/v1/bookings/:id/extensions — danh sách lịch sử yêu cầu gia hạn ca.
+ */
+export async function getBookingExtensions(
+  bookingId: string,
+): Promise<{ success: boolean; data: ExtensionHistoryItem[]; message?: string }> {
+  if (USE_MOCK_SHIFTS) {
+    return { success: true, data: [] };
+  }
+  const res = await apiClient<{ extensions?: ExtensionHistoryItem[] }>(
+    `/bookings/${encodeURIComponent(bookingId)}/extensions`,
+  );
+  if (!res.success) {
+    return {
+      success: false,
+      data: [],
+      message: res.error?.message || 'Không tải được lịch sử gia hạn ca.',
+    };
+  }
+  return { success: true, data: res.data?.extensions ?? [] };
+}
+
 /**
  * POST /api/v1/bookings/:id/notes — ghi chú diễn tiến lâm sàng trong ca trực.
+ * Backend trả về ShiftExecutionState sau khi ghi, nên FE chuẩn hóa thành ShiftNoteRecord để hiển thị ngay.
  */
 export async function addShiftNote(
   bookingId: string,
@@ -349,21 +390,23 @@ export async function addShiftNote(
   if (!clean) {
     return { success: false, message: 'Vui lòng nhập nội dung ghi chú.' };
   }
+  const createdAt = new Date().toISOString();
+  const clientId =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `note-${Date.now()}`;
+
   if (USE_MOCK_SHIFTS) {
     return {
       success: true,
-      data: {
-        id: `note-${Date.now()}`,
-        text: clean,
-        createdAt: new Date().toISOString(),
-      },
+      data: { id: clientId, text: clean, createdAt },
     };
   }
-  const res = await apiClient<ShiftNoteRecord>(
+  const res = await apiClient<unknown>(
     `/bookings/${encodeURIComponent(bookingId)}/notes`,
     {
       method: 'POST',
-      body: JSON.stringify({ text: clean }),
+      body: JSON.stringify({ id: clientId, text: clean }),
     },
   );
   if (!res.success) {
@@ -372,7 +415,7 @@ export async function addShiftNote(
       message: res.error?.message || 'Không thể lưu ghi chú diễn tiến.',
     };
   }
-  return { success: true, data: res.data };
+  return { success: true, data: { id: clientId, text: clean, createdAt } };
 }
 
 export interface SosIncidentReportPayload {

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { CompositeNavigationProp } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -34,6 +35,7 @@ import { AppButton, CareNestLogoMark, PolicyGateModal, StatusBadge } from '../..
 import { useAuth } from '../auth/AuthContext';
 import { useRadar } from '../radar/RadarContext';
 import { getMyDisputes } from '../disputes/disputes.api';
+import { getConversations } from '../chat/chat.api';
 import { formatMaskedPhone } from '../../lib/formatters';
 import { IS_DEV } from '../../lib/hardware-providers';
 import { tokens } from '../../styles/tokens';
@@ -79,6 +81,23 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
   };
   const { summary: trustSummary } = useTrustScoreSummary();
   const [needsRebuttalCount, setNeedsRebuttalCount] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let alive = true;
+      void getConversations()
+        .then((res) => {
+          if (alive && res.success && res.data) {
+            setUnreadMessages(res.data.unreadTotal);
+          }
+        })
+        .catch(() => undefined);
+      return () => {
+        alive = false;
+      };
+    }, [])
+  );
 
   React.useEffect(() => {
     let active = true;
@@ -368,6 +387,13 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
                 Hộp thư trao đổi ẩn danh với gia đình theo từng ca
               </Text>
             </View>
+            {unreadMessages > 0 ? (
+              <View style={styles.unreadPill}>
+                <Text style={styles.unreadPillText}>
+                  {unreadMessages > 99 ? '99+' : unreadMessages}
+                </Text>
+              </View>
+            ) : null}
             <ChevronRight color={tokens.colors.inkSecondary} size={20} />
           </TouchableOpacity>
 
@@ -745,5 +771,19 @@ const styles = StyleSheet.create({
   },
   devStack: {
     gap: 10,
+  },
+  unreadPill: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 6,
+    backgroundColor: tokens.colors.alertCrimson,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unreadPillText: {
+    fontSize: tokens.type.micro,
+    fontWeight: '800',
+    color: tokens.colors.onAccent,
   },
 });

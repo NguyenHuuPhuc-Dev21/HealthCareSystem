@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, FileText, Send } from 'lucide-react';
 import { formatClock } from '../../../lib/formatters';
 import { addShiftNote, type ShiftNoteRecord } from '../shift.api';
@@ -7,15 +7,32 @@ interface ShiftNotesPanelProps {
   bookingId: string;
 }
 
+const storageKeyFor = (bookingId: string) => `carenest_shift_notes_${bookingId}`;
+
+function loadCachedNotes(bookingId: string): ShiftNoteRecord[] {
+  try {
+    const raw = sessionStorage.getItem(storageKeyFor(bookingId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Ghi chú diễn tiến lâm sàng trong ca trực (POST /api/v1/bookings/:id/notes).
  */
 export const ShiftNotesPanel: React.FC<ShiftNotesPanelProps> = ({ bookingId }) => {
   const [text, setText] = useState('');
-  const [notes, setNotes] = useState<ShiftNoteRecord[]>([]);
+  const [notes, setNotes] = useState<ShiftNoteRecord[]>(() => loadCachedNotes(bookingId));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setNotes(loadCachedNotes(bookingId));
+  }, [bookingId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +45,15 @@ export const ShiftNotesPanel: React.FC<ShiftNotesPanelProps> = ({ bookingId }) =
     const res = await addShiftNote(bookingId, trimmed);
     setSubmitting(false);
     if (res.success && res.data) {
-      setNotes((prev) => [res.data!, ...prev]);
+      setNotes((prev) => {
+        const next = [res.data!, ...prev];
+        try {
+          sessionStorage.setItem(storageKeyFor(bookingId), JSON.stringify(next));
+        } catch {
+          // ignore storage quota errors
+        }
+        return next;
+      });
       setText('');
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 3000);
