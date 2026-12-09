@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -11,14 +11,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ArrowLeft, ShieldCheck } from 'lucide-react-native';
+import { ArrowLeft, Mic, MicOff, Phone, PhoneOff, ShieldCheck } from 'lucide-react-native';
 import { setActiveChatTarget } from '../../lib/push';
 import type { ActiveStackParamList } from '../../navigation/types';
 import { tokens } from '../../styles/tokens';
+import type { CallErrorEvent, CallSignalEvent } from './chat.api';
 import { CHAT_LABELS } from './chat-labels';
 import { Composer } from './components/Composer';
 import { MessageBubble } from './components/MessageBubble';
 import { useConversation, type OptimisticChatMessage } from './useConversation';
+import { useVoiceCall } from './useVoiceCall';
 
 type ChatNavProps = Partial<NativeStackScreenProps<ActiveStackParamList, 'Chat'>>;
 
@@ -38,6 +40,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const bookingId = route?.params?.bookingId || propBookingId || '';
   const bookingCode = route?.params?.bookingCode || propBookingCode;
 
+  const signalHandlerRef = useRef<(s: CallSignalEvent) => void>(() => {});
+  const callErrorHandlerRef = useRef<(e: CallErrorEvent) => void>(() => {});
+
   const {
     conversation,
     invertedMessages,
@@ -45,9 +50,23 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     error,
     send,
     sendImage,
+    sendCallSignal,
     retry,
     reload,
-  } = useConversation(bookingId, true);
+  } = useConversation(bookingId, true, {
+    onCallSignal: (s) => signalHandlerRef.current(s),
+    onCallError: (e) => callErrorHandlerRef.current(e),
+  });
+
+  const voiceCall = useVoiceCall({
+    bookingId,
+    sendSignal: sendCallSignal,
+    onCallLogged: () => {
+      void reload();
+    },
+  });
+  signalHandlerRef.current = voiceCall.handleSignal;
+  callErrorHandlerRef.current = voiceCall.handleCallError;
 
   // Suppress NEW_MESSAGE push notifications while viewing this exact conversation
   useEffect(() => {
@@ -124,7 +143,105 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               {counterpartPhone}
             </Text>
           </View>
+
+          <TouchableOpacity
+            style={[styles.callHeaderBtn, !isOpen && styles.callHeaderBtnDisabled]}
+            disabled={!isOpen}
+            onPress={() => void voiceCall.startCall()}
+            accessibilityRole="button"
+            accessibilityLabel="Gọi thoại ẩn danh"
+          >
+            <Phone size={19} color={isOpen ? tokens.colors.brandJade : tokens.colors.inkMuted} />
+          </TouchableOpacity>
         </View>
+
+        {/* Active / Incoming Voice Call Banner */}
+        {voiceCall.state !== 'idle' && (
+          <View
+            style={[
+              styles.callBanner,
+              voiceCall.state === 'error' && styles.callBannerError,
+            ]}
+          >
+            <View style={styles.callBannerMeta}>
+              <Text style={styles.callBannerTitle}>
+                {voiceCall.state === 'calling'
+                  ? 'Đang gọi thoại ẩn danh...'
+                  : voiceCall.state === 'ringing'
+                    ? 'Cuộc gọi đến từ gia đình...'
+                    : voiceCall.state === 'connecting'
+                      ? 'Đang kết nối âm thanh...'
+                      : voiceCall.state === 'connected'
+                        ? `Đang trò chuyện · ${String(Math.floor(voiceCall.durationSec / 60)).padStart(2, '0')}:${String(voiceCall.durationSec % 60).padStart(2, '0')}`
+                        : 'Chưa thể thực hiện cuộc gọi'}
+              </Text>
+              {voiceCall.errorMessage ? (
+                <Text style={styles.callBannerSub}>{voiceCall.errorMessage}</Text>
+              ) : null}
+            </View>
+
+            <View style={styles.callBannerActions}>
+              {voiceCall.state === 'ringing' && (
+                <>
+                  <TouchableOpacity
+                    style={styles.callAcceptBtn}
+                    onPress={() => void voiceCall.acceptCall()}
+                    accessibilityRole="button"
+                    accessibilityLabel="Nhận cuộc gọi"
+                  >
+                    <Phone size={16} color={tokens.colors.onAccent} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.callHangupBtn}
+                    onPress={voiceCall.declineCall}
+                    accessibilityRole="button"
+                    accessibilityLabel="Từ chối cuộc gọi"
+                  >
+                    <PhoneOff size={16} color={tokens.colors.onAccent} />
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {(voiceCall.state === 'calling' ||
+                voiceCall.state === 'connecting' ||
+                voiceCall.state === 'connected') && (
+                <>
+                  <TouchableOpacity
+                    style={styles.callMuteBtn}
+                    onPress={voiceCall.toggleMute}
+                    accessibilityRole="button"
+                    accessibilityLabel={voiceCall.isMuted ? 'Bật micro' : 'Tắt micro'}
+                  >
+                    {voiceCall.isMuted ? (
+                      <MicOff size={16} color={tokens.colors.inkPrimary} />
+                    ) : (
+                      <Mic size={16} color={tokens.colors.inkPrimary} />
+                    )}
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.callHangupBtn}
+                    onPress={voiceCall.endCall}
+                    accessibilityRole="button"
+                    accessibilityLabel="Kết thúc cuộc gọi"
+                  >
+                    <PhoneOff size={16} color={tokens.colors.onAccent} />
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {voiceCall.state === 'error' && (
+                <TouchableOpacity
+                  style={styles.callMuteBtn}
+                  onPress={voiceCall.clearError}
+                  accessibilityRole="button"
+                  accessibilityLabel="Đóng thông báo gọi"
+                >
+                  <Text style={styles.callDismissText}>Đóng</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        )}
 
         {/* Security Notice */}
         <View style={styles.securityNotice}>
@@ -301,5 +418,81 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.body,
     fontWeight: '700',
     color: tokens.colors.paper,
+  },
+  callHeaderBtn: {
+    width: tokens.spacing.touchTargetMin,
+    height: tokens.spacing.touchTargetMin,
+    borderRadius: tokens.radii.sm,
+    backgroundColor: tokens.colors.brandJadeSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  callHeaderBtnDisabled: {
+    backgroundColor: tokens.colors.subtle,
+    opacity: 0.6,
+  },
+  callBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: tokens.colors.brandJadeSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: tokens.colors.borderHairline,
+  },
+  callBannerError: {
+    backgroundColor: tokens.colors.alertCrimsonSoft,
+  },
+  callBannerMeta: {
+    flex: 1,
+    gap: 2,
+  },
+  callBannerTitle: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.inkPrimary,
+  },
+  callBannerSub: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.alertCrimson,
+  },
+  callBannerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  callAcceptBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: tokens.colors.brandJade,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  callMuteBtn: {
+    minWidth: 40,
+    height: 40,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    backgroundColor: tokens.colors.paper,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  callHangupBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: tokens.colors.alertCrimson,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  callDismissText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.inkPrimary,
   },
 });

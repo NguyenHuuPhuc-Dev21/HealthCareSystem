@@ -50,6 +50,7 @@ import { FilterChips } from './components/FilterChips';
 import { DirectInviteCard } from './components/DirectInviteCard';
 import { JobCard } from './components/JobCard';
 import { INVITE_WINDOW_MINUTES, MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
+import { usePreferences } from '../../lib/PreferencesContext';
 import { DEFAULT_CANCELLATION_PENALTY_RATE } from '@healthcare-system/shared';
 
 type JobBoardNavProp = CompositeNavigationProp<
@@ -64,6 +65,7 @@ interface JobBoardScreenProps {
 export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) => {
   const { session } = useAuth();
   const { isOnline, setOnlineStatus } = useRadar();
+  const { largeFont } = usePreferences();
   const profile = session?.profile;
   const nurseTier = profile?.tier ?? NurseTier.TIER_1_BASIC;
   const isTier2 = nurseTier === NurseTier.TIER_2_SPECIALIST;
@@ -328,8 +330,8 @@ export const JobBoardScreen: React.FC<JobBoardScreenProps> = ({ navigation }) =>
       </View>
 
       <View style={styles.titleArea}>
-        <Text style={styles.screenTitle}>Việc làm gần bạn</Text>
-        <Text style={styles.screenSubtitle}>
+        <Text style={[styles.screenTitle, largeFont && styles.screenTitleLarge]}>Việc làm gần bạn</Text>
+        <Text style={[styles.screenSubtitle, largeFont && styles.screenSubtitleLarge]}>
           Trong bán kính 10 km · {isTier2 ? 'Đầy đủ quyền nhận ca xâm lấn Cấp 2' : 'Chỉ nhận ca chăm sóc cơ bản Cấp 1'}
         </Text>
       </View>
@@ -532,10 +534,16 @@ const styles = StyleSheet.create({
     color: tokens.colors.inkPrimary,
     marginBottom: 4,
   },
+  screenTitleLarge: {
+    fontSize: tokens.type.display,
+  },
   screenSubtitle: {
     fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 20,
+  },
+  screenSubtitleLarge: {
+    fontSize: tokens.type.bodyLg,
   },
   timeOffBanner: {
     backgroundColor: tokens.colors.accentOchreSoft,

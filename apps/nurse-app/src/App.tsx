@@ -2,6 +2,7 @@ import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { MobileShiftSummary } from '@healthcare-system/shared';
 import { LiveCameraProvider, ToastHost } from './components';
+import { PreferencesProvider } from './lib/PreferencesContext';
 import { AuthProvider } from './features/auth/AuthContext';
 import { NotificationProvider } from './features/notifications/NotificationContext';
 import { RadarProvider } from './features/radar/RadarContext';
@@ -23,19 +24,21 @@ export default function App({
 }: NurseAppProps = {}) {
   return (
     <SafeAreaProvider>
-      <AuthProvider autoStartDevSession={autoStartDevSession}>
-        <NotificationProvider>
-          <RadarProvider>
-            <LiveCameraProvider>
-              <RootNavigator
-                initialShift={initialShift}
-                onRequestCurrentPosition={onRequestCurrentPosition}
-                onCaptureLivePhoto={onCaptureLivePhoto}
-              />
-            </LiveCameraProvider>
-          </RadarProvider>
-        </NotificationProvider>
-      </AuthProvider>
+      <PreferencesProvider>
+        <AuthProvider autoStartDevSession={autoStartDevSession}>
+          <NotificationProvider>
+            <RadarProvider>
+              <LiveCameraProvider>
+                <RootNavigator
+                  initialShift={initialShift}
+                  onRequestCurrentPosition={onRequestCurrentPosition}
+                  onCaptureLivePhoto={onCaptureLivePhoto}
+                />
+              </LiveCameraProvider>
+            </RadarProvider>
+          </NotificationProvider>
+        </AuthProvider>
+      </PreferencesProvider>
       <ToastHost />
     </SafeAreaProvider>
   );

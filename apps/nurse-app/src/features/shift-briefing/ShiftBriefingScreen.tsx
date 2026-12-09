@@ -22,6 +22,8 @@ import { CHAT_LABELS } from '../chat/chat-labels';
 import { countUnreadMessages } from '../chat/useConversation';
 import { getTravelState, startTravel } from '../shifts/travel.api';
 import { MedicalRecordModal } from '../shifts/components/MedicalRecordModal';
+import { RoutePreviewCard } from '../shifts/components/RoutePreviewCard';
+import { usePreferences } from '../../lib/PreferencesContext';
 import {
   getNurseCancelPreview,
   nurseCancelBooking,
@@ -50,6 +52,8 @@ interface ShiftBriefingScreenProps {
   patientName: string;
   patientAge: number;
   patientAddress: string;
+  patientLatitude?: number;
+  patientLongitude?: number;
   mobilityNote: string;
   allergies: string;
   isInvasive: boolean;
@@ -69,6 +73,8 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
   patientName,
   patientAge,
   patientAddress,
+  patientLatitude,
+  patientLongitude,
   mobilityNote,
   allergies,
   isInvasive,
@@ -79,6 +85,7 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
   onShiftCancelled,
   onBack,
 }) => {
+  const { largeFont } = usePreferences();
   const [fetchedUnread, setFetchedUnread] = useState(0);
   const [travelStartedAt, setTravelStartedAt] = useState<string | null>(null);
   const [travelBusy, setTravelBusy] = useState(false);
@@ -207,8 +214,10 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
       </TouchableOpacity>
 
       <Text style={styles.eyebrow}>Hồ sơ trước ca trực · {bookingCode}</Text>
-      <Text style={styles.title}>{serviceName}</Text>
-      <Text style={styles.timeLine}>Thời gian thực hiện: {timeRange}</Text>
+      <Text style={[styles.title, largeFont && styles.titleLarge]}>{serviceName}</Text>
+      <Text style={[styles.timeLine, largeFont && styles.timeLineLarge]}>
+        Thời gian thực hiện: {timeRange}
+      </Text>
 
       {/* Phiếu thông tin người bệnh */}
       <View style={styles.ledgerCard}>
@@ -235,10 +244,20 @@ export const ShiftBriefingScreen: React.FC<ShiftBriefingScreenProps> = ({
       {/* Địa chỉ & Điều hướng */}
       <View style={styles.ledgerCard}>
         <Text style={styles.cardHeading}>Địa điểm chăm sóc</Text>
-        <Text style={styles.addressText}>{patientAddress}</Text>
-        <TouchableOpacity style={styles.secondaryBtn} onPress={handleOpenDirections}>
-          <Text style={styles.secondaryBtnText}>Mở bản đồ chỉ đường</Text>
-        </TouchableOpacity>
+        <Text style={[styles.addressText, largeFont && styles.addressTextLarge]}>
+          {patientAddress}
+        </Text>
+        {typeof patientLatitude === 'number' && typeof patientLongitude === 'number' ? (
+          <RoutePreviewCard
+            destination={{ lat: patientLatitude, lng: patientLongitude }}
+            destinationLabel={patientName}
+            onOpenExternalMaps={handleOpenDirections}
+          />
+        ) : (
+          <TouchableOpacity style={styles.secondaryBtn} onPress={handleOpenDirections}>
+            <Text style={styles.secondaryBtnText}>Mở bản đồ chỉ đường</Text>
+          </TouchableOpacity>
+        )}
 
         {bookingId && !travelStartedAt ? (
           <View style={styles.travelWrap}>
@@ -517,10 +536,17 @@ const styles = StyleSheet.create({
     lineHeight: 31,
     marginBottom: 6,
   },
+  titleLarge: {
+    fontSize: tokens.type.display,
+    lineHeight: 38,
+  },
   timeLine: {
     fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     marginBottom: 18,
+  },
+  timeLineLarge: {
+    fontSize: tokens.type.bodyLg,
   },
   ledgerCard: {
     backgroundColor: tokens.colors.paper,
@@ -560,6 +586,10 @@ const styles = StyleSheet.create({
     color: tokens.colors.inkPrimary,
     lineHeight: 23,
     marginBottom: 12,
+  },
+  addressTextLarge: {
+    fontSize: tokens.type.title,
+    lineHeight: 26,
   },
   bodyCopy: {
     fontSize: tokens.type.body,

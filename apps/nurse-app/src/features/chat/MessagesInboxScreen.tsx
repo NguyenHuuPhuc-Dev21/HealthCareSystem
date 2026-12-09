@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ArrowLeft, MessageSquare } from 'lucide-react-native';
 import { tokens } from '../../styles/tokens';
+import { usePreferences } from '../../lib/PreferencesContext';
 import { getConversations, type ConversationSummary } from './chat.api';
 
 function formatShortTime(iso: string): string {
@@ -33,6 +34,7 @@ function formatShortTime(iso: string): string {
  */
 export const MessagesInboxScreen: React.FC = () => {
   const navigation = useNavigation<any>();
+  const { largeFont } = usePreferences();
   const [items, setItems] = useState<ConversationSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -73,8 +75,10 @@ export const MessagesInboxScreen: React.FC = () => {
           <ArrowLeft size={22} color={tokens.colors.inkPrimary} />
         </TouchableOpacity>
         <View style={styles.headerText}>
-          <Text style={styles.title}>Tin nhắn</Text>
-          <Text style={styles.subtitle}>Trao đổi ẩn danh với gia đình theo từng ca trực</Text>
+          <Text style={[styles.title, largeFont && styles.titleLarge]}>Tin nhắn</Text>
+          <Text style={[styles.subtitle, largeFont && styles.subtitleLarge]}>
+            Trao đổi ẩn danh với gia đình theo từng ca trực
+          </Text>
         </View>
       </View>
 
@@ -187,10 +191,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: tokens.colors.inkPrimary,
   },
+  titleLarge: {
+    fontSize: tokens.type.headline,
+  },
   subtitle: {
     fontSize: tokens.type.caption,
     color: tokens.colors.inkSecondary,
     marginTop: 2,
+  },
+  subtitleLarge: {
+    fontSize: tokens.type.body,
   },
   center: {
     flex: 1,

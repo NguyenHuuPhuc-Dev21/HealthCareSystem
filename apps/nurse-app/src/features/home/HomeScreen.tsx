@@ -44,6 +44,7 @@ import {
 } from '../availability/availability.api';
 import { DEV_SAMPLE_SHIFT } from '../shifts/shifts.mock';
 import { useRadar } from '../radar/RadarContext';
+import { usePreferences } from '../../lib/PreferencesContext';
 import { createSimulatedRadarOffer } from '../radar/radar.mock';
 import { useWalletSummary } from '../wallet/useWalletSummary';
 import { getScoreTierMeta } from '../trust-score/trust-score-labels';
@@ -81,6 +82,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onCaptureLivePhoto,
 }) => {
   const { session } = useAuth();
+  const { largeFont } = usePreferences();
   const { isOnline, toggleOnline, setOnlineStatus, triggerRadarOffer } = useRadar();
   const { summary: walletSummary } = useWalletSummary();
   const notificationCtx = useOptionalNotifications();
@@ -282,8 +284,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               ) : null}
             </TouchableOpacity>
           </View>
-          <Text style={styles.title}>Lịch trực hôm nay</Text>
-          <Text style={styles.subtitle}>{todayLabel}</Text>
+          <Text style={[styles.title, largeFont && styles.titleLarge]}>Lịch trực hôm nay</Text>
+          <Text style={[styles.subtitle, largeFont && styles.subtitleLarge]}>{todayLabel}</Text>
         </View>
 
         <LocationBanner />
@@ -708,10 +710,16 @@ const styles = StyleSheet.create({
     color: tokens.colors.inkPrimary,
     marginBottom: 6,
   },
+  titleLarge: {
+    fontSize: tokens.type.display,
+  },
   subtitle: {
     fontSize: tokens.type.body,
     color: tokens.colors.inkSecondary,
     lineHeight: 22,
+  },
+  subtitleLarge: {
+    fontSize: tokens.type.bodyLg,
   },
   anchorCard: {
     backgroundColor: tokens.colors.paper,

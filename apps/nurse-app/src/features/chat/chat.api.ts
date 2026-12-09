@@ -24,6 +24,43 @@ export interface ChatImageInput {
   fileSize?: number;
 }
 
+export interface CallConfigDto {
+  iceServers: Array<{ urls: string | string[]; username?: string; credential?: string }>;
+  ringTimeoutSec: number;
+}
+
+export type CallSignalKind =
+  | 'RING'
+  | 'ACCEPT'
+  | 'DECLINE'
+  | 'BUSY'
+  | 'OFFER'
+  | 'ANSWER'
+  | 'ICE_CANDIDATE'
+  | 'HANGUP';
+
+export interface CallSignalEvent {
+  type: 'CALL_SIGNAL';
+  conversationId: string;
+  callId: string;
+  kind: CallSignalKind;
+  fromRole?: 'PATIENT' | 'NURSE';
+  payload?: unknown;
+  at?: string;
+}
+
+export interface CallErrorEvent {
+  type: 'CALL_ERROR';
+  callId?: string;
+  code: string;
+  message: string;
+}
+
+export interface ConversationSocketHandlers {
+  onCallSignal?: (signal: CallSignalEvent) => void;
+  onCallError?: (err: CallErrorEvent) => void;
+}
+
 const ALLOWED_IMAGE_TYPES: readonly ChatImageContentType[] = [
   'image/jpeg',
   'image/png',
@@ -185,9 +222,62 @@ export async function markRead(
   });
 }
 
+export async function getCallConfig(
+  bookingId: string,
+): Promise<ApiResponse<CallConfigDto>> {
+  if (env.useMockChat) {
+    return {
+      success: true,
+      data: {
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+        ringTimeoutSec: 30,
+      },
+    };
+  }
+  return apiClient<CallConfigDto>(`/bookings/${bookingId}/call-config`);
+}
+
+export async function logChatCall(
+  bookingId: string,
+  payload: { durationSec: number; outcome: 'COMPLETED' | 'MISSED' | 'DECLINED' },
+): Promise<ApiResponse<ChatMessageDto>> {
+  if (env.useMockChat) {
+    return {
+      success: true,
+      data: {
+        id: `mock-call-${Date.now()}`,
+        conversationId: `conv-${bookingId}`,
+        senderRole: 'NURSE',
+        type: MessageType.VOICE_CALL_LOG,
+        content: payload.outcome,
+        createdAt: new Date().toISOString(),
+      },
+    };
+  }
+  return apiClient<ChatMessageDto>(`/bookings/${bookingId}/calls`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+const activeSignalSenders = new Map<
+  string,
+  (payload: { callId: string; kind: CallSignalKind; payload?: unknown }) => boolean
+>();
+
+export function sendConversationCallSignal(
+  conversationId: string,
+  payload: { callId: string; kind: CallSignalKind; payload?: unknown },
+): boolean {
+  const fn = activeSignalSenders.get(conversationId);
+  return fn ? fn(payload) : false;
+}
+
 export function subscribeConversation(
   conversationId: string,
-  onMessage: (msg: ChatMessageDto) => void
+  onMessage: (msg: ChatMessageDto) => void,
+  handlers?: ConversationSocketHandlers,
 ): () => void {
   if (env.useMockChat) {
     return mockChat.subscribeToMockConversation(conversationId, onMessage);
@@ -198,6 +288,21 @@ export function subscribeConversation(
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let closedIntentionally = false;
   let reconnectAttempts = 0;
+
+  const sendSignal = (payload: {
+    callId: string;
+    kind: CallSignalKind;
+    payload?: unknown;
+  }): boolean => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    try {
+      ws.send(JSON.stringify({ type: 'CALL_SIGNAL', ...payload }));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  activeSignalSenders.set(conversationId, sendSignal);
 
   const stopHeartbeat = () => {
     if (heartbeatTimer) {
@@ -240,6 +345,14 @@ export function subscribeConversation(
       socket.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data as string);
+          if (data?.type === 'CALL_SIGNAL') {
+            handlers?.onCallSignal?.(data as CallSignalEvent);
+            return;
+          }
+          if (data?.type === 'CALL_ERROR') {
+            handlers?.onCallError?.(data as CallErrorEvent);
+            return;
+          }
           const msg: ChatMessageDto | undefined =
             data?.type === 'NEW_MESSAGE'
               ? data.message || data.payload
@@ -283,6 +396,7 @@ export function subscribeConversation(
 
   return () => {
     closedIntentionally = true;
+    activeSignalSenders.delete(conversationId);
     stopHeartbeat();
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
@@ -296,5 +410,30 @@ export function subscribeConversation(
       }
       ws = null;
     }
+  };
+}
+
+export function connectConversationSocket(
+  conversationId: string,
+  handlers: {
+    onMessage?: (msg: ChatMessageDto) => void;
+    onCallSignal?: (signal: CallSignalEvent) => void;
+    onCallError?: (err: CallErrorEvent) => void;
+  },
+): {
+  sendSignal: (payload: { callId: string; kind: CallSignalKind; payload?: unknown }) => boolean;
+  close: () => void;
+} {
+  const close = subscribeConversation(
+    conversationId,
+    (msg) => handlers.onMessage?.(msg),
+    {
+      onCallSignal: handlers.onCallSignal,
+      onCallError: handlers.onCallError,
+    },
+  );
+  return {
+    sendSignal: (payload) => sendConversationCallSignal(conversationId, payload),
+    close,
   };
 }

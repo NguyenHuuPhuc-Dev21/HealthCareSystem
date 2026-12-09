@@ -44,7 +44,7 @@ import { calculateGphnDaysRemaining } from '../credentials/credentials.api';
 import { NOTIFICATION_LABELS } from '../notifications/notification-labels';
 import { useTrustScoreSummary } from '../trust-score/useTrustScoreSummary';
 import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT, MIN_DEPOSIT_TEXT } from '../../lib/policy-text';
-import { loadLargeFontPreference, saveLargeFontPreference } from '../../lib/storage';
+import { usePreferences } from '../../lib/PreferencesContext';
 
 type AccountNavProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'ProfileTab'>,
@@ -62,22 +62,11 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ navigation }) => {
   const user = session?.user;
   const credentials = session?.credentials ?? [];
 
-  const [largeFont, setLargeFont] = useState(false);
+  const { largeFont, setLargeFont } = usePreferences();
   const [showPolicies, setShowPolicies] = useState(false);
-
-  React.useEffect(() => {
-    let alive = true;
-    void loadLargeFontPreference().then((enabled) => {
-      if (alive) setLargeFont(enabled);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   const handleToggleLargeFont = (next: boolean) => {
     setLargeFont(next);
-    void saveLargeFontPreference(next);
   };
   const { summary: trustSummary } = useTrustScoreSummary();
   const [needsRebuttalCount, setNeedsRebuttalCount] = useState(0);

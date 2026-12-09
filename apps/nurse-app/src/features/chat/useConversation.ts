@@ -7,9 +7,13 @@ import {
 import {
   getConversation,
   markRead,
+  sendConversationCallSignal,
   sendImageMessage,
   sendMessage,
   subscribeConversation,
+  type CallErrorEvent,
+  type CallSignalEvent,
+  type CallSignalKind,
   type ChatImageInput,
 } from './chat.api';
 import { CHAT_CONFIG, CHAT_LABELS } from './chat-labels';
@@ -41,7 +45,11 @@ export function countUnreadMessages(messages: ChatMessageDto[]): number {
 
 export function useConversation(
   bookingId: string | undefined,
-  isScreenActive: boolean = true
+  isScreenActive: boolean = true,
+  opts?: {
+    onCallSignal?: (signal: CallSignalEvent) => void;
+    onCallError?: (err: CallErrorEvent) => void;
+  },
 ) {
   const [conversation, setConversation] = useState<ConversationDto | null>(null);
   const [messages, setMessages] = useState<OptimisticChatMessage[]>([]);
@@ -54,6 +62,9 @@ export function useConversation(
 
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
+
+  const callHandlersRef = useRef(opts);
+  callHandlersRef.current = opts;
 
   const loadConversation = useCallback(async () => {
     if (!bookingId) {
@@ -100,35 +111,42 @@ export function useConversation(
     if (!conversation?.id) return;
     const convId = conversation.id;
 
-    const unsubscribe = subscribeConversation(convId, (newMsg) => {
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === newMsg.id)) {
-          return prev;
-        }
-        // Tin tạm của chính mình: chữ khớp theo nội dung; ảnh khớp theo loại (nội dung ảnh trên server khác bản tạm)
-        const optIndex = prev.findIndex(
-          (m) =>
-            m.id.startsWith('temp-') &&
-            m.senderRole === newMsg.senderRole &&
-            (newMsg.type === MessageType.IMAGE
-              ? m.type === MessageType.IMAGE && m.status === 'sending'
-              : m.content === newMsg.content)
-        );
-        if (optIndex !== -1) {
-          const copy = [...prev];
-          copy[optIndex] = { ...newMsg, status: 'sent' };
-          return copy;
-        }
-        return [...prev, { ...newMsg, status: 'sent' }];
-      });
+    const unsubscribe = subscribeConversation(
+      convId,
+      (newMsg) => {
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === newMsg.id)) {
+            return prev;
+          }
+          // Tin tạm của chính mình: chữ khớp theo nội dung; ảnh khớp theo loại (nội dung ảnh trên server khác bản tạm)
+          const optIndex = prev.findIndex(
+            (m) =>
+              m.id.startsWith('temp-') &&
+              m.senderRole === newMsg.senderRole &&
+              (newMsg.type === MessageType.IMAGE
+                ? m.type === MessageType.IMAGE && m.status === 'sending'
+                : m.content === newMsg.content)
+          );
+          if (optIndex !== -1) {
+            const copy = [...prev];
+            copy[optIndex] = { ...newMsg, status: 'sent' };
+            return copy;
+          }
+          return [...prev, { ...newMsg, status: 'sent' }];
+        });
 
-      if (isActiveRef.current) {
-        setUnreadCount(0);
-        void markRead(convId, newMsg.id).catch(() => {});
-      } else if (newMsg.senderRole !== 'NURSE') {
-        setUnreadCount((c) => c + 1);
-      }
-    });
+        if (isActiveRef.current) {
+          setUnreadCount(0);
+          void markRead(convId, newMsg.id).catch(() => {});
+        } else if (newMsg.senderRole !== 'NURSE') {
+          setUnreadCount((c) => c + 1);
+        }
+      },
+      {
+        onCallSignal: (signal) => callHandlersRef.current?.onCallSignal?.(signal),
+        onCallError: (err) => callHandlersRef.current?.onCallError?.(err),
+      },
+    );
 
     let pollInterval: ReturnType<typeof setInterval> | null = null;
     if (isScreenActive && bookingId) {
@@ -353,6 +371,14 @@ export function useConversation(
     [bookingId, conversation?.id]
   );
 
+  const sendCallSignal = useCallback(
+    (payload: { callId: string; kind: CallSignalKind; payload?: unknown }) => {
+      if (!conversation?.id) return false;
+      return sendConversationCallSignal(conversation.id, payload);
+    },
+    [conversation?.id],
+  );
+
   const invertedMessages = useMemo(
     () => sortMessagesForInvertedList(messages),
     [messages]
@@ -367,6 +393,7 @@ export function useConversation(
     unreadCount,
     send,
     sendImage,
+    sendCallSignal,
     retry,
     reload: loadConversation,
   };
