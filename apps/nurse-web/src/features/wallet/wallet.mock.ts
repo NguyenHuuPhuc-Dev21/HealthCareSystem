@@ -302,6 +302,35 @@ export function mockSetDepositScenario(
   saveWalletState(state);
 }
 
+export function mockDeductAvailableForCommission(
+  amount: number,
+  bookingCode: string
+): { remainingAvailableBalance: number } {
+  const state = loadWalletState();
+  if (state.availableBalance < amount) {
+    const err = new Error('Số dư ví khả dụng không đủ để trừ hoa hồng.');
+    (err as any).code = 'INSUFFICIENT_BALANCE';
+    throw err;
+  }
+
+  const newTx: WalletTransactionDto = {
+    id: `tx-comm-${Date.now()}`,
+    type: TxType.COMMISSION_PAYMENT,
+    status: TxStatus.COMPLETED,
+    balanceType: BalanceType.AVAILABLE,
+    amount: -amount,
+    bookingCode,
+    description: `Nộp hoa hồng ca tiền mặt ${bookingCode} từ ví khả dụng`,
+    createdAt: new Date().toISOString(),
+  };
+
+  state.availableBalance -= amount;
+  state.transactions = [newTx, ...state.transactions];
+  saveWalletState(state);
+
+  return { remainingAvailableBalance: state.availableBalance };
+}
+
 export function mockResetWallet(): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(INITIAL_WALLET_STATE));

@@ -7,11 +7,11 @@ import {
 } from 'react-native';
 import {
   AlertCircle,
-  AlertTriangle,
   CheckCircle2,
   Clock,
   QrCode,
   ShieldAlert,
+  Wallet,
 } from 'lucide-react-native';
 import type { CommissionDebtDto } from '@healthcare-system/shared';
 import { tokens } from '../../../styles/tokens';
@@ -21,6 +21,7 @@ export interface CommissionDebtItemProps {
   debt: CommissionDebtDto;
   onPay: (debt: CommissionDebtDto) => void;
   isPaying?: boolean;
+  availableBalance?: number | null;
 }
 
 interface CountdownState {
@@ -67,6 +68,7 @@ export const CommissionDebtItem: React.FC<CommissionDebtItemProps> = ({
   debt,
   onPay,
   isPaying = false,
+  availableBalance = null,
 }) => {
   const [countdown, setCountdown] = useState<CountdownState>(() =>
     computeCountdown(debt.dueAt, debt.status)
@@ -84,6 +86,8 @@ export const CommissionDebtItem: React.FC<CommissionDebtItemProps> = ({
 
   const isOverdue = debt.status === 'OVERDUE' || countdown.isOverdue;
   const isPaid = debt.status === 'PAID';
+  const hasWalletBalance = availableBalance !== null && availableBalance !== undefined;
+  const canPayFromWallet = hasWalletBalance && availableBalance >= debt.commissionAmount;
 
   const formatVND = (amount: number) => `${amount.toLocaleString('vi-VN')} đ`;
 
@@ -177,8 +181,11 @@ export const CommissionDebtItem: React.FC<CommissionDebtItemProps> = ({
       <View style={styles.policyNotice}>
         <AlertCircle size={14} color={tokens.colors.inkMuted} style={{ marginTop: 2 }} />
         <Text style={styles.policyText}>
-          Hoa hồng không trừ từ ví khả dụng hay ký quỹ — bạn tự chuyển khoản bằng mã VietQR. Tiền tip
-          của người bệnh không tính hoa hồng.
+          {canPayFromWallet
+            ? `Ví khả dụng đủ số dư (${formatVND(availableBalance!)}) — bạn có thể trừ thẳng từ ví hoặc chuyển khoản VietQR. Tiền ký quỹ và tiền tip không bị trừ.`
+            : hasWalletBalance
+            ? `Ví khả dụng (${formatVND(availableBalance!)}) chưa đủ — vui lòng nộp qua VietQR. Hệ thống không trừ tiền ký quỹ và không tính hoa hồng tiền tip.`
+            : 'Hoa hồng không bao giờ trừ từ tiền ký quỹ — bạn có thể chọn trừ từ ví khả dụng (khi đủ số dư) hoặc chuyển khoản VietQR. Tiền tip không tính hoa hồng.'}
         </Text>
       </View>
 
@@ -201,9 +208,17 @@ export const CommissionDebtItem: React.FC<CommissionDebtItemProps> = ({
           onPress={() => onPay(debt)}
           activeOpacity={0.8}
         >
-          <QrCode size={20} color="#FFFFFF" />
+          {canPayFromWallet ? (
+            <Wallet size={20} color={tokens.colors.paper} />
+          ) : (
+            <QrCode size={20} color={tokens.colors.paper} />
+          )}
           <Text style={styles.payButtonText}>
-            {isPaying ? 'Đang tạo mã VietQR...' : `Nộp qua VietQR (${formatVND(debt.commissionAmount)})`}
+            {isPaying
+              ? 'Đang xử lý...'
+              : canPayFromWallet
+              ? `Chọn cách nộp (${formatVND(debt.commissionAmount)})`
+              : `Nộp qua VietQR (${formatVND(debt.commissionAmount)})`}
           </Text>
         </TouchableOpacity>
       )}
@@ -382,7 +397,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.alertCrimson,
   },
   payButtonText: {
-    color: '#FFFFFF',
+    color: tokens.colors.paper,
     fontSize: tokens.type.bodyLg,
     fontWeight: '800',
   },

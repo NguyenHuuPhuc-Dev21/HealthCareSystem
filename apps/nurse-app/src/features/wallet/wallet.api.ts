@@ -1,10 +1,12 @@
 import {
+  BalanceType,
   INITIAL_BANK_ACCOUNT,
   INITIAL_EARNINGS_WEEK,
   INITIAL_TRANSACTIONS,
   INITIAL_UPCOMING_SETTLEMENTS,
   INITIAL_WALLET_SUMMARY,
   PENDING_COMMISSION_SAMPLE,
+  TxStatus,
   TxType,
   mapUpcomingSettlement,
   mapWalletSummary,
@@ -46,6 +48,37 @@ export function setMockPendingCommission(hasPending: boolean, patch?: Partial<ty
     hasPendingCommission: hasPending,
     ...patch,
   };
+}
+
+export function deductMockAvailableBalanceForCommission(
+  amount: number,
+  bookingCode: string
+): { remainingAvailableBalance: number } {
+  if (mockSummaryState.availableBalance < amount) {
+    const err = new Error('Số dư ví khả dụng không đủ để trừ hoa hồng.');
+    (err as any).code = 'INSUFFICIENT_BALANCE';
+    throw err;
+  }
+
+  const nextBalance = mockSummaryState.availableBalance - amount;
+  mockSummaryState = {
+    ...mockSummaryState,
+    availableBalance: nextBalance,
+  };
+
+  const newTx: WalletTransactionDto = {
+    id: `tx-comm-${Date.now()}`,
+    type: TxType.COMMISSION_PAYMENT,
+    status: TxStatus.COMPLETED,
+    balanceType: BalanceType.AVAILABLE,
+    amount: -amount,
+    bookingCode,
+    description: `Nộp hoa hồng ca tiền mặt ${bookingCode} từ ví khả dụng`,
+    createdAt: new Date().toISOString(),
+  };
+  mockTransactionsState = [newTx, ...mockTransactionsState];
+
+  return { remainingAvailableBalance: nextBalance };
 }
 
 const delay = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));

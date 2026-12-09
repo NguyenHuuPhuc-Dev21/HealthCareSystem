@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ShieldAlert } from 'lucide-react';
+import { ArrowRight, Clock, ShieldAlert } from 'lucide-react';
 import { getCommissionDebts } from '../features/commission-payment/commission-payment.api';
 import { getWalletSummary } from '../features/wallet/wallet.api';
+import { formatVND } from '../lib/formatters';
 import { COMMISSION_DUE_HOURS } from '../lib/policy-text';
 
 export const CommissionOverdueBanner: React.FC = () => {
   const location = useLocation();
   const [hasOverdue, setHasOverdue] = useState<boolean>(false);
   const [overdueCount, setOverdueCount] = useState<number>(0);
+  const [unpaidCount, setUnpaidCount] = useState<number>(0);
+  const [unpaidTotal, setUnpaidTotal] = useState<number>(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -18,14 +21,19 @@ export const CommissionOverdueBanner: React.FC = () => {
         if (cancelled) return;
 
         let overdueFound = false;
-        let count = 0;
+        let oCount = 0;
+        let uCount = 0;
+        let uTotal = 0;
 
         if (debtsRes.success && debtsRes.data) {
           const overdues = debtsRes.data.filter((d) => d.status === 'OVERDUE');
+          const unpaids = debtsRes.data.filter((d) => d.status === 'UNPAID');
           if (overdues.length > 0) {
             overdueFound = true;
-            count = overdues.length;
+            oCount = overdues.length;
           }
+          uCount = unpaids.length;
+          uTotal = unpaids.reduce((sum, d) => sum + d.commissionAmount, 0);
         }
 
         if (
@@ -37,7 +45,9 @@ export const CommissionOverdueBanner: React.FC = () => {
         }
 
         setHasOverdue(overdueFound);
-        setOverdueCount(count);
+        setOverdueCount(oCount);
+        setUnpaidCount(uCount);
+        setUnpaidTotal(uTotal);
       })
       .catch(() => {
         // ignore background fetch error
@@ -48,7 +58,55 @@ export const CommissionOverdueBanner: React.FC = () => {
     };
   }, [location.pathname]);
 
-  if (!hasOverdue) return null;
+  if (!hasOverdue && unpaidCount === 0) return null;
+
+  if (!hasOverdue && unpaidCount > 0) {
+    return (
+      <div
+        role="status"
+        style={{
+          background: 'var(--accent-ochre-soft)',
+          color: 'var(--accent-ochre-dark)',
+          borderBottom: '1px solid var(--accent-ochre-border)',
+          padding: '10px 20px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+          fontSize: 'var(--text-body)',
+          fontWeight: 700,
+          zIndex: 0,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Clock size={18} color="var(--accent-ochre)" aria-hidden="true" />
+          <span>
+            Bạn có {unpaidCount} ca tiền mặt chưa nộp hoa hồng ({formatVND(unpaidTotal)}) — vui lòng nộp trong hạn {COMMISSION_DUE_HOURS}h để tránh khóa nhận ca.
+          </span>
+        </div>
+
+        <Link
+          to="/wallet/commission"
+          style={{
+            color: 'var(--surface-paper)',
+            background: 'var(--accent-ochre)',
+            minHeight: 40,
+            padding: '4px 14px',
+            borderRadius: 8,
+            textDecoration: 'none',
+            fontWeight: 800,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+          }}
+        >
+          <span>Nộp ngay</span>
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div

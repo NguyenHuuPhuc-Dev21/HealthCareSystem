@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -15,12 +16,14 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  Clock,
   Coins,
+  QrCode,
   RefreshCw,
   ShieldAlert,
+  Wallet,
+  X,
 } from 'lucide-react-native';
-import type { CommissionDebtDto, CommissionPaymentLinkDto } from '@healthcare-system/shared';
+import type { CommissionDebtDto } from '@healthcare-system/shared';
 import { tokens } from '../../styles/tokens';
 import type { ActiveStackParamList } from '../../navigation/types';
 import {
@@ -29,10 +32,12 @@ import {
   getCommissionDebts,
   getCommissionPaymentLink,
   getCommissionPaymentStatus,
+  payCommissionFromWallet,
   resetCommissionDebtsMock,
 } from './commission-payment.api';
 import { CommissionDebtItem } from './components/CommissionDebtItem';
 import { VietQrSheet, type GenericVietQrLink } from '../wallet/components/VietQrSheet';
+import { getWalletSummary } from '../wallet/wallet.api';
 import { cancelCommissionReminder, syncAllCommissionReminders } from '../../lib/local-reminders';
 import { env } from '../../lib/env';
 import { COMMISSION_DUE_HOURS, COMMISSION_PERCENT } from '../../lib/policy-text';
@@ -49,7 +54,15 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
   const [successBanner, setSuccessBanner] = useState<{
     bookingCode: string;
     amount: number;
+    method?: 'WALLET' | 'VIETQR';
   } | null>(null);
+
+  // Wallet balance & method picker modal state
+  const [availableBalance, setAvailableBalance] = useState<number | null>(null);
+  const [methodPickerDebt, setMethodPickerDebt] = useState<CommissionDebtDto | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<'WALLET' | 'VIETQR'>('WALLET');
+  const [walletPaying, setWalletPaying] = useState<boolean>(false);
+  const [walletPayError, setWalletPayError] = useState<string | null>(null);
 
   // VietQR Modal state
   const [activePayingDebt, setActivePayingDebt] = useState<CommissionDebtDto | null>(null);
@@ -62,13 +75,19 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
   const loadDebts = useCallback(async () => {
     try {
       setErrorMessage(null);
-      const res = await getCommissionDebts();
-      if (res.success && res.data) {
-        setDebts(res.data);
+      const [debtsRes, walletRes] = await Promise.all([
+        getCommissionDebts(),
+        getWalletSummary(),
+      ]);
+      if (debtsRes.success && debtsRes.data) {
+        setDebts(debtsRes.data);
         // Sync local reminders (2h before dueAt)
-        void syncAllCommissionReminders(res.data);
+        void syncAllCommissionReminders(debtsRes.data);
       } else {
-        setErrorMessage(res.error?.message || 'Không thể tải danh sách nợ hoa hồng.');
+        setErrorMessage(debtsRes.error?.message || 'Không thể tải danh sách nợ hoa hồng.');
+      }
+      if (walletRes.success && walletRes.data) {
+        setAvailableBalance(walletRes.data.availableBalance);
       }
     } catch {
       setErrorMessage('Lỗi kết nối khi tải danh sách nợ hoa hồng.');
@@ -82,8 +101,7 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
     void loadDebts();
   }, [loadDebts]);
 
-  // Handle open VietQR for a debt
-  const handleOpenPay = useCallback(async (debt: CommissionDebtDto) => {
+  const openVietQrForDebt = useCallback(async (debt: CommissionDebtDto) => {
     setLoadingLink(true);
     setActivePayingDebt(debt);
     try {
@@ -113,7 +131,61 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
     }
   }, []);
 
-  // When navigated with bookingId, automatically open VietQR for that booking once loaded
+  // Check wallet balance first: offer 2 options when sufficient, else open VietQR directly
+  const handleOpenPay = useCallback(
+    (debt: CommissionDebtDto) => {
+      setWalletPayError(null);
+      if (availableBalance !== null && availableBalance >= debt.commissionAmount) {
+        setMethodPickerDebt(debt);
+        setSelectedMethod('WALLET');
+        return;
+      }
+      void openVietQrForDebt(debt);
+    },
+    [availableBalance, openVietQrForDebt]
+  );
+
+  const handleConfirmMethod = async () => {
+    if (!methodPickerDebt) return;
+    const debt = methodPickerDebt;
+
+    if (selectedMethod === 'VIETQR') {
+      setMethodPickerDebt(null);
+      setWalletPayError(null);
+      void openVietQrForDebt(debt);
+      return;
+    }
+
+    setWalletPaying(true);
+    setWalletPayError(null);
+    try {
+      const res = await payCommissionFromWallet(debt.bookingId);
+      if (res.success && res.data?.success) {
+        await cancelCommissionReminder(debt.bookingId);
+        setMethodPickerDebt(null);
+        if (typeof res.data.remainingAvailableBalance === 'number') {
+          setAvailableBalance(res.data.remainingAvailableBalance);
+        }
+        setSuccessBanner({
+          bookingCode: debt.bookingCode,
+          amount: debt.commissionAmount,
+          method: 'WALLET',
+        });
+        await loadDebts();
+      } else {
+        setWalletPayError(
+          res.error?.message ||
+            'Không thể trừ từ ví khả dụng lúc này. Bạn có thể chuyển sang nộp qua VietQR.'
+        );
+      }
+    } catch {
+      setWalletPayError('Lỗi kết nối khi trừ từ ví khả dụng. Vui lòng thử nộp qua VietQR.');
+    } finally {
+      setWalletPaying(false);
+    }
+  };
+
+  // When navigated with bookingId, automatically open payment flow once loaded
   useEffect(() => {
     if (!loading && targetBookingId && debts.length > 0 && !initialTargetHandledRef.current) {
       initialTargetHandledRef.current = true;
@@ -121,12 +193,12 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
         (d) => d.bookingId === targetBookingId || d.bookingCode === targetBookingId
       );
       if (match && match.status !== 'PAID') {
-        void handleOpenPay(match);
+        handleOpenPay(match);
       }
     }
   }, [loading, targetBookingId, debts, handleOpenPay]);
 
-  // Handle successful payment
+  // Handle successful VietQR payment
   const handlePaymentSuccess = async () => {
     if (!activePayingDebt) return;
     const paidDebt = activePayingDebt;
@@ -146,6 +218,7 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
     setSuccessBanner({
       bookingCode: paidDebt.bookingCode,
       amount: paidDebt.commissionAmount,
+      method: 'VIETQR',
     });
 
     await loadDebts();
@@ -215,8 +288,30 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
         {/* Subtitle explanation */}
         <Text style={styles.headerSubtitle}>
           Ca tiền mặt: khách trả bạn 100% — bạn tự nộp {COMMISSION_PERCENT}% hoa hồng cho nền tảng trong {COMMISSION_DUE_HOURS} giờ sau
-          check-out.
+          check-out. Nếu ví khả dụng còn đủ tiền, bạn có thể chọn trừ thẳng từ ví hoặc chuyển khoản VietQR.
         </Text>
+
+        {/* Available Wallet Balance Summary Bar */}
+        <View style={styles.walletSummaryBar}>
+          <View style={styles.walletSummaryLeft}>
+            <View style={styles.walletIconTile}>
+              <Wallet size={20} color={tokens.colors.brandJade} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.walletSummaryLabel}>Số dư ví khả dụng hiện có</Text>
+              <Text style={styles.walletSummaryValue}>
+                {availableBalance !== null
+                  ? `${availableBalance.toLocaleString('vi-VN')} đ`
+                  : 'Đang kiểm tra...'}
+              </Text>
+            </View>
+          </View>
+          {availableBalance !== null && availableBalance > 0 ? (
+            <View style={styles.walletChip}>
+              <Text style={styles.walletChipText}>Có thể trừ từ ví</Text>
+            </View>
+          ) : null}
+        </View>
 
         {/* Banner Overdue (Red Danger) */}
         {overdueCount > 0 && (
@@ -244,8 +339,9 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
               </Text>
             </View>
             <Text style={styles.successBannerMessage}>
-              Đơn {successBanner.bookingCode} đã quyết toán thành công. Khóa nhận ca đã được gỡ tự
-              động ngay khi hệ thống ghi nhận giao dịch.
+              {successBanner.method === 'WALLET'
+                ? `Đã trừ từ ví khả dụng cho đơn ${successBanner.bookingCode}. Khóa nhận ca (nếu có) đã được gỡ tự động.`
+                : `Đơn ${successBanner.bookingCode} đã quyết toán thành công. Khóa nhận ca đã được gỡ tự động ngay khi hệ thống ghi nhận giao dịch.`}
             </Text>
           </View>
         )}
@@ -285,6 +381,7 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
                 key={debt.bookingId}
                 debt={debt}
                 onPay={handleOpenPay}
+                availableBalance={availableBalance}
                 isPaying={loadingLink && activePayingDebt?.bookingId === debt.bookingId}
               />
             ))}
@@ -307,6 +404,147 @@ export const CommissionPaymentScreen: React.FC<Props> = ({ navigation, route }) 
           </View>
         )}
       </ScrollView>
+
+      {/* Payment Method Picker Modal (Wallet vs VietQR) */}
+      <Modal
+        visible={Boolean(methodPickerDebt)}
+        transparent
+        animationType="slide"
+        onRequestClose={() => {
+          if (!walletPaying) {
+            setMethodPickerDebt(null);
+            setWalletPayError(null);
+          }
+        }}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHead}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalTitle}>Chọn cách nộp hoa hồng</Text>
+                {methodPickerDebt && (
+                  <Text style={styles.modalSub}>
+                    Ca {methodPickerDebt.bookingCode} · Cần nộp{' '}
+                    {methodPickerDebt.commissionAmount.toLocaleString('vi-VN')} đ
+                  </Text>
+                )}
+              </View>
+              <TouchableOpacity
+                style={styles.modalCloseBtn}
+                disabled={walletPaying}
+                onPress={() => {
+                  setMethodPickerDebt(null);
+                  setWalletPayError(null);
+                }}
+              >
+                <X size={20} color={tokens.colors.inkPrimary} />
+              </TouchableOpacity>
+            </View>
+
+            {methodPickerDebt && (
+              <>
+                <TouchableOpacity
+                  style={[
+                    styles.methodOption,
+                    selectedMethod === 'WALLET' && styles.methodOptionActive,
+                  ]}
+                  disabled={walletPaying}
+                  onPress={() => {
+                    setSelectedMethod('WALLET');
+                    setWalletPayError(null);
+                  }}
+                >
+                  <Wallet
+                    size={22}
+                    color={
+                      selectedMethod === 'WALLET'
+                        ? tokens.colors.brandJade
+                        : tokens.colors.inkSecondary
+                    }
+                  />
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <View style={styles.methodTitleRow}>
+                      <Text style={styles.methodTitle}>Trừ thẳng vào ví khả dụng</Text>
+                      <View style={styles.recommendPill}>
+                        <Text style={styles.recommendPillText}>Nhanh nhất</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.methodDesc}>
+                      Số dư: {(availableBalance ?? 0).toLocaleString('vi-VN')} đ → Còn lại{' '}
+                      {Math.max(
+                        0,
+                        (availableBalance ?? 0) - methodPickerDebt.commissionAmount
+                      ).toLocaleString('vi-VN')}{' '}
+                      đ. Không đụng tiền ký quỹ.
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.methodOption,
+                    selectedMethod === 'VIETQR' && styles.methodOptionActive,
+                  ]}
+                  disabled={walletPaying}
+                  onPress={() => {
+                    setSelectedMethod('VIETQR');
+                    setWalletPayError(null);
+                  }}
+                >
+                  <QrCode
+                    size={22}
+                    color={
+                      selectedMethod === 'VIETQR'
+                        ? tokens.colors.brandJade
+                        : tokens.colors.inkSecondary
+                    }
+                  />
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={styles.methodTitle}>Chuyển khoản qua mã VietQR</Text>
+                    <Text style={styles.methodDesc}>
+                      Giữ nguyên số dư ví khả dụng và tự chuyển khoản kèm mã{' '}
+                      {methodPickerDebt.bookingCode}.
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+
+                {walletPayError && (
+                  <View style={styles.modalErrorBox}>
+                    <AlertCircle size={18} color={tokens.colors.alertCrimson} />
+                    <Text style={styles.modalErrorText}>{walletPayError}</Text>
+                  </View>
+                )}
+
+                <View style={styles.modalActions}>
+                  <TouchableOpacity
+                    style={styles.modalCancelBtn}
+                    disabled={walletPaying}
+                    onPress={() => {
+                      setMethodPickerDebt(null);
+                      setWalletPayError(null);
+                    }}
+                  >
+                    <Text style={styles.modalCancelText}>Hủy</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.modalConfirmBtn, walletPaying && { opacity: 0.65 }]}
+                    disabled={walletPaying}
+                    onPress={() => void handleConfirmMethod()}
+                  >
+                    <Text style={styles.modalConfirmText}>
+                      {walletPaying
+                        ? 'Đang trừ từ ví...'
+                        : selectedMethod === 'WALLET'
+                        ? `Trừ ${methodPickerDebt.commissionAmount.toLocaleString('vi-VN')} đ`
+                        : 'Mở mã VietQR'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
 
       {/* VietQR Bottom Sheet Modal */}
       <VietQrSheet
@@ -498,5 +736,177 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.caption,
     fontWeight: '600',
     color: tokens.colors.inkSecondary,
+  },
+  walletSummaryBar: {
+    backgroundColor: tokens.colors.paper,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  walletSummaryLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  walletIconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: tokens.colors.brandJadeSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  walletSummaryLabel: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.inkSecondary,
+    fontWeight: '600',
+  },
+  walletSummaryValue: {
+    fontSize: tokens.type.bodyLg,
+    fontWeight: '800',
+    color: tokens.colors.brandJadeDark,
+  },
+  walletChip: {
+    backgroundColor: tokens.colors.brandJadeSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: tokens.radii.pill,
+  },
+  walletChipText: {
+    fontSize: tokens.type.caption,
+    fontWeight: '700',
+    color: tokens.colors.brandJadeDark,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(16, 42, 36, 0.55)',
+    justifyContent: 'flex-end',
+  },
+  modalCard: {
+    backgroundColor: tokens.colors.paper,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 20,
+    gap: 12,
+  },
+  modalHead: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  modalTitle: {
+    fontSize: tokens.type.title,
+    fontWeight: '800',
+    color: tokens.colors.inkPrimary,
+  },
+  modalSub: {
+    fontSize: tokens.type.body,
+    color: tokens.colors.inkSecondary,
+    marginTop: 2,
+  },
+  modalCloseBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: tokens.colors.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  methodOption: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    backgroundColor: tokens.colors.paper,
+  },
+  methodOptionActive: {
+    borderColor: tokens.colors.brandJade,
+    borderWidth: 1.5,
+    backgroundColor: tokens.colors.brandJadeSoft,
+  },
+  methodTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  methodTitle: {
+    fontSize: tokens.type.bodyLg,
+    fontWeight: '800',
+    color: tokens.colors.inkPrimary,
+  },
+  recommendPill: {
+    backgroundColor: tokens.colors.paper,
+    borderWidth: 1,
+    borderColor: tokens.colors.brandJade,
+    borderRadius: tokens.radii.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  recommendPillText: {
+    fontSize: tokens.type.micro,
+    fontWeight: '700',
+    color: tokens.colors.brandJadeDark,
+  },
+  methodDesc: {
+    fontSize: tokens.type.caption,
+    color: tokens.colors.inkSecondary,
+    lineHeight: 19,
+  },
+  modalErrorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: tokens.colors.alertCrimsonSoft,
+    padding: 12,
+    borderRadius: 10,
+  },
+  modalErrorText: {
+    flex: 1,
+    fontSize: tokens.type.caption,
+    color: tokens.colors.alertCrimsonDark,
+    fontWeight: '600',
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderHairline,
+    backgroundColor: tokens.colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCancelText: {
+    fontSize: tokens.type.body,
+    fontWeight: '700',
+    color: tokens.colors.inkSecondary,
+  },
+  modalConfirmBtn: {
+    flex: 2,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: tokens.colors.brandJade,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalConfirmText: {
+    fontSize: tokens.type.bodyLg,
+    fontWeight: '800',
+    color: tokens.colors.paper,
   },
 });

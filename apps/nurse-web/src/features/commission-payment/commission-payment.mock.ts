@@ -2,6 +2,7 @@ import type {
   CommissionDebtDto,
   CommissionPaymentLinkDto,
 } from '@healthcare-system/shared';
+import { mockDeductAvailableForCommission } from '../wallet/wallet.mock';
 
 const COMMISSION_DEBTS_STORAGE_KEY = 'carenest_mock_commission_debts_v1';
 const WALLET_STORAGE_KEY = 'carenest_mock_wallet_v2';
@@ -170,6 +171,34 @@ export async function mockConfirmCommissionPayment(
 
   saveDebts(debts);
   return { success: true, paidAt };
+}
+
+export async function mockPayCommissionFromWallet(
+  bookingId: string
+): Promise<{ success: boolean; paidAt: string; remainingAvailableBalance: number }> {
+  const debts = loadDebts();
+  const debt = debts.find((d) => d.bookingId === bookingId || d.bookingCode === bookingId);
+  if (!debt) {
+    const err = new Error(`Không tìm thấy khoản nợ hoa hồng cho ca ${bookingId}`);
+    (err as any).code = 'NOT_FOUND';
+    throw err;
+  }
+  if (debt.status === 'PAID') {
+    const err = new Error('Khoản hoa hồng này đã được thanh toán.');
+    (err as any).code = 'COMMISSION_ALREADY_PAID';
+    throw err;
+  }
+
+  const { remainingAvailableBalance } = mockDeductAvailableForCommission(
+    debt.commissionAmount,
+    debt.bookingCode
+  );
+  const paidAt = new Date().toISOString();
+  debt.status = 'PAID';
+  debt.paidAt = paidAt;
+
+  saveDebts(debts);
+  return { success: true, paidAt, remainingAvailableBalance };
 }
 
 export function mockResetCommissionDebts(): CommissionDebtDto[] {

@@ -5,6 +5,7 @@ import type {
   CommissionDebtDto,
   CommissionPaymentLinkDto,
 } from '@healthcare-system/shared';
+import { deductMockAvailableBalanceForCommission } from '../wallet/wallet.api';
 
 export function getInitialCommissionDebts(): CommissionDebtDto[] {
   const now = Date.now();
@@ -114,6 +115,32 @@ export async function mockConfirmCommissionPayment(
   debt.paidAt = paidAt;
 
   return { success: true, paidAt };
+}
+
+export async function mockPayCommissionFromWallet(
+  bookingId: string
+): Promise<{ success: boolean; paidAt: string; remainingAvailableBalance: number }> {
+  const debt = inMemoryDebts.find((d) => d.bookingId === bookingId || d.bookingCode === bookingId);
+  if (!debt) {
+    const err = new Error(`Không tìm thấy khoản nợ hoa hồng cho ca ${bookingId}`);
+    (err as any).code = 'NOT_FOUND';
+    throw err;
+  }
+  if (debt.status === 'PAID') {
+    const err = new Error('Khoản hoa hồng này đã được thanh toán.');
+    (err as any).code = 'COMMISSION_ALREADY_PAID';
+    throw err;
+  }
+
+  const { remainingAvailableBalance } = deductMockAvailableBalanceForCommission(
+    debt.commissionAmount,
+    debt.bookingCode
+  );
+  const paidAt = new Date().toISOString();
+  debt.status = 'PAID';
+  debt.paidAt = paidAt;
+
+  return { success: true, paidAt, remainingAvailableBalance };
 }
 
 export async function mockAddCashCommissionDebt(

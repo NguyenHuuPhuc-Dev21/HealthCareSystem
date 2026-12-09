@@ -23,7 +23,13 @@ import {
   getCommissionPaymentLink,
   getCommissionPaymentStatus,
   confirmCommissionPayment,
+  payCommissionFromWallet,
 } from '../src/features/commission-payment/commission-payment.api';
+import {
+  getWalletSummary,
+  resetWalletMockState,
+  setMockWalletSummary,
+} from '../src/features/wallet/wallet.api';
 import { computeCountdown } from '../src/features/commission-payment/components/CommissionDebtItem';
 import { getCommissionBannerMeta } from '../src/components/AppBanner';
 import { handleCommissionNotificationNavigation } from '../src/lib/push';
@@ -31,6 +37,7 @@ import { handleCommissionNotificationNavigation } from '../src/lib/push';
 describe('A11 — Nurse Cash Booking Commission Payment (nurse-app)', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    resetWalletMockState();
     await mockResetCommissionDebts();
   });
 
@@ -363,6 +370,41 @@ describe('A11 — Nurse Cash Booking Commission Payment (nurse-app)', () => {
 
       expect(handled).toBe(false);
       expect(navigateMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('9. Pay Commission from Wallet (availableBalance >= commissionAmount)', () => {
+    it('deducts availableBalance when wallet balance covers commission and leaves depositBalance untouched', async () => {
+      const before = await getWalletSummary();
+      const initialAvail = before.data.availableBalance;
+      const initialDeposit = before.data.depositBalance;
+
+      const payRes = await payCommissionFromWallet('bk-cash-1057');
+      expect(payRes.success).toBe(true);
+      expect(payRes.data.remainingAvailableBalance).toBe(initialAvail - 75_000);
+
+      const after = await getWalletSummary();
+      expect(after.data.availableBalance).toBe(initialAvail - 75_000);
+      expect(after.data.depositBalance).toBe(initialDeposit);
+
+      const statusRes = await getCommissionPaymentStatus('bk-cash-1057');
+      expect(statusRes.success).toBe(true);
+      expect(statusRes.data.status).toBe('PAID');
+    });
+
+    it('returns INSUFFICIENT_BALANCE and keeps debt unpaid when availableBalance < commissionAmount', async () => {
+      setMockWalletSummary({ availableBalance: 50_000 });
+
+      const payRes = await payCommissionFromWallet('bk-cash-1057');
+      expect(payRes.success).toBe(false);
+      expect(payRes.error?.code).toBe('INSUFFICIENT_BALANCE');
+
+      const statusRes = await getCommissionPaymentStatus('bk-cash-1057');
+      expect(statusRes.success).toBe(true);
+      expect(statusRes.data.status).toBe('OVERDUE');
+
+      const walletAfter = await getWalletSummary();
+      expect(walletAfter.data.availableBalance).toBe(50_000);
     });
   });
 });

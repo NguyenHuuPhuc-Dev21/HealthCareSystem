@@ -164,6 +164,51 @@ export async function confirmCommissionPayment(
   );
 }
 
+export interface PayCommissionFromWalletResult {
+  success: boolean;
+  paidAt: string;
+  remainingAvailableBalance?: number;
+}
+
+/**
+ * Nộp hoa hồng trực tiếp bằng cách trừ từ số dư ví khả dụng (khi ví đủ tiền)
+ */
+export async function payCommissionFromWallet(
+  bookingId: string
+): Promise<ApiResponse<PayCommissionFromWalletResult>> {
+  if (env.useMockWallet) {
+    try {
+      const data = await mockCommission.mockPayCommissionFromWallet(bookingId);
+      return { success: true, data };
+    } catch (err: any) {
+      return {
+        success: false,
+        data: { success: false, paidAt: '' },
+        error: {
+          code: err.code || 'UNKNOWN_ERROR',
+          message: err.message || 'Không thể trừ hoa hồng từ ví khả dụng',
+        },
+      };
+    }
+  }
+
+  const res = await apiClient<any>(`/bookings/${bookingId}/pay-commission-wallet`, {
+    method: 'POST',
+  });
+  if (!res.success || !res.data) return res;
+
+  const raw = res.data;
+  return {
+    success: true,
+    data: {
+      success: raw.success ?? true,
+      paidAt: raw.paidAt || raw.paid_at || new Date().toISOString(),
+      remainingAvailableBalance:
+        raw.remainingAvailableBalance ?? raw.remaining_available_balance,
+    },
+  };
+}
+
 /**
  * Reset mock về 3 khoản ban đầu
  */

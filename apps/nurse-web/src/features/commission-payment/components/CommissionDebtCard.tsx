@@ -6,6 +6,7 @@ import {
   Clock,
   QrCode,
   ShieldAlert,
+  Wallet,
 } from 'lucide-react';
 import type { CommissionDebtDto } from '@healthcare-system/shared';
 import { formatDateTime, formatVND } from '../../../lib/formatters';
@@ -15,6 +16,7 @@ export interface CommissionDebtCardProps {
   debt: CommissionDebtDto;
   onPay: (debt: CommissionDebtDto) => void;
   isPaying?: boolean;
+  availableBalance?: number | null;
 }
 
 interface CountdownState {
@@ -57,6 +59,7 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
   debt,
   onPay,
   isPaying = false,
+  availableBalance = null,
 }) => {
   const [countdown, setCountdown] = useState<CountdownState>(() =>
     computeCountdown(debt.dueAt, debt.status)
@@ -74,6 +77,8 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
 
   const isOverdue = debt.status === 'OVERDUE' || countdown.isOverdue;
   const isPaid = debt.status === 'PAID';
+  const hasWalletBalance = availableBalance !== null && availableBalance !== undefined;
+  const canPayFromWallet = hasWalletBalance && availableBalance >= debt.commissionAmount;
 
   return (
     <div
@@ -319,7 +324,17 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
             </span>
           ) : isOverdue ? (
             <span style={{ color: 'var(--alert-crimson)', fontWeight: 700 }}>
-              Nộp ngay để gỡ khóa tài khoản và tiếp tục nhận ca mới
+              {canPayFromWallet
+                ? 'Ví khả dụng đủ số dư — có thể trừ thẳng từ ví hoặc nộp VietQR ngay để gỡ khóa'
+                : 'Nộp ngay để gỡ khóa tài khoản và tiếp tục nhận ca mới'}
+            </span>
+          ) : canPayFromWallet ? (
+            <span>
+              Ví khả dụng đủ số dư ({formatVND(availableBalance!)}) — có thể <b>trừ thẳng từ ví</b> hoặc chuyển khoản VietQR
+            </span>
+          ) : hasWalletBalance ? (
+            <span>
+              Số dư ví khả dụng ({formatVND(availableBalance!)}) chưa đủ — vui lòng nộp qua VietQR kèm mã <b>{debt.bookingCode}</b>
             </span>
           ) : (
             <span>Nội dung chuyển khoản tự động kèm mã ca <b>{debt.bookingCode}</b></span>
@@ -344,8 +359,14 @@ export const CommissionDebtCard: React.FC<CommissionDebtCardProps> = ({
               borderColor: isOverdue ? 'var(--alert-crimson)' : undefined,
             }}
           >
-            <QrCode size={18} />
-            <span>{isOverdue ? 'Nộp ngay gỡ khóa' : 'Nộp qua VietQR'}</span>
+            {canPayFromWallet ? <Wallet size={18} /> : <QrCode size={18} />}
+            <span>
+              {isOverdue
+                ? 'Nộp ngay gỡ khóa'
+                : canPayFromWallet
+                ? 'Chọn cách nộp hoa hồng'
+                : 'Nộp qua VietQR'}
+            </span>
           </button>
         )}
       </div>
